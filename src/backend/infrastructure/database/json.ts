@@ -16,6 +16,7 @@ import Database from "./interface";
 import {existsSync, mkdirSync, readdir, readFile, unlink, writeFile} from "node:fs";
 import Mutex from "../files/Mutex";
 import {app} from "electron";
+import {StoredProject} from "../../internal_types";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -814,12 +815,3 @@ const getHighestID = <T>(elems: T[], getElementID: (e: T) => number) => {
     return highest == -Infinity ? 1 : highest;
 }
 
-interface StoredProject {
-    name: string;
-    dataVersion: number;
-    students: Student[];
-    courses: Course[];
-    teachers: Teacher[];
-    mentorLessons: MentorLesson[];
-    lastEdit: number;
-}
