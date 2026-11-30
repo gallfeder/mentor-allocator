@@ -49,6 +49,7 @@ describe('automatic allocation', () => {
             mentorLessons: defaultMentorLessons,
             teachers: defaultTeachers,
             students: [],
+            studentGroups: [],
             courses: defaultCourses.map(c => {
                 return {
                     ...c,
@@ -70,7 +71,8 @@ describe('automatic allocation', () => {
             mentorLessons: [],
             teachers: defaultTeachers,
             students: defaultStudents,
-            courses: defaultCourses
+            courses: defaultCourses,
+            studentGroups: []
         }
         const r = getAutomaticAllocations(proj);
 
@@ -86,7 +88,8 @@ describe('automatic allocation', () => {
             mentorLessons: defaultMentorLessons,
             teachers: defaultTeachers,
             students: defaultStudents.filter(s => s.mentorLessonId != -1),
-            courses: defaultCourses
+            courses: defaultCourses,
+            studentGroups: []
         }
         const r = getAutomaticAllocations(proj);
 

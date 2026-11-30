@@ -26,7 +26,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
     const studentGroupTeachers: Map<StudentGroupID, TeacherID[]> = (() => {
-        return new Map<StudentGroupID, TeacherID[]>(project.studentGroups.map(group => {
+        return new Map<StudentGroupID, TeacherID[]>((project.studentGroups ?? []).map(group => {
             let sharedTeachers = new Set<TeacherID>(studentTeachers.get(group.studentIDs[0]));
 
             for (let i = 1; i < group.studentIDs.length; i++) {
@@ -104,7 +104,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
         unallocatedStudents.delete(studentID);
     }
 
-    const sortedStudentGroups = project.studentGroups.sort((a, b) => b.studentIDs.length - a.studentIDs.length)
+    const sortedStudentGroups = (project.studentGroups ?? []).sort((a, b) => b.studentIDs.length - a.studentIDs.length)
 
     const unallocatedGroupMembers: StudentID[] = [];
 
