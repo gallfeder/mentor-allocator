@@ -39,7 +39,6 @@ import {
     editStudentGroupHandler,
     getStudentGroupsHandler
 } from "./backend/handlers/student_groups";
-import {deleteStudentGroup} from "./backend/application/projects";
 
 if (started) {
     app.quit();
