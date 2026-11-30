@@ -8,7 +8,7 @@ interface Props {
 
 const LanguageProviderComp = (props: Props) => {
 
-    const [language, setLanguage] = useState<Language>("en_us");
+    const [language, setLanguage] = useState<Language>("de_de");
 
     function getTranslatedFromKey(key: TranslationKey) {
         const keys: string[] = key.split(".");

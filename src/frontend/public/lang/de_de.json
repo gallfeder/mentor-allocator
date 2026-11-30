@@ -1,5 +1,78 @@
 {
+    "name": "Mentor Allocator",
     "headers": {
         "projects": "Projekte"
+    },
+    "projects": {
+        "name": "Projektname",
+        "name_override": "Abweichender Projektname",
+        "create": "Projekt erstellen",
+        "export": "Projekt exportieren",
+        "types": {
+            "custom": "Benutzerdefiniert",
+            "untis": "Untis",
+            "schild": "SchILD"
+        },
+        "import": {
+            "header": "Importtyp auswählen",
+            "students_grade": "Jahrgangsstufe",
+            "separators": {
+                "header": "Trennzeichen",
+                "courses_separator": "Trennzeichen zwischen Kursen",
+                "student_courses_separator": "Trennzeichen zwischen Schülerkursen"
+            }
+        },
+        "courses": "Kurse",
+        "student_courses": "Schülerkurse",
+        "loading": "Projekt wird geladen"
+    },
+    "export": {
+        "type": "Exporttyp",
+        "grades_filter": "Jahrgangsstufenfilter",
+        "teacher_filters": "Lehrkraftfilter",
+        "include_title_page": "Titelseite einschließen",
+        "phases_bounds": "Phasengrenzen",
+        "phases_name_override": "Phasenbezeichnung",
+        "phase": "Phase",
+        "extra_rows_per_student": "Zusätzliche Zeilen pro Schüler",
+        "type_students_list": "Schülerliste",
+        "type_lesson_grid": "Mentorenstundenplan"
+    },
+    "mentor_lessons": {
+        "header": "Mentorenstunde erstellen",
+        "create": "Stunde erstellen"
+    },
+    "general": {
+        "general_information": "Allgemeine Informationen",
+        "teacher": "Lehrkraft",
+        "time": "Uhrzeit",
+        "day": "Wochentag",
+        "unspecified": "Nicht angegeben",
+        "lesson": "Unterrichtsstunde",
+        "destination": "Ziel",
+        "no_path_chosen": "Kein Pfad ausgewählt"
+    },
+    "students": {
+        "unallocated_header": "Nicht zugewiesene Schüler"
+    },
+    "actions": {
+        "open_file": "Datei öffnen",
+        "automatically_allocate": "Automatisch zuweisen",
+        "cancel": "Abbrechen",
+        "export": "Exportieren",
+        "choose_destination": "Ziel auswählen"
+    },
+    "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+    },
+    "errors": {
+        "no_teacher_assigned": "Keine Lehrkraft zugewiesen",
+        "no_day_specified": "Kein Wochentag angegeben"
     }
 }
