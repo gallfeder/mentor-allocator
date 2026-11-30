@@ -16,7 +16,7 @@ export interface ProjectFileImportParameters {
     filePath: string;
 }
 
-export type ImportType = CustomImportType | SchILDImportType | UntisImportType;
+export type ImportType = CustomImportType | SchILDImportType | UntisImportType | ProjectFileImportType;
 export type CustomImportType = "Custom";
 export type SchILDImportType = "SchILD";
 export type UntisImportType = "Untis";
