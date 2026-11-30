@@ -34,6 +34,12 @@ import {getDirectoryPathFromUser, getFilePathFromUser} from "./backend/handlers/
 import {initialiseTectonicCache} from "./backend/infrastructure/export/tex_shared";
 import {setMainWindow} from "./backend/application/files";
 import {updateElectronApp} from "update-electron-app";
+import {
+    createStudentGroupHandler, deleteStudentGroupHandler,
+    editStudentGroupHandler,
+    getStudentGroupsHandler
+} from "./backend/handlers/student_groups";
+import {deleteStudentGroup} from "./backend/application/projects";
 
 if (started) {
     app.quit();
@@ -94,18 +100,22 @@ app.whenReady().then(() => {
     ipcMain.handle("dialog:getTeachers", getProjectTeachersHandler);
     ipcMain.handle("dialog:getCourses", getCoursesHandler);
     ipcMain.handle("dialog:getMentorLessons", getProjectMentorLessonsHandler);
+    ipcMain.handle("dialog:getStudentGroups", getStudentGroupsHandler);
 
     ipcMain.handle("dialog:createProject", createProjectHandler);
     ipcMain.handle("dialog:createCourse", createCourseHandler);
     ipcMain.handle("dialog:createMentorLesson", createMentorLessonHandler);
     ipcMain.handle("dialog:createStudent", createStudentHandler);
     ipcMain.handle("dialog:createTeacher", createTeacherHandler);
+    ipcMain.handle("dialog:createStudentGroup", createStudentGroupHandler);
+
 
     ipcMain.handle("dialog:editProjectName", editProjectNameHandler);
     ipcMain.handle("dialog:editCourse", editCourseHandler);
     ipcMain.handle("dialog:editMentorLesson", editMentorLessonHandler);
     ipcMain.handle("dialog:editStudent", editStudentHandler);
     ipcMain.handle("dialog:editTeacher", editTeacherHandler);
+    ipcMain.handle("dialog:editStudentGroup", editStudentGroupHandler);
 
     ipcMain.handle("dialog:allocateStudents", allocateStudentsHandler);
     ipcMain.handle("dialog:automaticallyAllocateStudents", automaticallyAllocateStudentsHandler)
@@ -117,7 +127,8 @@ app.whenReady().then(() => {
     ipcMain.handle("dialog:deleteTeacher", deleteTeacherHandler);
     ipcMain.handle("dialog:deleteCourse", deleteCourseHandler);
     ipcMain.handle("dialog:deleteMentorLesson", deleteMentorLessonHandler);
-  
+    ipcMain.handle("dialog:deleteStudentGroup", deleteStudentGroupHandler);
+
     ipcMain.handle("dialog:exportProject", exportProjectHandler);
 
     ipcMain.handle("theme:toggleTheme", (): boolean => {

@@ -23,6 +23,7 @@ export const importFromProjectFile = async ({filePath}: ProjectFileImportParamet
         students: json.students,
         teacher: json.teachers,
         courses: json.courses,
-        mentorLessons: json.mentorLessons
+        mentorLessons: json.mentorLessons,
+        studentGroups: json.studentGroups,
     }
 }

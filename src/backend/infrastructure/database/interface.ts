@@ -7,7 +7,7 @@ import {
     Project,
     ProjectID,
     ProjectOverview,
-    Student,
+    Student, StudentGroup, StudentGroupID,
     StudentID,
     Teacher,
     TeacherID
@@ -19,6 +19,7 @@ export default interface Database {
     createTeacher: (project: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>;
     createMentorLesson: (project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string) => Promise<MentorLessonID | undefined>;
     createCourse: (project: ProjectID, teacher: TeacherID, grade: string, name: string) => Promise<CourseID | undefined>;
+    createStudentGroup: (project: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupID | undefined>;
 
     allocateStudent: (project: ProjectID, lesson: MentorLessonID, student: StudentID) => Promise<boolean>;
     allocateStudents: (project: ProjectID, lesson: MentorLessonID, students: StudentID[]) => Promise<boolean>;
@@ -29,6 +30,7 @@ export default interface Database {
     getTeachers: (project: ProjectID) => Promise<Teacher[]>;
     getCourses: (project: ProjectID) => Promise<Course[]>;
     getMentorLessons: (project: ProjectID) => Promise<MentorLesson[]>;
+    getStudentGroups: (project: ProjectID) => Promise<StudentGroup[]>;
 
     editProjectName: (project: ProjectID, name: string) => Promise<boolean>;
 
@@ -36,15 +38,18 @@ export default interface Database {
     editTeacher: (project: ProjectID, teacher: TeacherID, surname?: string, name?: string, shorthand?: string) => Promise<Teacher | undefined>;
     editMentorLesson: (project: ProjectID, mentorLesson: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID, grade?: string) => Promise<MentorLesson | undefined>;
     editCourse: (project: ProjectID, course: CourseID, teacher?: TeacherID, grade?: string, name?: string) => Promise<Course | undefined>;
+    editStudentGroup: (project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]) => Promise<StudentGroup | undefined>;
 
     setStudents: (project: ProjectID, students: Student[]) => Promise<boolean>;
     setTeachers: (project: ProjectID, teachers: Teacher[]) => Promise<boolean>;
     setCourses: (project: ProjectID, courses: Course[]) => Promise<boolean>;
     setMentorLessons: (project: ProjectID, mentorLessons: MentorLesson[]) => Promise<boolean>;
+    setStudentGroups: (project: ProjectID, studentGroups: StudentGroup[]) => Promise<boolean>;
 
     deleteProject: (project: ProjectID) => Promise<boolean>;
     deleteStudent: (project: ProjectID, student: StudentID) => Promise<boolean>;
     deleteTeacher: (project: ProjectID, teacher: TeacherID) => Promise<boolean>;
     deleteCourse: (project: ProjectID, course: CourseID) => Promise<boolean>;
     deleteMentorLesson: (project: ProjectID, mentorLesson: MentorLessonID) => Promise<boolean>;
+    deleteStudentGroup: (project: ProjectID, studentGroup: StudentGroupID) => Promise<boolean>;
 }

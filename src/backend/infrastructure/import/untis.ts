@@ -121,5 +121,6 @@ export const importFromUntisFiles = async ({pathToGPU001, pathToGPU015}: UntisIm
         teacher: Array.from(teachers, (e) => e[1]),
         courses: Array.from(courses, (e) => e[1]),
         mentorLessons: Array.from(mentorLessons, (e) => e[1]),
+        studentGroups: [],
     };
 }
