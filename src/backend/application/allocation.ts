@@ -2,7 +2,7 @@ import {
     Course,
     MentorLessonID,
     Project,
-    Student,
+    Student, StudentGroupID,
     StudentId,
     StudentID,
     TeacherID
@@ -24,6 +24,17 @@ const size = (lesson: ProposedMentorLessonAllocation): number => {
 export const getAutomaticAllocations = (project: Project): StudentAllocation[] => {
     const {studentTeachers, teacherStudents, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatData(project);
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
+
+    const studentGroupTeachers: Map<StudentGroupID, TeacherID[]> = (() => {
+        return new Map<StudentGroupID, TeacherID[]>(project.studentGroups.map(group => {
+            let sharedTeachers = new Set<TeacherID>(studentTeachers.get(group.studentIDs[0]));
+
+            for (let i = 1; i < group.studentIDs.length; i++) {
+                sharedTeachers = sharedTeachers.intersection(new Set<TeacherID>(studentTeachers.get(group.studentIDs[i])));
+            }
+            return [group.id, Array.from(sharedTeachers)];
+        }));
+    })();
 
     const getAllocations = (): StudentAllocation[] => {
         const allocations: StudentAllocation[] = [];
@@ -92,6 +103,39 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
         mentorLesson.studentIDs.push(studentID);
         unallocatedStudents.delete(studentID);
     }
+
+    const sortedStudentGroups = project.studentGroups.sort((a, b) => b.studentIDs.length - a.studentIDs.length)
+
+    const unallocatedGroupMembers: StudentID[] = [];
+
+    for (const studentGroup of sortedStudentGroups) {
+        const teachers = studentGroupTeachers.get(studentGroup.id);
+        if (!teachers) {
+            unallocatedGroupMembers.push(...studentGroup.studentIDs)
+            continue;
+        }
+        const designatableMentorLessons = Array.from(mentorLessons)
+            .map(e => e[1])
+            .filter(ml => teachers.findIndex(t => t == ml.teacherID) != -1)
+            .sort((a, b) => size(b) - size(a));
+
+        let found = false;
+        for (const mentorLesson of designatableMentorLessons) {
+            if (targetStudentsPerLesson - size(mentorLesson) < studentGroup.studentIDs.length) {
+                continue;
+            }
+            found = true;
+            studentGroup.studentIDs.forEach(s => allocateStudentToLesson(s, mentorLesson));
+            break;
+        }
+        if (!found) {
+            unallocatedGroupMembers.push(...studentGroup.studentIDs)
+        }
+    }
+    for (const s of unallocatedGroupMembers) {
+        unallocatedStudents.delete(s)
+    }
+
 
     while (canAllocateMoreStudents()) {
         const ml = getHighestPriorityMentorLesson();
