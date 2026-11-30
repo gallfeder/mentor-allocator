@@ -5,15 +5,22 @@
 }
 
 .import-type-selectors {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
     gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
 
     .import-type-selector {
+        display: flex;
         background-color: var(--bg-x-light);
         border: 1px solid var(--border-color);
+        justify-content: center;
+        text-align: center;
         font-size: larger;
         border-radius: 12px;
-        padding: 5rem;
+        padding: 4rem;
     }
 
     .import-type-selector:hover {

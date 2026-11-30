@@ -6,6 +6,8 @@ import {StateProject} from "../../../Models/States/MallocState";
 import {getTeacherName} from "../../../Helpers/teacherHelpers";
 import PhasesBoundComp from "./PhasesBoundComp";
 import {DaltonPhase} from "../../../../shared/export";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 interface Props {
     project: StateProject;
@@ -13,6 +15,8 @@ interface Props {
 }
 
 const ExportProjectModal = (props: Props) => {
+
+    const getTranslated: GetTranslatedSignature = useTranslation();
 
     type ExportType = "PDFList" | "PDFCheckGrid";
     const [exportTypeValue, setExportTypeValue] = useState<ExportType>("PDFCheckGrid");
@@ -125,39 +129,39 @@ const ExportProjectModal = (props: Props) => {
     return (
         <Modal onClosed={props.onClosed} modalSize="modal-medium"
                header={
-                   <h2>Export project</h2>
+                   <h2>{getTranslated("projects.export")}</h2>
                }
                footer={
                    <div className="export-project-footer-actions">
-                       <button onClick={exportProject} disabled={!canExportProject()} className="button primary">Export</button>
-                       <button onClick={props.onClosed} className="button normal">Cancel</button>
+                       <button onClick={exportProject} disabled={!canExportProject()} className="button primary">{getTranslated("actions.export")}</button>
+                       <button onClick={props.onClosed} className="button normal">{getTranslated("actions.cancel")}</button>
                    </div>
                }
         >
             <div className="export-project-modal">
                 <div className="export-option">
-                    <p>Export type<span className="required-field">*</span></p>
+                    <p>{getTranslated("export.type")}<span className="required-field">*</span></p>
                     <select value={exportTypeValue} onChange={(e) => setExportTypeValue(e.currentTarget.value as ExportType)}>
-                        <option id="PDFList" value="PDFList">Students list (pdf)</option>
-                        <option id="PDFCheckGrid" value="PDFCheckGrid">Mentor lesson grid (pdf)</option>
+                        <option id="PDFList" value="PDFList">{getTranslated("export.type_students_list")}</option>
+                        <option id="PDFCheckGrid" value="PDFCheckGrid">{getTranslated("export.type_lesson_grid")}</option>
                     </select>
                 </div>
 
                 <div className="export-option">
-                    <p>Destination<span className="required-field">*</span></p>
+                    <p>{getTranslated("general.destination")}<span className="required-field">*</span></p>
                     <div className="export-option-nested">
-                        <button onClick={chooseDestinationPath} className="button normal">Choose destination</button>
-                        <p className="hint">{exportDestinationPath.trim().length > 0 ? exportDestinationPath : "No path chosen"}</p>
+                        <button onClick={chooseDestinationPath} className="button normal">{getTranslated("actions.choose_destination")}</button>
+                        <p className="hint">{exportDestinationPath.trim().length > 0 ? exportDestinationPath : getTranslated("general.no_path_chosen")}</p>
                     </div>
                 </div>
 
                 <div className="export-option">
-                    <p>Project name override</p>
+                    <p>{getTranslated("projects.name_override")}</p>
                     <input value={titleOverride} onChange={(e) => setTitleOverride(e.currentTarget.value)} type="text"/>
                 </div>
 
                 <div className="export-option">
-                    <p>Grades filter</p>
+                    <p>{getTranslated("export.grades_filter")}</p>
                     <select multiple size={1} value={Array.from(restrictedGradesExport)} onChange={(e) => {
                         const values: Set<string> = new Set<string>(Array.from(e.target.selectedOptions, (option) => option.value));
                         setRestrictedGradesExport(values);
@@ -173,7 +177,7 @@ const ExportProjectModal = (props: Props) => {
                         <>
                             <hr className="line"/>
                             <div className="export-option">
-                                <p>Include title page</p>
+                                <p>{getTranslated("export.include_title_page")}</p>
                                 <input type="checkbox" checked={includeTitlePage}
                                        onChange={(e) => setIncludeTitlePage(e.currentTarget.checked)}/>
                             </div>
@@ -182,18 +186,18 @@ const ExportProjectModal = (props: Props) => {
                         <>
                             <hr className="line"/>
                             <div className="export-option start-beginning">
-                                <p>Phases bounds<span className="required-field">*</span></p>
+                                <p>{getTranslated("export.phases_bounds")}<span className="required-field">*</span></p>
                                 <PhasesBoundComp setDaltonPhases={setDaltonPhases} daltonPhases={daltonPhases}/>
                             </div>
 
                             <div className="export-option">
-                                <p>Phases name overwrite</p>
-                                <input type="text" placeholder="Phase"
+                                <p>{getTranslated("export.phases_name_override")}</p>
+                                <input type="text" placeholder={getTranslated("export.phase")}
                                        value={phasesNameOverride} onChange={(e) => setPhasesNameOverride(e.currentTarget.value)}/>
                             </div>
 
                             <div className="export-option">
-                                <p>Teacher filters</p>
+                                <p>{getTranslated("export.teacher_filters")}</p>
                                 <select multiple size={1} value={teacherFilters.map((teacherId: TeacherId) => String(teacherId))}
                                         onChange={(e) => {
                                             setTeacherFilters(Array.from(e.target.selectedOptions, (option) => option.value) as unknown as TeacherId[])
@@ -205,7 +209,7 @@ const ExportProjectModal = (props: Props) => {
                             </div>
 
                             <div className="export-option">
-                                <p>Extra rows per student</p>
+                                <p>{getTranslated("export.extra_rows_per_student")}</p>
                                 <input type="number" placeholder="1" value={extraRowsPerStudent} min={0}
                                        onChange={(e) => setExtraRowsPerStudent(Number(e.currentTarget.value))}/>
                             </div>

@@ -5,6 +5,8 @@ import {useParams} from "react-router-dom";
 import {Course, Day, ProjectId, Teacher, TeacherId} from "../../../../../shared/types";
 import {RefObject, useRef} from "react";
 import {CreateMentorLessonPayload} from "./MentorLessonCreateComp";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
 
 interface Props {
     createMentorLesson: (payload: CreateMentorLessonPayload) => void;
@@ -13,6 +15,7 @@ interface Props {
 
 const CreateMentorLessonModal = (props: Props) => {
 
+    const getTranslated: GetTranslatedSignature = useTranslation();
     const mallocState: MallocState = useMallocState();
     const { projectId, grade } = useParams();
     const teacherSelect: RefObject<HTMLSelectElement | null> = useRef<HTMLSelectElement>(null);
@@ -64,25 +67,25 @@ const CreateMentorLessonModal = (props: Props) => {
         <Modal onClosed={props.onClosed} modalSize="modal-medium"
                header={
                    <div className="create-mentor-modal-header">
-                       <h2>Create mentor lesson</h2>
+                       <h2>{getTranslated("mentor_lessons.header")}</h2>
                    </div>
                }
                footer={
                    <div className="create-mentor-modal-footer">
-                       <button className="button primary" onClick={createMentorLesson}>Create lesson</button>
-                       <button className="button normal" onClick={() => props.onClosed()}>Cancel</button>
+                       <button className="button primary" onClick={createMentorLesson}>{getTranslated("mentor_lessons.create")}</button>
+                       <button className="button normal" onClick={() => props.onClosed()}>{getTranslated("actions.cancel")}</button>
                    </div>
                }
         >
             <div className="create-mentor-modal">
                 <div className="general-information-section">
                     <div className="modal-section-header">
-                        <h3 className="section-title">General information</h3>
+                        <h3 className="section-title">{getTranslated("general.general_information")}</h3>
                         <hr className="line"/>
                     </div>
 
                     <div className="teacher-selector">
-                        <p>Teacher</p>
+                        <p>{getTranslated("general.teacher")}</p>
                         <select ref={teacherSelect}>
                             {getContextRelevantTeachers().map((teacher: Teacher) => {
                                 return <option key={teacher.id} value={teacher.id}>{teacher.shorthand}</option>
@@ -93,27 +96,27 @@ const CreateMentorLessonModal = (props: Props) => {
 
                 <div className="time-information-section">
                     <div className="modal-section-header">
-                        <h3 className="section-title">Time</h3>
+                        <h3 className="section-title">{getTranslated("general.time")}</h3>
                         <hr className="line"/>
                     </div>
 
                     <div className="section-field day-selector">
-                        <p>Day</p>
+                        <p>{getTranslated("general.day")}</p>
                         <select ref={daySelect}>
-                            <option value={-1}>Unspecified</option>
-                            <option value={0}>Monday</option>
-                            <option value={1}>Tuesday</option>
-                            <option value={2}>Wednesday</option>
-                            <option value={3}>Thursday</option>
-                            <option value={4}>Friday</option>
-                            <option value={5}>Saturday</option>
-                            <option value={6}>Sunday</option>
+                            <option value={-1}>{getTranslated("general.unspecified")}</option>
+                            <option value={0}>{getTranslated("weekdays.monday")}</option>
+                            <option value={1}>{getTranslated("weekdays.tuesday")}</option>
+                            <option value={2}>{getTranslated("weekdays.wednesday")}</option>
+                            <option value={3}>{getTranslated("weekdays.thursday")}</option>
+                            <option value={4}>{getTranslated("weekdays.friday")}</option>
+                            <option value={5}>{getTranslated("weekdays.saturday")}</option>
+                            <option value={6}>{getTranslated("weekdays.sunday")}</option>
                         </select>
                     </div>
 
                     <div className="section-field lesson-selector">
-                        <p>Lesson</p>
-                        <input ref={lessonSelect} type="number" placeholder="Unspecified" min={0} max={13}/>
+                        <p>{getTranslated("general.lesson")}</p>
+                        <input ref={lessonSelect} type="number" placeholder={getTranslated("general.unspecified")} min={0} max={13}/>
                     </div>
                 </div>
             </div>

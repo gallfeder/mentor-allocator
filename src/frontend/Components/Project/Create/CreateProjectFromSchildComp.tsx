@@ -1,8 +1,12 @@
 import {useEffect, useImperativeHandle, useState} from "react";
 import {ProjectId} from "../../../../shared/types";
 import {CreateProjectCompProps} from "./CreateProjectModalComp";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 const CreateProjectFromSchildComp = ({ setCanCreateProject, projectName, setProjectName, onCreated, ref }: CreateProjectCompProps) => {
+
+    const getTranslated: GetTranslatedSignature = useTranslation();
 
     const [grade, setGrade] = useState<string>("");
 
@@ -55,36 +59,36 @@ const CreateProjectFromSchildComp = ({ setCanCreateProject, projectName, setProj
     return (
         <div className="schild-import-type">
             <div className="form-row import-option">
-                <h3>Project name<span className="required-field">*</span></h3>
+                <h3>{getTranslated("projects.name")}<span className="required-field">*</span></h3>
                 <input value={projectName} onChange={(e) => setProjectName(e.currentTarget.value)}
-                       className="input" type="text" placeholder="Project name"/>
+                       className="input" type="text" placeholder={getTranslated("projects.name")}/>
             </div>
 
             <div className="form-row import-option">
-                <h3>Students grade<span className="required-field">*</span></h3>
+                <h3>{getTranslated("projects.import.students_grade")}<span className="required-field">*</span></h3>
                 <input value={grade} onChange={(e) => setGrade(e.currentTarget.value)}
-                       className="input" type="text" placeholder="Students grade"/>
+                       className="input" type="text" placeholder={getTranslated("projects.import.students_grade")}/>
             </div>
 
             <div className="form-row import-option import-separators">
-                <h3>Separators</h3>
+                <h3>{getTranslated("projects.import.separators.header")}</h3>
                 <input value={coursesSeparator} onChange={(e) => setCoursesSeparator(e.currentTarget.value)}
-                       className="input" type="text" placeholder="Courses separator (|)"/>
+                       className="input" type="text" placeholder={getTranslated("projects.import.separators.courses_separator")}/>
                 <input value={studentCoursesSeparator} onChange={(e) => setStudentCoursesSeparator(e.currentTarget.value)}
-                       className="input" type="text" placeholder="Student course separator (;)"/>
+                       className="input" type="text" placeholder={getTranslated("projects.import.separators.student_courses_separator")}/>
             </div>
 
             <br/>
 
             <div className="form-row path-import">
-                <h3>Courses<span className="required-field">*</span></h3>
-                <button onClick={getSchILDCoursesPath} className="button normal">Open file</button>
+                <h3>{getTranslated("projects.courses")}<span className="required-field">*</span></h3>
+                <button onClick={getSchILDCoursesPath} className="button normal">{getTranslated("actions.open_file")}</button>
                 <p>{schildCoursesPath.length === 0 ? "" : `(${schildCoursesPath})`}</p>
             </div>
 
             <div className="form-row path-import">
-                <h3>Student courses<span className="required-field">*</span></h3>
-                <button onClick={getSchILDStudentCoursesPath} className="button normal">Open file</button>
+                <h3>{getTranslated("projects.student_courses")}<span className="required-field">*</span></h3>
+                <button onClick={getSchILDStudentCoursesPath} className="button normal">{getTranslated("actions.open_file")}</button>
                 <p>{schildStudentCoursesPath.length === 0 ? "" : `(${schildStudentCoursesPath})`}</p>
             </div>
         </div>

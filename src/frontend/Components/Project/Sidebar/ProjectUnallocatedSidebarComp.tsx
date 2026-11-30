@@ -5,9 +5,12 @@ import StudentsCardComp from "../Students/StudentsCardComp";
 import {MallocState} from "../../../Models/States/MallocState";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 const ProjectUnallocatedSidebarComp = () => {
 
+    const getTranslated: GetTranslatedSignature = useTranslation();
     const mallocDispatch = useMallocDispatch();
     const mallocState: MallocState = useMallocState();
     const { projectId, grade } = useParams();
@@ -37,7 +40,7 @@ const ProjectUnallocatedSidebarComp = () => {
 
     return (
         <div ref={droppableRef} className={`project-unallocated-sidebar panel ${isStudentCardDropTarget() ? "valid-drop-target" : ""}`}>
-            <h3>Unallocated students</h3>
+            <h3>{getTranslated("students.unallocated_header")}</h3>
             <div className="unallocated-students scroller">
                 {students?.map((student: Student) => {
                     if (student.mentorLessonId > 0 || student.grade !== grade) {
@@ -47,7 +50,7 @@ const ProjectUnallocatedSidebarComp = () => {
                     return <StudentsCardComp key={student.id} student={student}/>
                 })}
             </div>
-            <button onClick={autoAllocate} className="auto-allocate button primary">Automatically allocate</button>
+            <button onClick={autoAllocate} className="auto-allocate button primary">{getTranslated("actions.automatically_allocate")}</button>
         </div>
     )
 

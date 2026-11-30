@@ -3,6 +3,8 @@ import {MallocState, StateProject} from "../../../Models/States/MallocState";
 import {useMallocState} from "../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {getTeacherName} from "../../../Helpers/teacherHelpers";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 interface Props {
     mentorLesson: MentorLesson;
@@ -10,6 +12,7 @@ interface Props {
 
 const MentorLessonHeaderComp = (props: Props) => {
 
+    const getTranslated: GetTranslatedSignature = useTranslation();
     const mallocState: MallocState = useMallocState();
     const { projectId } = useParams();
 
@@ -21,23 +24,23 @@ const MentorLessonHeaderComp = (props: Props) => {
 
     function toDayText(day: Day): string {
         let value: string = "";
-        if (day == Day.Monday) value = "MO";
-        else if (day == Day.Tuesday) value = "DI";
-        else if (day == Day.Wednesday) value = "MI";
-        else if (day == Day.Thursday) value = "DO";
-        else if (day == Day.Friday) value = "FR";
-        else if (day == Day.Saturday) value = "SA";
-        else if (day == Day.Sunday) value = "SO";
+        if (day == Day.Monday) value = getTranslated("weekdays.monday").slice(0, 2).toUpperCase();
+        else if (day == Day.Tuesday) value = getTranslated("weekdays.tuesday").slice(0, 2).toUpperCase();
+        else if (day == Day.Wednesday) value = getTranslated("weekdays.wednesday").slice(0, 2).toUpperCase();
+        else if (day == Day.Thursday) value = getTranslated("weekdays.thursday").slice(0, 2).toUpperCase();
+        else if (day == Day.Friday) value = getTranslated("weekdays.friday").slice(0, 2).toUpperCase();
+        else if (day == Day.Saturday) value = getTranslated("weekdays.saturday").slice(0, 2).toUpperCase();
+        else if (day == Day.Sunday) value = getTranslated("weekdays.sunday").slice(0, 2).toUpperCase();
         return value;
     }
 
     return (
         <div className="mentor-lesson-header">
-            <h3>{teacher ? getTeacherName(teacher) : "No teacher assigned..."}</h3>
+            <h3>{teacher ? getTeacherName(teacher) : getTranslated("errors.no_teacher_assigned")}</h3>
             <div className="header-tags">
                 { (props.mentorLesson.day > 0 || props.mentorLesson.lesson > 0) && (
                     <>
-                        <p className="mentor-header-tag">{props.mentorLesson.day != Day.Unspecified ? toDayText(props.mentorLesson.day) : "No day specified"}</p>
+                        <p className="mentor-header-tag">{props.mentorLesson.day != Day.Unspecified ? toDayText(props.mentorLesson.day) : getTranslated("errors.no_day_specified")}</p>
                         { props.mentorLesson.lesson > 0 && <p className="mentor-header-tag">{props.mentorLesson.lesson}.</p> }
                     </>
                 )}

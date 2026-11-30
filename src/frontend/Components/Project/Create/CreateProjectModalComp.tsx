@@ -7,6 +7,8 @@ import {ProjectId} from "../../../../shared/types";
 import {useNavigate} from "react-router-dom";
 import CreateProjectFromUntisComp from "./CreateProjectFromUntisComp";
 import CreateCustomProjectComp from "./CreateCustomProjectComp";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 interface Props {
     onClosed: () => void;
@@ -30,6 +32,7 @@ const CreateProjectModalComp = (props: Props) => {
     const [canCreateProject, setCanCreateProject] = useState<boolean>(false);
     const navigate = useNavigate();
     const activeImportRef = useRef<ImportProjectHandle | null>(null);
+    const getTranslated: GetTranslatedSignature = useTranslation();
 
     const [projectName, setProjectName] = useState<string>("");
     
@@ -59,14 +62,14 @@ const CreateProjectModalComp = (props: Props) => {
         <Modal onClosed={props.onClosed} modalSize="modal-medium"
                header={
                     <>
-                        <h2>{ importType === "SchILD" ? "Import from SchILD" : importType === "Untis" ? "Import from untis" : "Select project type"}</h2>
+                        <h2>{getTranslated("projects.import.header")}</h2>
                     </>
                }
                footer={
                    ( importType && (
                         <div className="create-project-modal-footer">
-                            <button disabled={!canCreateProject} onClick={createProject} className="create-project button primary">Create project</button>
-                            <button onClick={onCancelPressed} className="button normal">Cancel</button>
+                            <button disabled={!canCreateProject} onClick={createProject} className="create-project button primary">{getTranslated("projects.create")}</button>
+                            <button onClick={onCancelPressed} className="button normal">{getTranslated("actions.cancel")}</button>
                         </div>
                    ) )
                }>
@@ -80,13 +83,13 @@ const CreateProjectModalComp = (props: Props) => {
                 ) : (
                     <div className="import-type-selectors">
                         <div onClick={() => setImportType("Custom")} className="import-type-selector button">
-                            <p>Custom</p>
+                            <p>{getTranslated("projects.types.custom")}</p>
                         </div>
                         <div onClick={() => setImportType("SchILD")} className="import-type-selector button">
-                            <p>SchILD</p>
+                            <p>{getTranslated("projects.types.schild")}</p>
                         </div>
                         <div onClick={() => setImportType("Untis")} className="import-type-selector button">
-                            <p>Untis</p>
+                            <p>{getTranslated("projects.types.untis")}</p>
                         </div>
                     </div>
                 )}

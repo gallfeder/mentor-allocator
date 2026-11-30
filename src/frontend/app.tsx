@@ -4,6 +4,7 @@ import MallocStateProvider from "./Models/States/MallocStateProvider";
 import "./app.css"
 import ProjectPage from "./Pages/Project/ProjectPage";
 import DragDropProviderComp from "./Contexts/Dnd/DragDropProviderComp";
+import LanguageProviderComp from "./Contexts/Language/LanguageProviderComp";
 
 const AppContent = () => {
 
@@ -23,11 +24,13 @@ const App = () => {
 
     return (
         <HashRouter>
-            <MallocStateProvider>
-                <DragDropProviderComp>
-                    <AppContent/>
-                </DragDropProviderComp>
-            </MallocStateProvider>
+            <LanguageProviderComp>
+                <MallocStateProvider>
+                    <DragDropProviderComp>
+                        <AppContent/>
+                    </DragDropProviderComp>
+                </MallocStateProvider>
+            </LanguageProviderComp>
         </HashRouter>
     )
 
