@@ -176,13 +176,55 @@ export const editStudentGroupInProject = async (project: ProjectID, studentGroup
     return db.editStudentGroup(project, studentGroup, addStudentIDs, removeStudentIDs);
 }
 
-export const allocateStudentsToLesson = (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {
-    // TODO: check and block if allocations violate student groups constraint
+export const allocateStudentsToLesson = async (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {
+    students = Array.isArray(students) ? students : [students];
 
-    if (Array.isArray(students)) {
+    const [storedStudents, studentGroups] = await Promise.all([
+        db.getStudents(project),
+        db.getStudentGroups(project),
+    ]);
+    const mappedStudents = new Map<StudentID, Student>(storedStudents.map(s => [s.id, s]));
+
+    const allocateWith = new Map<StudentID, Set<StudentID>>();
+
+    for (const group of studentGroups) {
+        for (const student of students) {
+            if (group.studentIDs.findIndex(s => s == student) != -1) {
+                const allocations = allocateWith.get(student);
+                const allocationsArray = Array.from(allocations ?? []);
+
+                allocateWith.set(student, new Set<StudentID>([
+                    ...allocationsArray,
+                    ...group.studentIDs
+                ]));
+            }
+        }
+    }
+
+    if (lesson != -1) {
+        for (const student of students) {
+            const studentGroup = allocateWith.get(student);
+            if (!studentGroup) {
+                continue;
+            }
+
+            for (const member of studentGroup) {
+                if (students.findIndex(s => s == member) != -1) {
+                    continue;
+                }
+                const memberStudent = mappedStudents.get(member);
+                if (memberStudent && memberStudent.mentorLessonId != -1 && memberStudent.mentorLessonId != lesson) {
+                    console.log("Could not facilitate allocation of students to mentor lesson as this allocation would split the student group!");
+                    return false;
+                }
+            }
+        }
+    }
+
+    if (students.length > 1) {
         return db.allocateStudents(project, lesson, students);
     }
-    return db.allocateStudent(project, lesson, students);
+    return db.allocateStudent(project, lesson, students[0]);
 }
 
 export const deleteProject = async (prID: ProjectID): Promise<boolean> => {
