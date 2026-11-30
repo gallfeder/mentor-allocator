@@ -1,12 +1,12 @@
 import {ProjectFileExportParameters} from "../../../shared/export";
-import {Project} from "../../../shared/types";
+import {Project, TeacherID} from "../../../shared/types";
 import {queryUserForSaveFilePath} from "../../application/files";
 import {StoredProject} from "../../internal_types";
 import {writeFile} from "node:fs";
 import {shell} from "electron";
 
-export const exportProjectFile = async (project: Project, {destination, openFileLocation}: ProjectFileExportParameters): Promise<boolean> => {
-    if (!destination) {
+export const exportProjectFile = async (project: Project, {destination, openFileLocation, leanExport}: ProjectFileExportParameters): Promise<boolean> => {
+    if (!destination || destination.charAt(destination.length - 1) == "/") {
         destination = await queryUserForSaveFilePath(project.name + ".json")
     }
     if (destination && !/.json$/.test(destination)) {
@@ -18,6 +18,16 @@ export const exportProjectFile = async (project: Project, {destination, openFile
     const storable: StoredProject = {
         ...project,
         lastEdit: project.lastEdit.getTime()
+    }
+    if (leanExport) {
+        storable.courses = project.courses.filter(c => c.students.length != 0);
+
+        const usedTeachers = new Set<TeacherID>(project.courses.map(c => c.teacher));
+        for (const mentorLesson of project.mentorLessons) {
+            usedTeachers.add(mentorLesson.teacherId);
+        }
+
+        storable.teachers = project.teachers.filter(t => usedTeachers.has(t.id));
     }
 
     return new Promise<boolean>(resolve => {

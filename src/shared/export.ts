@@ -24,6 +24,7 @@ export interface PDFCheckGridExportParameters extends PDFExport{
 export interface ProjectFileExportParameters {
     destination?: string;
     openFileLocation?: boolean;
+    leanExport?: boolean;
 }
 
 export type ExportSettings =

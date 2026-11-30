@@ -2,14 +2,17 @@ import {ImportSettings} from "../../../shared/import";
 import {importFromUntisFiles} from "./untis";
 import {ImportedData} from "../../internal_types";
 import {importFromSchILDFiles} from "./schild";
+import {importFromProjectFile} from "./json";
 
-export const getDataFromImport = async (settings: ImportSettings): Promise<ImportedData | undefined> => {
+export const getDataFromImport = async ({type, parameters}: ImportSettings): Promise<ImportedData | undefined> => {
 
-    switch (settings.type) {
+    switch (type) {
         case "Untis":
-            return importFromUntisFiles(settings.parameters);
+            return importFromUntisFiles(parameters);
         case "SchILD":
-            return importFromSchILDFiles(settings.parameters);
+            return importFromSchILDFiles(parameters);
+        case "ProjectFile":
+            return importFromProjectFile(parameters);
         default:
             console.log("Could not decode import settings!");
             return undefined;

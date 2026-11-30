@@ -12,11 +12,17 @@ export interface SchILDImportParameters {
     studentCoursesSeparatorOverwrite?: string;
 }
 
+export interface ProjectFileImportParameters {
+    filePath: string;
+}
+
 export type ImportType = CustomImportType | SchILDImportType | UntisImportType;
 export type CustomImportType = "Custom";
 export type SchILDImportType = "SchILD";
 export type UntisImportType = "Untis";
+export type ProjectFileImportType = "ProjectFile";
 
 export type ImportSettings =
     { type: UntisImportType, parameters: UntisImportParameters } |
-    { type: SchILDImportType, parameters: SchILDImportParameters };
+    { type: SchILDImportType, parameters: SchILDImportParameters } |
+    { type: ProjectFileImportType, parameters: ProjectFileImportParameters };

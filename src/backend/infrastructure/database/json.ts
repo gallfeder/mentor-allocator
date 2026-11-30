@@ -17,6 +17,7 @@ import {existsSync, mkdirSync, readdir, readFile, unlink, writeFile} from "node:
 import Mutex from "../files/Mutex";
 import {app} from "electron";
 import {StoredProject} from "../../internal_types";
+import {parseJSON} from "../../shared";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -790,15 +791,6 @@ const listFilesInDirectory = async (directory: string, fileExtension: string): P
             resolve(f);
         });
     });
-}
-
-const parseJSON = <T>(str: string): T | undefined => {
-    try {
-        const obj: T = JSON.parse(str);
-        return obj;
-    } catch {
-        return undefined;
-    }
 }
 
 const makeFileName = (id: ProjectID) => `${id}.json`;

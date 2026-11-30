@@ -1,4 +1,4 @@
-import {Course, MentorLesson, MentorLessonID, ProjectID, Student, StudentID, Teacher} from "../shared/types";
+import {Course, MentorLesson, MentorLessonID, Student, StudentID, Teacher} from "../shared/types";
 
 export interface ImportedData {
     students: Student[];
