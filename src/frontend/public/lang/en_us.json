@@ -1,5 +1,78 @@
 {
+    "name": "Mentor Allocator",
     "headers": {
         "projects": "Projects"
+    },
+    "projects": {
+        "name": "Project name",
+        "name_override": "Project name override",
+        "create": "Create project",
+        "export": "Export project",
+        "types": {
+            "custom": "Custom",
+            "untis": "Untis",
+            "schild": "SchILD"
+        },
+        "import": {
+            "header": "Select project import type",
+            "students_grade": "Students grade",
+            "separators": {
+                "header": "Separators",
+                "courses_separator": "Courses separator",
+                "student_courses_separator": "Student courses separator"
+            }
+        },
+        "courses": "Courses",
+        "student_courses": "Student courses",
+        "loading": "Loading project"
+    },
+    "export": {
+        "type": "Export type",
+        "grades_filter": "Grades filter",
+        "teacher_filters": "Teacher filters",
+        "include_title_page": "Include title page",
+        "phases_bounds": "Phases bounds",
+        "phases_name_override": "Phases name override",
+        "phase": "Phase",
+        "extra_rows_per_student": "Extra rows per student",
+        "type_students_list": "Students list",
+        "type_lesson_grid": "Mentor lesson grid"
+    },
+    "mentor_lessons": {
+        "header": "Create mentor lesson",
+        "create": "Create lesson"
+    },
+    "general": {
+        "general_information": "General information",
+        "teacher": "Teacher",
+        "time": "Time",
+        "day": "Day",
+        "unspecified": "Unspecified",
+        "lesson": "Lesson",
+        "destination": "Destination",
+        "no_path_chosen": "No path chosen"
+    },
+    "students": {
+        "unallocated_header": "Unallocated students"
+    },
+    "actions": {
+        "open_file": "Open file",
+        "automatically_allocate": "Automatically allocate",
+        "cancel": "Cancel",
+        "export": "Export",
+        "choose_destination": "Choose destination"
+    },
+    "weekdays": {
+        "monday": "Monday",
+        "tuesday": "Tuesday",
+        "wednesday": "Wednesday",
+        "thursday": "Thursday",
+        "friday": "Friday",
+        "saturday": "Saturday",
+        "sunday": "Sunday"
+    },
+    "errors": {
+        "no_teacher_assigned": "No teacher assigned",
+        "no_day_specified": "No day specified"
     }
 }

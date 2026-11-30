@@ -1,6 +1,6 @@
 import {ReactNode, useState} from "react";
 import {Language, LanguageContext} from "./LanguageContext";
-import {getTranslated, TranslationKey} from "./Translation";
+import {TranslationKey, translations} from "./Translation";
 
 interface Props {
     children: ReactNode;
@@ -8,10 +8,21 @@ interface Props {
 
 const LanguageProviderComp = (props: Props) => {
 
-    const [language, setLanguage] = useState<Language>("de_de");
+    const [language, setLanguage] = useState<Language>("en_us");
 
     function getTranslatedFromKey(key: TranslationKey) {
-        return getTranslated(key, language);
+        const keys: string[] = key.split(".");
+        let result: unknown = translations[language] ?? translations.en_us;
+
+        for (const k of keys) {
+            if (result && typeof result === "object") {
+                result = (result as Record<string, unknown>)[k];
+            } else {
+                return key;
+            }
+        }
+
+        return typeof result === "string" ? result : key;
     }
 
     return (

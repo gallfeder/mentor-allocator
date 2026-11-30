@@ -1,8 +1,12 @@
 import {useEffect, useImperativeHandle, useState} from "react";
 import {CreateProjectCompProps} from "./CreateProjectModalComp";
 import {ProjectId} from "../../../../shared/types";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 const CreateProjectFromUntisComp = ({ setCanCreateProject, projectName, setProjectName, onCreated, ref }: CreateProjectCompProps) => {
+
+    const getTranslated: GetTranslatedSignature = useTranslation();
 
     const [gpu001Path, setGpu001Path] = useState<string>("");
     const [gpu015Path, setGpu015Path] = useState<string>("");
@@ -47,20 +51,20 @@ const CreateProjectFromUntisComp = ({ setCanCreateProject, projectName, setProje
     return (
         <div className="untis-import-type">
             <div className="form-row import-option">
-                <h3>Project name<span className="required-field">*</span></h3>
+                <h3>{getTranslated("projects.name")}<span className="required-field">*</span></h3>
                 <input value={projectName} onChange={(e) => setProjectName(e.currentTarget.value)}
-                       className="input" type="text" placeholder="Project name"/>
+                       className="input" type="text" placeholder={getTranslated("projects.name")}/>
             </div>
 
             <div className="form-row path-import">
                 <h3>GPU001<span className="required-field">*</span></h3>
-                <button onClick={getGpu001Path} className="button normal">Open file</button>
+                <button onClick={getGpu001Path} className="button normal">{getTranslated("actions.open_file")}</button>
                 <p>{gpu001Path.length === 0 ? "" : `(${gpu001Path})`}</p>
             </div>
 
             <div className="form-row path-import">
                 <h3>GPU015<span className="required-field">*</span></h3>
-                <button onClick={getGpu015Path} className="button normal">Open file</button>
+                <button onClick={getGpu015Path} className="button normal">{getTranslated("actions.open_file")}</button>
                 <p>{gpu015Path.length === 0 ? "" : `(${gpu015Path})`}</p>
             </div>
         </div>

@@ -11,10 +11,14 @@ import arrowBackIcon from "../../../public/arrow-back.svg"
 import exportIcon from "../../../public/export-icon.svg"
 import {useEffect, useRef, useState} from "react";
 import ExportProjectModal from "../Export/ExportProjectModal";
+import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../Contexts/Language/Hooks";
 
 const ProjectHeaderComp = () => {
 
     const navigate = useNavigate();
+    const getTranslated: GetTranslatedSignature = useTranslation();
+
     const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
     const { projectId } = useParams();
@@ -68,7 +72,7 @@ const ProjectHeaderComp = () => {
                 { isEditingName ? (
                     <input ref={projectNameRef} type="text" onBlur={onInputLostFocus} defaultValue={stateProject?.name}/>
                 ) : (
-                    <h2 onClick={editProjectName}>{stateProject?.name ?? "Loading project..."}</h2>
+                    <h2 onClick={editProjectName}>{stateProject?.name ?? getTranslated("projects.loading")}</h2>
                 )}
                 <img onClick={() => setIsExportingProject(true)} className="icon clickable" height="32px" src={exportIcon} alt=""/>
             </div>
