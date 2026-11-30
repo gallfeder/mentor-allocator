@@ -12,3 +12,12 @@ export interface StudentAllocation {
     allocation: MentorLessonID
 }
 
+export interface StoredProject {
+    name: string;
+    dataVersion: number;
+    students: Student[];
+    courses: Course[];
+    teachers: Teacher[];
+    mentorLessons: MentorLesson[];
+    lastEdit: number;
+}

@@ -16,6 +16,8 @@ import Database from "./interface";
 import {existsSync, mkdirSync, readdir, readFile, unlink, writeFile} from "node:fs";
 import Mutex from "../files/Mutex";
 import {app} from "electron";
+import {StoredProject} from "../../internal_types";
+import {parseJSON} from "../../shared";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -791,15 +793,6 @@ const listFilesInDirectory = async (directory: string, fileExtension: string): P
     });
 }
 
-const parseJSON = <T>(str: string): T | undefined => {
-    try {
-        const obj: T = JSON.parse(str);
-        return obj;
-    } catch {
-        return undefined;
-    }
-}
-
 const makeFileName = (id: ProjectID) => `${id}.json`;
 const makeID = (path: string): ProjectID => (path.slice(0, path.length - 5) as ProjectID);
 
@@ -814,12 +807,3 @@ const getHighestID = <T>(elems: T[], getElementID: (e: T) => number) => {
     return highest == -Infinity ? 1 : highest;
 }
 
-interface StoredProject {
-    name: string;
-    dataVersion: number;
-    students: Student[];
-    courses: Course[];
-    teachers: Teacher[];
-    mentorLessons: MentorLesson[];
-    lastEdit: number;
-}

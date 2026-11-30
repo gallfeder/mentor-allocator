@@ -21,6 +21,13 @@ export interface PDFCheckGridExportParameters extends PDFExport{
     mergeExtraRows?: boolean;
 }
 
+export interface ProjectFileExportParameters {
+    destination?: string;
+    openFileLocation?: boolean;
+    leanExport?: boolean;
+}
+
 export type ExportSettings =
     { type: "PDFList", parameters: PDFListExportParameters } |
-    { type: "PDFCheckGrid", parameters: PDFCheckGridExportParameters };
+    { type: "PDFCheckGrid", parameters: PDFCheckGridExportParameters } |
+    { type: "ProjectFile", parameters: ProjectFileExportParameters };
