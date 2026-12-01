@@ -14,6 +14,8 @@ export type MentorLessonId = MentorLessonID;
 export type CourseID = number;
 export type CourseId = CourseID;
 
+export type StudentGroupID = number;
+
 export enum Day {
     Unspecified = -1,
     Monday = 0,
@@ -33,6 +35,7 @@ export type ProjectOverview = {
     teachersCount: number;
     coursesCount: number;
     mentorLessonsCount: number;
+    studentGroupsCount: number;
     lastEditDate: Date;
 }
 
@@ -44,6 +47,7 @@ export interface Project {
     courses: Course[];
     teachers: Teacher[];
     mentorLessons: MentorLesson[];
+    studentGroups: StudentGroup[];
     lastEdit: Date;
 }
 
@@ -77,3 +81,10 @@ export interface MentorLesson {
     teacherId: TeacherID;
     grade: string;
 }
+
+
+export interface StudentGroup {
+    id: StudentGroupID;
+    studentIDs: StudentID[];
+}
+

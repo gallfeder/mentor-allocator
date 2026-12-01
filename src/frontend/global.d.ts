@@ -7,7 +7,7 @@ import {
     Project,
     ProjectID,
     ProjectOverview,
-    Student,
+    Student, StudentGroup, StudentGroupID,
     StudentID,
     Teacher,
     TeacherID
@@ -26,18 +26,21 @@ declare global {
             getTeachers: (projectID: ProjectID) => Promise<Teacher[]>,
             getCourses: (projectID: ProjectID) => Promise<Course[]>,
             getMentorLessons: (projectID: ProjectID) => Promise<MentorLesson[]>,
+            getStudentGroups: (projectID: ProjectID) => Promise<StudentGroup[]>,
 
             createProject: (name: string, importSettings?: ImportSettings) => Promise<ProjectID | undefined>,
             createCourse: (projectID: ProjectID, teacherID: TeacherID, grade: string, name: string) => Promise<CourseID | undefined>,
             createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string) => Promise<MentorLessonID | undefined>,
             createStudent: (projectID: ProjectID, name: string, surname: string, grade: string) => Promise<StudentID | undefined>,
             createTeacher: (projectID: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>,
+            createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupID | undefined>,
 
             editProjectName: (projectID: ProjectID, name: string) => Promise<boolean>,
             editStudent: (projectID: ProjectID, studentID: StudentID, name?: string, surname?: string, grade?: string) => Promise<Student | undefined>,
             editTeacher: (projectID: ProjectID, teacherID: TeacherID, surname?: string, name?: string, shorthand?: string) => Promise<Teacher | undefined>,
             editMentorLesson: (projectID: ProjectID, mentorLessonID: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID, grade?: string) => Promise<MentorLesson | undefined>,
             editCourse: (projectID: ProjectID, courseID: CourseID, teacher?: TeacherID, grade?: string, name?: string) => Promise<Course | undefined>,
+            editStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]) => Promise<StudentGroup | undefined>,
 
             allocateStudents: (projectID: ProjectID, lessonID: MentorLessonID, studentIDs: StudentID | StudentID[]) => Promise<boolean>,
             automaticallyAllocateStudents: (projectID: ProjectID) => Promise<Student[] | undefined>,
@@ -48,6 +51,7 @@ declare global {
             deleteTeacher: (projectID: ProjectID, teacherID: TeacherID) => Promise<boolean>,
             deleteCourse: (projectID: ProjectID, courseID: CourseID) => Promise<boolean>,
             deleteMentorLesson: (projectID: ProjectID, mentorLessonID: MentorLessonID) => Promise<boolean>,
+            deleteStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID) => Promise<boolean>,
 
             exportProject: (projectID: ProjectID, settings: ExportSettings) => Promise<boolean>,
         },

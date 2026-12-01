@@ -7,7 +7,7 @@ import {
     Project,
     ProjectID,
     ProjectOverview,
-    Student,
+    Student, StudentGroup, StudentGroupID,
     StudentID,
     Teacher,
     TeacherID
@@ -47,6 +47,10 @@ export const getMentorLessonsOfProject = (project: ProjectID): Promise<MentorLes
     return db.getMentorLessons(project);
 }
 
+export const getStudentGroupsOfProject = (project: ProjectID): Promise<StudentGroup[]> => {
+    return db.getStudentGroups(project);
+}
+
 export const createProject = async (name: string, importSettings?: ImportSettings): Promise<ProjectID | undefined> => {
     if (name == "") {
         return undefined;
@@ -72,6 +76,7 @@ export const createProject = async (name: string, importSettings?: ImportSetting
         db.setTeachers(prID, data.teacher),
         db.setCourses(prID, data.courses),
         db.setMentorLessons(prID, data.mentorLessons),
+        db.setStudentGroups(prID, data.studentGroups),
     ]);
     if (results.findIndex(e => !e) != -1) {
         console.log(`Failed to set data for new project from import! Results of setting data are: ${results}`);
@@ -114,6 +119,14 @@ export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherI
     return db.createCourse(prID, teacherID, grade, name)
 }
 
+export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => {
+    if (prID == "") {
+        return undefined;
+    }
+
+    return db.createStudentGroup(prID, studentIDs);
+}
+
 export const editProjectName = async (project: ProjectID, name: string): Promise<boolean> => {
     return db.editProjectName(project, name);
 }
@@ -154,11 +167,64 @@ export const editCourseInProject = async (project: ProjectID, course: CourseID, 
     return db.editCourse(project, course, teacher, grade, name);
 }
 
-export const allocateStudentsToLesson = (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {
-    if (Array.isArray(students)) {
+export const editStudentGroupInProject = async (project: ProjectID, studentGroup: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]): Promise<StudentGroup | undefined> => {
+    if (project.length == 0 || (!addStudentIDs && ! removeStudentIDs)) {
+        console.log("Nothing to edit was provided!");
+        return undefined;
+    }
+
+    return db.editStudentGroup(project, studentGroup, addStudentIDs, removeStudentIDs);
+}
+
+export const allocateStudentsToLesson = async (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {
+    students = Array.isArray(students) ? students : [students];
+
+    const [storedStudents, studentGroups] = await Promise.all([
+        db.getStudents(project),
+        db.getStudentGroups(project),
+    ]);
+    const mappedStudents = new Map<StudentID, Student>(storedStudents.map(s => [s.id, s]));
+
+    const allocateWith = new Map<StudentID, Set<StudentID>>();
+
+    for (const group of studentGroups) {
+        for (const student of students) {
+            if (group.studentIDs.findIndex(s => s == student) != -1) {
+                const allocations = allocateWith.get(student);
+                const allocationsArray = Array.from(allocations ?? []);
+
+                allocateWith.set(student, new Set<StudentID>([
+                    ...allocationsArray,
+                    ...group.studentIDs
+                ]));
+            }
+        }
+    }
+
+    if (lesson != -1) {
+        for (const student of students) {
+            const studentGroup = allocateWith.get(student);
+            if (!studentGroup) {
+                continue;
+            }
+
+            for (const member of studentGroup) {
+                if (students.findIndex(s => s == member) != -1) {
+                    continue;
+                }
+                const memberStudent = mappedStudents.get(member);
+                if (memberStudent && memberStudent.mentorLessonId != -1 && memberStudent.mentorLessonId != lesson) {
+                    console.log("Could not facilitate allocation of students to mentor lesson as this allocation would split the student group!");
+                    return false;
+                }
+            }
+        }
+    }
+
+    if (students.length > 1) {
         return db.allocateStudents(project, lesson, students);
     }
-    return db.allocateStudent(project, lesson, students);
+    return db.allocateStudent(project, lesson, students[0]);
 }
 
 export const deleteProject = async (prID: ProjectID): Promise<boolean> => {
@@ -194,6 +260,13 @@ export const deleteMentorLesson = async (prID: ProjectID, id: MentorLessonID): P
         return false;
     }
     return db.deleteMentorLesson(prID, id);
+}
+
+export const deleteStudentGroup = async (prID: ProjectID, id: StudentGroupID): Promise<boolean> => {
+    if (prID.length == 0) {
+        return false;
+    }
+    return db.deleteStudentGroup(prID, id);
 }
 
 export const automaticallyAllocateStudents = async (prID: ProjectID): Promise<Student[] | undefined> => {

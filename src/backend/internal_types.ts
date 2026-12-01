@@ -1,10 +1,11 @@
-import {Course, MentorLesson, MentorLessonID, Student, StudentID, Teacher} from "../shared/types";
+import {Course, MentorLesson, MentorLessonID, Student, StudentGroup, StudentID, Teacher} from "../shared/types";
 
 export interface ImportedData {
     students: Student[];
     teacher: Teacher[];
     courses: Course[];
     mentorLessons: MentorLesson[];
+    studentGroups: StudentGroup[];
 }
 
 export interface StudentAllocation {
@@ -19,5 +20,6 @@ export interface StoredProject {
     courses: Course[];
     teachers: Teacher[];
     mentorLessons: MentorLesson[];
+    studentGroups: StudentGroup[];
     lastEdit: number;
 }

@@ -1,0 +1,28 @@
+import {ProjectID, StudentGroup, StudentGroupID, StudentID} from "../../shared/types";
+import {
+    createStudentGroupInProject,
+    deleteStudentGroup,
+    editStudentGroupInProject,
+    getStudentGroupsOfProject
+} from "../application/projects";
+import {IpcMainInvokeEvent} from "electron";
+
+export const getStudentGroupsHandler = async (_event: IpcMainInvokeEvent, project: ProjectID): Promise<StudentGroup[]> => {
+    if (project == "") {
+        return [];
+    }
+    return getStudentGroupsOfProject(project);
+}
+
+export const createStudentGroupHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => {
+    return createStudentGroupInProject(projectID, studentIDs);
+}
+
+export const editStudentGroupHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]): Promise<StudentGroup | undefined> => {
+    return editStudentGroupInProject(project, group, addStudents, removeStudents);
+}
+
+export const deleteStudentGroupHandler = (_event: IpcMainInvokeEvent, project: ProjectID, id: StudentGroupID): Promise<boolean> => {
+    return deleteStudentGroup(project, id);
+}
+

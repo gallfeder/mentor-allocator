@@ -8,6 +8,8 @@ import {
     ProjectID,
     ProjectOverview,
     Student,
+    StudentGroup,
+    StudentGroupID,
     StudentID,
     Teacher,
     TeacherID
@@ -93,6 +95,7 @@ export default class JSONDatabase implements Database {
                 mentorLessons: [],
                 students: [],
                 teachers: [],
+                studentGroups: [],
                 lastEdit: Date.now(),
             });
             close();
@@ -209,6 +212,33 @@ export default class JSONDatabase implements Database {
         return highestID + 1;
     }
 
+    async createStudentGroup(project: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            close();
+            return undefined;
+        }
+        const proj = await this.readProject(project);
+        if (!proj) {
+            close();
+            return undefined;
+        }
+        if (!proj.studentGroups) {
+            proj.studentGroups = [];
+        }
+
+        const highestID = getHighestID(proj.studentGroups, (e) => e.id);
+
+        proj.studentGroups.push({
+            id: highestID + 1,
+            studentIDs: studentIDs ?? [],
+        });
+        await this.writeProject(project, proj);
+
+        close()
+        return highestID + 1;
+    }
+
     async allocateStudent(project: ProjectID, lesson: MentorLessonID, student: StudentID): Promise<boolean> {
         const close = await this.mutex.blockFile(this.getPath(project));
         if (!await this.hasSavedProject(project)) {
@@ -288,6 +318,7 @@ export default class JSONDatabase implements Database {
                 mentorLessonsCount: p.mentorLessons.length,
                 studentsCount: p.students.length,
                 teachersCount: p.teachers.length,
+                studentGroupsCount: (p.studentGroups ?? []).length,
                 lastEditDate: new Date(p.lastEdit),
                 unallocatedStudentsCount: ((): number => {
                     let unalloc = 0;
@@ -325,6 +356,7 @@ export default class JSONDatabase implements Database {
 
         return {
             ...proj,
+            studentGroups: proj.studentGroups ?? [],
             id: id,
             lastEdit: new Date(proj.lastEdit),
         }
@@ -388,6 +420,21 @@ export default class JSONDatabase implements Database {
         }
 
         return proj.mentorLessons;
+    }
+
+    async getStudentGroups(project: ProjectID): Promise<StudentGroup[]> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            close();
+            return [];
+        }
+        const proj = await this.readProject(project);
+        close();
+        if (!proj) {
+            return [];
+        }
+
+        return proj.studentGroups ?? [];
     }
 
     async editProjectName(project: ProjectID, name: string): Promise<boolean> {
@@ -557,6 +604,42 @@ export default class JSONDatabase implements Database {
         return c;
     }
 
+    async editStudentGroup(project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]): Promise<StudentGroup | undefined> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            console.log("The provided project does not exist!");
+            close();
+            return undefined;
+        }
+        const proj = await this.readProject(project);
+        if (!proj) {
+            console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return undefined;
+        }
+
+        const i = (proj.studentGroups ?? []).findIndex(i => i.id == group);
+        if (i < 0) {
+            console.log(`Did not find student group with ID ${group} to edit!`);
+            close();
+            return undefined;
+        }
+        const members = new Set<StudentID>(proj.studentGroups[i].studentIDs);
+
+        for (const s of addStudents ?? []) {
+            members.add(s);
+        }
+        for (const s of removeStudents ?? []) {
+            members.delete(s);
+        }
+
+        proj.studentGroups[i].studentIDs = Array.from(members);
+
+        await this.writeProject(project, proj);
+        close();
+        return proj.studentGroups[i];
+    }
+
     async deleteProject(project: ProjectID): Promise<boolean> {
         const close = await this.mutex.blockFile(this.getPath(project));
         if (!await this.hasSavedProject(project)) {
@@ -681,6 +764,26 @@ export default class JSONDatabase implements Database {
         return true;
     }
 
+    async deleteStudentGroup(project: ProjectID, studentGroup: StudentGroupID): Promise<boolean> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            console.log("The provided project does not exist!");
+            close();
+            return false;
+        }
+        const proj = await this.readProject(project);
+        if (!proj) {
+            console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+
+        proj.studentGroups = (proj.studentGroups ?? []).filter(i => i.id != studentGroup);
+
+        await this.writeProject(project, proj);
+        close();
+        return true;
+    }
 
     async setStudents(project: ProjectID, students: Student[]): Promise<boolean> {
         const close = await this.mutex.blockFile(this.getPath(project));
@@ -760,6 +863,27 @@ export default class JSONDatabase implements Database {
         }
 
         proj.mentorLessons = mentorLessons;
+
+        await this.writeProject(project, proj);
+        close();
+        return true;
+    }
+
+    async setStudentGroups(project: ProjectID, studentGroups: StudentGroup[]): Promise<boolean> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            console.log("The provided project does not exist!");
+            close();
+            return false;
+        }
+        const proj = await this.readProject(project);
+        if (!proj) {
+            console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+
+        proj.studentGroups = studentGroups;
 
         await this.writeProject(project, proj);
         close();
