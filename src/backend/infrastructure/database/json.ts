@@ -633,6 +633,8 @@ export default class JSONDatabase implements Database {
             members.delete(s);
         }
 
+        proj.studentGroups[i].studentIDs = Array.from(members);
+
         await this.writeProject(project, proj);
         close();
         return proj.studentGroups[i];

@@ -106,7 +106,8 @@ describe.for([
         mentorLessons: defaultMentorLessons,
         teachers: defaultTeachers,
         students: defaultStudents,
-        courses: defaultCourses
+        courses: defaultCourses,
+        studentGroups: [],
     },
     {
         name: "Project with uncommon teacher",
@@ -127,7 +128,8 @@ describe.for([
             name: "Test Course",
             teacher: defaultTeachers.length,
             students: Array(3).fill(-1).map((_, j) => ((j + 1 % defaultStudents.length) + 1))
-        }]
+        }],
+        studentGroups: [],
     },
     {
         name: "Project with unallocatable student",
@@ -143,7 +145,22 @@ describe.for([
             grade: "EF",
             mentorLessonId: -1
         }],
-        courses: defaultCourses
+        courses: defaultCourses,
+        studentGroups: [],
+    },
+    {
+        name: "Project with student group",
+        id: "1234",
+        dataVersion: 1,
+        lastEdit: new Date(),
+        mentorLessons: defaultMentorLessons,
+        teachers: defaultTeachers,
+        students: defaultStudents,
+        courses: defaultCourses,
+        studentGroups: [{
+            id: 1,
+            studentIDs: [2,3,4],
+        }],
     },
 ] as Project[])('allocate students', proj => {
     const mentors = new Set<TeacherID>(proj.mentorLessons.map(ml => ml.teacherId));
@@ -155,7 +172,7 @@ describe.for([
         return courseWithValidTeacher != -1;
     });
 
-    it('should allocate all unallocated, allocateable students', () => {
+    it('should allocate all unallocated, unallocatable students', () => {
         const r = getAutomaticAllocations(proj);
 
         expect(r.length).toBe(allocatableUnallocated.length);
