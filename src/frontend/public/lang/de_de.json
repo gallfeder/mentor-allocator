@@ -37,6 +37,7 @@
         "grades_filter": "Jahrgangsstufenfilter",
         "teacher_filters": "Lehrkraftfilter",
         "include_title_page": "Titelseite einschließen",
+        "connect_extra_rows": "Zusätzliche Zeilen verbinden",
         "phases_bounds": "Phasengrenzen",
         "phases_name_override": "Phasenbezeichnung",
         "phase": "Phase",

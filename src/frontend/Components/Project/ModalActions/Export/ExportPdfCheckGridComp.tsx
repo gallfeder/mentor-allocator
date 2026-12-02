@@ -15,6 +15,7 @@ const ExportPdfCheckGridComp =
     const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>([[1, 10]]);
     const [phasesNameOverride, setPhasesNameOverride] = useState<string>("");
     const [extraRowsPerStudent, setExtraRowsPerStudent] = useState<number>(1);
+    const [connectExtraRows, setConnectExtraRows] = useState<boolean>(false);
 
     const teachers: Teacher[] = useMemo(() => {
         return Array.from(project.teachers.values().filter((teacher: Teacher) => {
@@ -42,6 +43,7 @@ const ExportPdfCheckGridComp =
                 phasesBounds: daltonPhases.map((daltonPhase: DaltonPhase) => [daltonPhase[0] - 1, daltonPhase[1]]),
                 phasesNameOverwrite: phasesNameOverride.length > 0 ? phasesNameOverride : undefined,
                 extraRowsPerStudent: extraRowsPerStudent,
+                mergeExtraRows: connectExtraRows,
                 teachersFilter: new Set<TeacherId>(teacherFilters),
             }
         }).then((succeeded: boolean) => {
@@ -69,6 +71,12 @@ const ExportPdfCheckGridComp =
                 <p>{getTranslated("export.extra_rows_per_student")}</p>
                 <input type="number" placeholder="1" value={extraRowsPerStudent} min={0}
                        onChange={(e) => setExtraRowsPerStudent(Number(e.currentTarget.value))}/>
+            </div>
+
+            <div className="export-option">
+                <p>{getTranslated("export.connect_extra_rows")}</p>
+                <input type="checkbox" checked={connectExtraRows} disabled={!(extraRowsPerStudent > 1)}
+                       onChange={(e) => setConnectExtraRows(e.currentTarget.checked)}/>
             </div>
 
             <div className="export-option">

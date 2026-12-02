@@ -37,6 +37,7 @@
         "grades_filter": "Grades filter",
         "teacher_filters": "Teacher filters",
         "include_title_page": "Include title page",
+        "connect_extra_rows": "Connect extra rows",
         "phases_bounds": "Phases bounds",
         "phases_name_override": "Phases name override",
         "phase": "Phase",
