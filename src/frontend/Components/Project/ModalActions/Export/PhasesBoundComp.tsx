@@ -1,5 +1,5 @@
 import {Dispatch, SetStateAction} from "react";
-import {DaltonPhase} from "../../../../shared/export";
+import {DaltonPhase} from "../../../../../shared/export";
 import PhaseBoundComp from "./PhaseBoundComp";
 
 interface Props {

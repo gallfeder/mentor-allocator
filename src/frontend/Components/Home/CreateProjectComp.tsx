@@ -1,6 +1,6 @@
 import {useState} from "react";
 import {createPortal} from "react-dom";
-import CreateProjectModalComp from "../Project/Create/CreateProjectModalComp";
+import CreateProjectModalComp from "../Project/ModalActions/Create/CreateProjectModalComp";
 import {GetTranslatedSignature} from "../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../Contexts/Language/Hooks";
 

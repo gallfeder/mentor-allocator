@@ -1,8 +1,8 @@
 import {useEffect, useImperativeHandle, useState} from "react";
 import {CreateProjectCompProps} from "./CreateProjectModalComp";
-import {ProjectId} from "../../../../shared/types";
-import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
-import {useTranslation} from "../../../Contexts/Language/Hooks";
+import {ProjectId} from "../../../../../shared/types";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
 
 const CreateProjectFromUntisComp = ({ setCanCreateProject, projectName, setProjectName, onCreated, ref }: CreateProjectCompProps) => {
 

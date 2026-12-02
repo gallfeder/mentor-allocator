@@ -10,6 +10,7 @@
         "export": "Projekt exportieren",
         "types": {
             "custom": "Benutzerdefiniert",
+            "project_file": "Projektdatei",
             "untis": "Untis",
             "schild": "SchILD"
         },
@@ -28,6 +29,11 @@
     },
     "export": {
         "type": "Exporttyp",
+        "types": {
+            "project_file": "Projektdatei",
+            "pdf_list": "PDF Liste",
+            "pdf_checkgrid": "PDF Kontrolltabelle"
+        },
         "grades_filter": "Jahrgangsstufenfilter",
         "teacher_filters": "Lehrkraftfilter",
         "include_title_page": "Titelseite einschließen",
@@ -44,6 +50,7 @@
     },
     "general": {
         "general_information": "Allgemeine Informationen",
+        "advanced": "Fortgeschritten",
         "teacher": "Lehrkraft",
         "time": "Uhrzeit",
         "day": "Wochentag",

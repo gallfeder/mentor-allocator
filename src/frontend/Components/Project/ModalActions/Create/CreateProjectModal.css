@@ -4,30 +4,6 @@
     align-items: center;
 }
 
-.import-type-selectors {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-    gap: 1rem;
-    width: 100%;
-    min-width: 0;
-    box-sizing: border-box;
-
-    .import-type-selector {
-        display: flex;
-        background-color: var(--bg-x-light);
-        border: 1px solid var(--border-color);
-        justify-content: center;
-        text-align: center;
-        font-size: larger;
-        border-radius: 12px;
-        padding: 4rem;
-    }
-
-    .import-type-selector:hover {
-        background-color: var(--bg-xx-light);
-    }
-}
-
 .create-project-modal-footer {
     display: flex;
     gap: 1rem;
@@ -60,5 +36,10 @@
         p {
             color: var(--text-color-shaded);
         }
+    }
+
+    .advanced-separator {
+        margin-top: 1rem;
+        grid-template-columns: 1fr auto 1fr;
     }
 }

@@ -10,7 +10,7 @@ import arrowBackIcon from "../../../public/arrow-back.svg"
 // @ts-expect-error
 import exportIcon from "../../../public/export-icon.svg"
 import {useEffect, useRef, useState} from "react";
-import ExportProjectModal from "../Export/ExportProjectModal";
+import ExportProjectModal from "../ModalActions/Export/ExportProjectModal";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
 
