@@ -1,16 +1,21 @@
 import {ProjectFileExportParameters} from "../../../shared/export";
 import {Project, TeacherID} from "../../../shared/types";
-import {queryUserForSaveFilePath} from "../../application/files";
+import {isDirectory, queryUserForSaveFilePath} from "../../application/files";
 import {StoredProject} from "../../internal_types";
 import {writeFile} from "node:fs";
 import {shell} from "electron";
+import path from "node:path";
 
 export const exportProjectFile = async (project: Project, {destination, openFileLocation, leanExport}: ProjectFileExportParameters): Promise<boolean> => {
     if (!destination || destination.charAt(destination.length - 1) == "/") {
         destination = await queryUserForSaveFilePath(project.name + ".json")
     }
     if (destination && !/.json$/.test(destination)) {
-        destination += ".json";
+        if (await isDirectory(destination)) {
+            destination = path.join(destination, project.name + ".json");
+        } else {
+            destination += ".json";
+        }
     }
     if (!destination) {
         return false;
