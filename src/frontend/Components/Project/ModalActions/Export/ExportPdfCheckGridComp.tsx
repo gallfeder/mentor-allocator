@@ -2,7 +2,7 @@ import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageCont
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import PhasesBoundComp from "./Comps/PhasesBoundComp";
 import {Course, MentorLesson, Teacher, TeacherId} from "../../../../../shared/types";
-import {useImperativeHandle, useMemo, useState} from "react";
+import {useEffect, useImperativeHandle, useMemo, useState} from "react";
 import {DaltonPhase} from "../../../../../shared/export";
 import {ExportProjectModalProps} from "./ExportProjectModal";
 import {getTeacherName} from "../../../../Helpers/teacherHelpers";
@@ -17,10 +17,26 @@ const ExportPdfCheckGridComp =
     const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(projectGrades);
 
     const [titleOverride, setTitleOverride] = useState<string>(project.name);
-    const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>([[1, 10]]);
-    const [phasesNameOverride, setPhasesNameOverride] = useState<string>("");
+    const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>(getDaltonPhasesDefault);
+    const [phasesNameOverride, setPhasesNameOverride] = useState<string>(localStorage.getItem("export-pdf-checkgrid-phase-name-override") ?? "");
     const [extraRowsPerStudent, setExtraRowsPerStudent] = useState<number>(1);
     const [connectExtraRows, setConnectExtraRows] = useState<boolean>(false);
+
+    function getDaltonPhasesDefault() {
+        const daltonPhases: string | null = localStorage.getItem("export-pdf-checkgrid-dalton-phases");
+        if (!daltonPhases) {
+            return [[1, 10]];
+        }
+        return JSON.parse(daltonPhases);
+    }
+
+    useEffect(() => {
+        localStorage.setItem("export-pdf-checkgrid-dalton-phases", JSON.stringify(daltonPhases));
+    }, [daltonPhases]);
+
+    useEffect(() => {
+        localStorage.setItem("export-pdf-checkgrid-phase-name-override", phasesNameOverride);
+    }, [phasesNameOverride]);
 
     const teachers: Teacher[] = useMemo(() => {
         return Array.from(project.teachers.values().filter((teacher: Teacher) => {
@@ -81,13 +97,13 @@ const ExportPdfCheckGridComp =
 
             <div className="export-option">
                 <p>{getTranslated("export.extra_rows_per_student")}</p>
-                <input type="number" placeholder="1" value={extraRowsPerStudent} min={0}
+                <input type="number" placeholder="1" value={extraRowsPerStudent} min={0} max={25}
                        onChange={(e) => setExtraRowsPerStudent(Number(e.currentTarget.value))}/>
             </div>
 
             <div className="export-option">
                 <p>{getTranslated("export.connect_extra_rows")}</p>
-                <input type="checkbox" checked={connectExtraRows} disabled={!(extraRowsPerStudent > 1)}
+                <input type="checkbox" checked={connectExtraRows} disabled={!(extraRowsPerStudent > 0)}
                        onChange={(e) => setConnectExtraRows(e.currentTarget.checked)}/>
             </div>
 
