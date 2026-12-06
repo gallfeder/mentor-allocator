@@ -1,5 +1,5 @@
 import {app, BrowserWindow, dialog} from "electron"
-import {accessSync} from "node:fs";
+import {accessSync, stat} from "node:fs";
 import constants from "node:constants";
 import path from "node:path";
 
@@ -58,4 +58,16 @@ export const queryUserForSaveFilePath = async (name: string): Promise<string | u
         return undefined;
     }
     return checkFilePermissions(path.dirname(result.filePath)) ? result.filePath : undefined;
+}
+
+export const isDirectory = async (path: string): Promise<boolean> => {
+    return new Promise<boolean>(resolve => {
+        stat(path, (err, stats) => {
+            if (err != null) {
+                console.log(`Check whether a path is a directory failed while getting stats of path! ${err}`);
+                return;
+            }
+            resolve(stats.isDirectory());
+        });
+    });
 }
