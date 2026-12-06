@@ -34,6 +34,8 @@
             "pdf_list": "PDF Liste",
             "pdf_checkgrid": "PDF Kontrolltabelle"
         },
+        "open_file_location_on_complete": "Datei öffnen nach Export",
+        "lean_export": "Schlank exportieren",
         "grades_filter": "Jahrgangsstufenfilter",
         "teacher_filters": "Lehrkraftfilter",
         "include_title_page": "Titelseite einschließen",
@@ -58,6 +60,7 @@
         "unspecified": "Nicht angegeben",
         "lesson": "Unterrichtsstunde",
         "destination": "Ziel",
+        "file_path": "Dateipfad",
         "no_path_chosen": "Kein Pfad ausgewählt"
     },
     "students": {

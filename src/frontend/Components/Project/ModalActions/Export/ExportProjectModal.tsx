@@ -1,5 +1,4 @@
 import Modal from "../../../Generic/Modal/Modal";
-import {Course} from "../../../../../shared/types";
 import "./ExportProject.css"
 import {Dispatch, Ref, SetStateAction, useRef, useState} from "react";
 import {StateProject} from "../../../../Models/States/MallocState";
@@ -8,6 +7,7 @@ import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageCont
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import ExportPdfListComp from "./ExportPdfListComp";
 import ExportPdfCheckGridComp from "./ExportPdfCheckGridComp";
+import ExportProjectFileComp from "./ExportProjectFileComp";
 
 export interface ExportProjectHandle {
     exportProject: () => void;
@@ -25,8 +25,6 @@ export interface ExportProjectModalProps {
 
     setIsExporting: Dispatch<SetStateAction<boolean>>;
     exportDestinationPath: string;
-    restrictedGrades: Set<string>;
-    titleOverride: string;
 }
 
 const ExportProjectModal = (props: Props) => {
@@ -39,11 +37,6 @@ const ExportProjectModal = (props: Props) => {
 
     const [isExporting, setIsExporting] = useState<boolean>(false);
     const [exportDestinationPath, setExportDestinationPath] = useState<string>("");
-
-    const projectGrades: Set<string> = new Set<string>(props.project.courses.values().map((course: Course) => course.grade));
-    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(projectGrades);
-
-    const [titleOverride, setTitleOverride] = useState<string>(props.project.name);
 
     async function chooseDestinationPath() {
         const destinationPath: string | undefined = await window.electronAPI.getDirectoryPathFromUser("Project export destination");
@@ -59,7 +52,9 @@ const ExportProjectModal = (props: Props) => {
             return false;
         }
 
-        if (exportTypeValue === "PDFList") {
+        if (exportTypeValue === "ProjectFile") {
+            return exportDestinationPath.trim().length > 0;
+        } else if (exportTypeValue === "PDFList") {
             return exportDestinationPath.trim().length > 0;
         } else if (exportTypeValue === "PDFCheckGrid") {
             return exportDestinationPath.trim().length > 0;
@@ -106,35 +101,16 @@ const ExportProjectModal = (props: Props) => {
                                 <p className="hint">{exportDestinationPath.trim().length > 0 ? exportDestinationPath : getTranslated("general.no_path_chosen")}</p>
                             </div>
                         </div>
-
-                        <div className="export-option">
-                            <p>{getTranslated("projects.name_override")}</p>
-                            <input value={titleOverride} onChange={(e) => setTitleOverride(e.currentTarget.value)} type="text"/>
-                        </div>
-
-                        <div className="export-option">
-                            <p>{getTranslated("export.grades_filter")}</p>
-                            <select multiple size={1} value={Array.from(restrictedGradesExport)} onChange={(e) => {
-                                const values: Set<string> = new Set<string>(Array.from(e.target.selectedOptions, (option) => option.value));
-                                setRestrictedGradesExport(values);
-                            }}>
-                                {Array.from(projectGrades.values()).map((grade: string) => {
-                                    return <option key={grade} id={grade} value={grade}>{grade}</option>
-                                })}
-                            </select>
-                        </div>
                     </>
                 ) }
 
                 {
                     exportTypeValue === "ProjectFile" ? (
-                        <></>
+                        <ExportProjectFileComp ref={activeExportRef} setIsExporting={setIsExporting} project={props.project} onExported={onExported} exportDestinationPath={exportDestinationPath}/>
                     ) : exportTypeValue === "PDFList" ? (
-                        <ExportPdfListComp ref={activeExportRef} setIsExporting={setIsExporting} project={props.project} onExported={onExported}
-                                           exportDestinationPath={exportDestinationPath} restrictedGrades={restrictedGradesExport} titleOverride={titleOverride}/>
+                        <ExportPdfListComp ref={activeExportRef} setIsExporting={setIsExporting} project={props.project} onExported={onExported} exportDestinationPath={exportDestinationPath}/>
                     ) : exportTypeValue === "PDFCheckGrid" ? (
-                        <ExportPdfCheckGridComp ref={activeExportRef} setIsExporting={setIsExporting} project={props.project} onExported={onExported}
-                                                exportDestinationPath={exportDestinationPath} restrictedGrades={restrictedGradesExport} titleOverride={titleOverride}/>
+                        <ExportPdfCheckGridComp ref={activeExportRef} setIsExporting={setIsExporting} project={props.project} onExported={onExported} exportDestinationPath={exportDestinationPath}/>
                     ) : (
                         <div className="project-modal-type-selectors">
                             <div onClick={() => setExportTypeValue("ProjectFile")} className="project-modal-type-selector button">

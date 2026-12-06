@@ -10,6 +10,7 @@ import CreateCustomProjectComp from "./CreateCustomProjectComp";
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import "../ProjectModalActions.css";
+import CreateProjectFromProjectFileComp from "./CreateProjectFromProjectFileComp";
 
 interface Props {
     onClosed: () => void;
@@ -79,7 +80,7 @@ const CreateProjectModalComp = (props: Props) => {
                 {   importType === "Custom" ? (
                     <CreateCustomProjectComp setCanCreateProject={setCanCreateProject} projectName={projectName} setProjectName={setProjectName} onCreated={onProjectCreated} ref={activeImportRef}/>
                 ) : importType === "ProjectFile" ? (
-                    <></>
+                    <CreateProjectFromProjectFileComp setCanCreateProject={setCanCreateProject} projectName={projectName} setProjectName={setProjectName} onCreated={onProjectCreated} ref={activeImportRef}/>
                 ) : importType === "SchILD" ? (
                     <CreateProjectFromSchildComp setCanCreateProject={setCanCreateProject} projectName={projectName} setProjectName={setProjectName} onCreated={onProjectCreated} ref={activeImportRef}/>
                 ) : importType === "Untis" ? (

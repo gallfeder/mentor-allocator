@@ -1,17 +1,22 @@
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
-import PhasesBoundComp from "./PhasesBoundComp";
-import {MentorLesson, Teacher, TeacherId} from "../../../../../shared/types";
+import PhasesBoundComp from "./Comps/PhasesBoundComp";
+import {Course, MentorLesson, Teacher, TeacherId} from "../../../../../shared/types";
 import {useImperativeHandle, useMemo, useState} from "react";
 import {DaltonPhase} from "../../../../../shared/export";
 import {ExportProjectModalProps} from "./ExportProjectModal";
 import {getTeacherName} from "../../../../Helpers/teacherHelpers";
+import GradesFilterComp from "./Comps/GradesFilterComp";
 
 const ExportPdfCheckGridComp =
-    ({ onExported, project, ref, setIsExporting, exportDestinationPath, restrictedGrades, titleOverride }: ExportProjectModalProps) => {
+    ({ onExported, project, ref, setIsExporting, exportDestinationPath }: ExportProjectModalProps) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
+    const projectGrades: Set<string> = new Set<string>(project.courses.values().map((course: Course) => course.grade));
+    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(projectGrades);
+
+    const [titleOverride, setTitleOverride] = useState<string>(project.name);
     const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>([[1, 10]]);
     const [phasesNameOverride, setPhasesNameOverride] = useState<string>("");
     const [extraRowsPerStudent, setExtraRowsPerStudent] = useState<number>(1);
@@ -23,14 +28,14 @@ const ExportPdfCheckGridComp =
                 .filter((mentorLesson: MentorLesson) => mentorLesson.teacherId === teacher.id)
                 .map((mentorLesson: MentorLesson) => mentorLesson.grade);
             for (const grade of grades) {
-                if (restrictedGrades.has(grade)) {
+                if (restrictedGradesExport.has(grade)) {
                     return true;
                 }
             }
 
             return false;
         }));
-    }, [project, restrictedGrades]);
+    }, [project, restrictedGradesExport]);
     const [teacherFilters, setTeacherFilters] = useState<TeacherId[]>(teachers.map((teacher: Teacher) => teacher.id));
 
     function exportPfdCheckGrid() {
@@ -39,7 +44,7 @@ const ExportPdfCheckGridComp =
             type: "PDFCheckGrid", parameters: {
                 destination: exportDestinationPath,
                 titleOverwrite: titleOverride.trim().length > 0 ? titleOverride : undefined,
-                grades: restrictedGrades.size > 0 ? restrictedGrades : undefined,
+                grades: restrictedGradesExport.size > 0 ? restrictedGradesExport : undefined,
                 phasesBounds: daltonPhases.map((daltonPhase: DaltonPhase) => [daltonPhase[0] - 1, daltonPhase[1]]),
                 phasesNameOverwrite: phasesNameOverride.length > 0 ? phasesNameOverride : undefined,
                 extraRowsPerStudent: extraRowsPerStudent,
@@ -62,6 +67,13 @@ const ExportPdfCheckGridComp =
     return (
         <>
             <hr className="line"/>
+            <div className="export-option">
+                <p>{getTranslated("projects.name_override")}</p>
+                <input value={titleOverride} onChange={(e) => setTitleOverride(e.currentTarget.value)} type="text"/>
+            </div>
+
+            <GradesFilterComp projectGrades={projectGrades} restrictedGradesExport={restrictedGradesExport} setRestrictedGradesExport={setRestrictedGradesExport}/>
+
             <div className="export-option start-beginning">
                 <p>{getTranslated("export.phases_bounds")}<span className="required-field">*</span></p>
                 <PhasesBoundComp setDaltonPhases={setDaltonPhases} daltonPhases={daltonPhases}/>

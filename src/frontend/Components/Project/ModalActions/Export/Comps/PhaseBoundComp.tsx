@@ -1,4 +1,4 @@
-import {DaltonPhase} from "../../../../../shared/export";
+import {DaltonPhase} from "../../../../../../shared/export";
 import {ChangeEvent, Dispatch, SetStateAction} from "react";
 
 interface Props {

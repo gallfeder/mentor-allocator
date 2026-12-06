@@ -32,7 +32,7 @@ const DragDropProviderComp = (props: Props) => {
                 }
             });
 
-            window.electronAPI.allocateStudents(projectId, mentorLessonId, studentIds).then();
+            window.electronAPI.allocateStudents(projectId, mentorLessonId, studentIds).then(console.log);
         }
     }
 
