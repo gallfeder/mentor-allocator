@@ -303,6 +303,12 @@ const cacheInitialisationTeX = `
 \\title{Übersicht Daltonstunden}
 \\date{\\today}
 
+\\newcolumntype{M}[1]{>{\\centering\\arraybackslash}m{#1}}
+\\newcolumntype{L}[1]{>{\\raggedright\\arraybackslash}m{#1}}
+
+\\newlength{\\colw}
+\\setlength{\\colw}{0.35cm}
+
 \\begin{document}
     \\maketitle
 
@@ -355,7 +361,15 @@ const cacheInitialisationTeX = `
 
         Surname, Name & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & &  \\\\ \\cline{3-42}
         & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & &  \\\\ \\hline
-
+        
+        Surname, Name & & \\multicolumn{40}{@{}l@{}}{%
+            {\\renewcommand{\\arraystretch}{1.25}%
+            \\begin{tabular}[t]{*{10}{M{\\colw}|M{\\colw}|M{\\colw}|M{\\colw}!{\\vrule width 1.2pt}}M{\\colw}|M{\\colw}!{\\vrule width 1.2pt}}
+                & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & & &  & \\\\
+        \\hline
+        \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{4}{c!{\\vrule width 1.2pt}}{} & \\multicolumn{2}{c!{\\vrule width 1.2pt}}{\\rule{0pt}{2.50\\normalbaselineskip}} \\\\
+            \\end{tabular}}%
+        } \\\\ \\hline
 
     \\end{longtable}
     \\endgroup
