@@ -138,7 +138,7 @@ const studentEntry = (s: Student, weeks: number, extraRows: number, mergeExtraRo
         return `${getStudentName(s)} & ${repeatNTimes(weeks, "& & & & ")} & & \\\\ \\hline`
     }
 
-    const cols = weeks * 4;
+    const cols = weeks * 4 + 2;
     const singleRow = `${repeatNTimes(weeks, "& & & & ")} & \\\\`;
     let innerRows: string;
 
