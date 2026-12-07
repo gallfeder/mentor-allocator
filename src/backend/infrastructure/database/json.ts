@@ -227,6 +227,35 @@ export default class JSONDatabase implements Database {
             proj.studentGroups = [];
         }
 
+        if (!studentIDs) {
+            studentIDs = [];
+        }
+
+        const mappedStudents = new Map<StudentID, Student>(proj.students.map(s => [s.id, s]));
+
+        let mentorLessonID = -1;
+        let foundConflictingMentorLesson = false;
+        for (const studentID of studentIDs) {
+            const ml = mappedStudents.get(studentID)?.mentorLessonId;
+            if (ml && ml != -1) {
+                if (mentorLessonID != -1 && mentorLessonID != ml) {
+                    foundConflictingMentorLesson = true;
+                }
+                mentorLessonID = ml;
+            }
+        }
+
+        for (const s of studentIDs ?? []) {
+            if (mentorLessonID == -1) {
+                continue;
+            }
+
+            const student = mappedStudents.get(s);
+            if (foundConflictingMentorLesson && student) {
+                student.mentorLessonId = -1;
+            }
+        }
+
         const highestID = getHighestID(proj.studentGroups, (e) => e.id);
 
         proj.studentGroups.push({
@@ -649,8 +678,7 @@ export default class JSONDatabase implements Database {
                 return undefined;
             }
             if (student.mentorLessonId != -1 && student.mentorLessonId != mentorLessonID) {
-                console.info(`Could not add student ${s} to group ${group} as the groups mentor lesson (${mentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
-                return undefined;
+                student.mentorLessonId = -1;
             }
         }
         for (const s of removeStudents ?? []) {

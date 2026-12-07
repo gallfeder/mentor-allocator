@@ -119,9 +119,39 @@ export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherI
     return db.createCourse(prID, teacherID, grade, name)
 }
 
-export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => {
+export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
     if (prID == "") {
         return undefined;
+    }
+
+    if (studentIDs && !unallocateAllInsteadOfRejectOnConflict) {
+        const students = await db.getStudents(prID);
+
+        const mapped = new Map<StudentID, Student>(students.map(s => [s.id, s]));
+
+        let sharedMentorLessonID = -1;
+        for (const studentID of studentIDs) {
+            const ml = mapped.get(studentID)?.mentorLessonId;
+            if (ml && ml != -1) {
+                sharedMentorLessonID = ml;
+            }
+        }
+
+        for (const sID of studentIDs) {
+            if (sharedMentorLessonID == -1) {
+                break;
+            }
+
+            const student = mapped.get(sID);
+            if (!student) {
+                console.warn(`Could not verify existence of student ${sID} and thus did not attempt to add said student to newly created student group!`);
+                return undefined;
+            }
+            if (student.mentorLessonId != -1 && student.mentorLessonId != sharedMentorLessonID) {
+                console.info(`Aborted adding student ${sID} to newly created student group as the groups shared mentor lesson (${sharedMentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
+                return undefined;
+            }
+        }
     }
 
     return db.createStudentGroup(prID, studentIDs);
