@@ -20,6 +20,8 @@ import {ImportSettings} from "../../shared/import";
 import {getDataFromImport} from "../infrastructure/import/import";
 import {ExportSettings} from "../../shared/export";
 import {exportData} from "../infrastructure/export/export";
+import areStudentsAreUnallocatedOrInMentorLesson from "../shared/areStudentsAreUnallocatedOrInMentorLesson";
+import getSharedMentorLesson from "../shared/getSharedMentorLesson";
 
 const db: Database = new JSONDatabase();
 
@@ -127,30 +129,11 @@ export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: 
     if (studentIDs && !unallocateAllInsteadOfRejectOnConflict) {
         const students = await db.getStudents(prID);
 
-        const mapped = new Map<StudentID, Student>(students.map(s => [s.id, s]));
+        const sharedMentorLessonID = getSharedMentorLesson(students.filter(s => studentIDs.findIndex(sID => sID == s.id) != -1));
 
-        let sharedMentorLessonID = -1;
-        for (const studentID of studentIDs) {
-            const ml = mapped.get(studentID)?.mentorLessonId;
-            if (ml && ml != -1) {
-                sharedMentorLessonID = ml;
-            }
-        }
-
-        for (const sID of studentIDs) {
-            if (sharedMentorLessonID == -1) {
-                break;
-            }
-
-            const student = mapped.get(sID);
-            if (!student) {
-                console.warn(`Could not verify existence of student ${sID} and thus did not attempt to add said student to newly created student group!`);
-                return undefined;
-            }
-            if (student.mentorLessonId != -1 && student.mentorLessonId != sharedMentorLessonID) {
-                console.info(`Aborted adding student ${sID} to newly created student group as the groups shared mentor lesson (${sharedMentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
-                return undefined;
-            }
+        if (!sharedMentorLessonID) {
+            console.info("Did not create student group as the initial members are allocated to different mentor lessons!");
+            return undefined;
         }
     }
 
@@ -208,35 +191,22 @@ export const editStudentGroupInProject = async (project: ProjectID, studentGroup
             db.getStudents(project),
             db.getStudentGroups(project).then(sgs => sgs.find(sg => sg.id == studentGroupID)),
         ]);
-        const mapped = new Map<StudentID, Student>(students.map(s => [s.id, s]));
 
         if (!studentGroup) {
             console.info("Could not edit student group as it does not exist!");
             return undefined;
         }
 
-        let mentorLessonID = -1;
-        for (const studentID of studentGroup.studentIDs) {
-            const ml = mapped.get(studentID)?.mentorLessonId;
-            if (ml && ml != -1) {
-                mentorLessonID = ml;
-            }
+        const mentorLessonID = getSharedMentorLesson(students.filter(s => studentGroup.studentIDs.findIndex(sID => sID == s.id) != -1))
+
+        if (!mentorLessonID) {
+            console.warn("Aborted adding student group members as the current members don't even share a mentor lesson!");
+            return undefined;
         }
 
-        for (const sID of addStudentIDs) {
-            if (mentorLessonID == -1) {
-                break;
-            }
-
-            const student = mapped.get(sID);
-            if (!student) {
-                console.warn(`Could not verify existence of student ${sID} and thus did not attempt to add said student to student group ${studentGroupID}!`);
-                return undefined;
-            }
-            if (student.mentorLessonId != -1 && student.mentorLessonId != mentorLessonID) {
-                console.info(`Aborted adding student ${sID} to group ${studentGroupID} as the groups mentor lesson (${mentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
-                return undefined;
-            }
+        if (!areStudentsAreUnallocatedOrInMentorLesson(students.filter(s => addStudentIDs.findIndex(sID => sID == s.id) != -1), mentorLessonID)) {
+            console.info("Aborted adding students to student group as at least one is not unallocated and in a different mentor lesson than the shared lesson!");
+            return undefined;
         }
     }
 

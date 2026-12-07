@@ -1,5 +1,5 @@
 import {extractValuesFromCSVLine} from "./csv_line_extractor";
-import {ImportedData} from "../../internal_types";
+import {ImportedData} from "../../shared/internal_types";
 import {Course, Day, MentorLesson, MentorLessonID, Student, StudentID, Teacher} from "../../../shared/types";
 import {UntisImportParameters} from "../../../shared/import";
 import {getFile, isMentorLesson, isRelevantGrade} from "./shared";

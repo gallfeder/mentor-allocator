@@ -18,8 +18,9 @@ import Database from "./interface";
 import {existsSync, mkdirSync, readdir, readFile, unlink, writeFile} from "node:fs";
 import Mutex from "../files/Mutex";
 import {app} from "electron";
-import {StoredProject} from "../../internal_types";
-import {parseJSON} from "../../shared";
+import {StoredProject} from "../../shared/internal_types";
+import parseJSON from "../../shared/parseJSON";
+import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -231,28 +232,14 @@ export default class JSONDatabase implements Database {
             studentIDs = [];
         }
 
-        const mappedStudents = new Map<StudentID, Student>(proj.students.map(s => [s.id, s]));
+        const sharedMentorLessonID = getSharedMentorLesson(proj.students.filter(s => studentIDs.findIndex(sID => sID == s.id) != -1));
 
-        let mentorLessonID = -1;
-        let foundConflictingMentorLesson = false;
-        for (const studentID of studentIDs) {
-            const ml = mappedStudents.get(studentID)?.mentorLessonId;
-            if (ml && ml != -1) {
-                if (mentorLessonID != -1 && mentorLessonID != ml) {
-                    foundConflictingMentorLesson = true;
+        if (!sharedMentorLessonID) {
+            for (const sID of studentIDs) {
+                const student = proj.students.find(s => s.id == sID);
+                if (student) {
+                    student.mentorLessonId = -1;
                 }
-                mentorLessonID = ml;
-            }
-        }
-
-        for (const s of studentIDs ?? []) {
-            if (mentorLessonID == -1) {
-                continue;
-            }
-
-            const student = mappedStudents.get(s);
-            if (foundConflictingMentorLesson && student) {
-                student.mentorLessonId = -1;
             }
         }
 
@@ -657,27 +644,31 @@ export default class JSONDatabase implements Database {
         const members = new Set<StudentID>(studentGroup.studentIDs);
         const mappedStudents = new Map<StudentID, Student>(proj.students.map(s => [s.id, s]));
 
-        let mentorLessonID = -1;
-        for (const studentID of studentGroup.studentIDs) {
-            const ml = mappedStudents.get(studentID)?.mentorLessonId;
-            if (ml && ml != -1) {
-                mentorLessonID = ml;
+        const sharedMentorLessonID = getSharedMentorLesson(proj.students.filter(s => studentGroup.studentIDs.findIndex(sID => sID == s.id) != -1));
+
+        if (!sharedMentorLessonID) {
+            console.error(`Student group ${group} does not have a shared mentor lesson!`);
+            return undefined;
+        }
+
+        if (addStudents) {
+            for (const sID of addStudents) {
+                const student = proj.students.find(s => s.id == sID);
+                if (student) {
+                    student.mentorLessonId = -1;
+                }
             }
         }
 
         for (const s of addStudents ?? []) {
             members.add(s);
 
-            if (mentorLessonID == -1) {
-                continue;
-            }
-
             const student = mappedStudents.get(s);
             if (!student) {
                 console.info(`Tried to add student ${s} to student group ${group} while the former does not exist!`);
                 return undefined;
             }
-            if (student.mentorLessonId != -1 && student.mentorLessonId != mentorLessonID) {
+            if (student.mentorLessonId != -1 && student.mentorLessonId != sharedMentorLessonID) {
                 student.mentorLessonId = -1;
             }
         }

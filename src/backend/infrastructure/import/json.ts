@@ -1,7 +1,7 @@
-import {ImportedData, StoredProject} from "../../internal_types";
+import {ImportedData, StoredProject} from "../../shared/internal_types";
 import {ProjectFileImportParameters} from "../../../shared/import";
 import {getFile} from "./shared";
-import {parseJSON} from "../../shared";
+import parseJSON from "../../shared/parseJSON";
 
 export const importFromProjectFile = async ({filePath}: ProjectFileImportParameters): Promise<ImportedData | undefined> => {
     if (filePath == "") {

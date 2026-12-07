@@ -1,4 +1,4 @@
-import {ImportedData} from "../../internal_types";
+import {ImportedData} from "../../shared/internal_types";
 import {extractValuesFromCSVLine} from "./csv_line_extractor";
 import {SchILDImportParameters} from "../../../shared/import";
 import {Course, MentorLesson, MentorLessonID, Student, StudentID, Teacher} from "../../../shared/types";

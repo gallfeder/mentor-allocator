@@ -7,7 +7,7 @@ import {
     StudentID,
     TeacherID
 } from "../../shared/types";
-import {StudentAllocation} from "../internal_types";
+import {StudentAllocation} from "../shared/internal_types";
 
 interface ProposedMentorLessonAllocation {
     mentorLessonID: MentorLessonID;

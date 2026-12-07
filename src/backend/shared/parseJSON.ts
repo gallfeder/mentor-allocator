@@ -1,5 +1,5 @@
 
-export const parseJSON = <T>(str: string): T | undefined => {
+export default function <T>(str: string): T | undefined {
     try {
         const obj: T = JSON.parse(str);
         return obj;
