@@ -33,14 +33,14 @@ declare global {
             createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string) => Promise<MentorLessonID | undefined>,
             createStudent: (projectID: ProjectID, name: string, surname: string, grade: string) => Promise<StudentID | undefined>,
             createTeacher: (projectID: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>,
-            createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupID | undefined>,
+            createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean) => Promise<StudentGroupID | undefined>,
 
             editProjectName: (projectID: ProjectID, name: string) => Promise<boolean>,
             editStudent: (projectID: ProjectID, studentID: StudentID, name?: string, surname?: string, grade?: string) => Promise<Student | undefined>,
             editTeacher: (projectID: ProjectID, teacherID: TeacherID, surname?: string, name?: string, shorthand?: string) => Promise<Teacher | undefined>,
             editMentorLesson: (projectID: ProjectID, mentorLessonID: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID, grade?: string) => Promise<MentorLesson | undefined>,
             editCourse: (projectID: ProjectID, courseID: CourseID, teacher?: TeacherID, grade?: string, name?: string) => Promise<Course | undefined>,
-            editStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]) => Promise<StudentGroup | undefined>,
+            editStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean) => Promise<StudentGroup | undefined>,
 
             allocateStudents: (projectID: ProjectID, lessonID: MentorLessonID, studentIDs: StudentID | StudentID[]) => Promise<boolean>,
             automaticallyAllocateStudents: (projectID: ProjectID) => Promise<Student[] | undefined>,
