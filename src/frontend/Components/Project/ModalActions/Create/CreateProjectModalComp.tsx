@@ -69,12 +69,10 @@ const CreateProjectModalComp = (props: Props) => {
                     </>
                }
                footer={
-                   ( importType && (
-                        <div className="create-project-modal-footer">
-                            <button disabled={!canCreateProject} onClick={createProject} className="create-project button primary">{getTranslated("projects.create")}</button>
-                            <button onClick={onCancelPressed} className="button normal">{getTranslated("actions.cancel")}</button>
-                        </div>
-                   ) )
+                    <div className="create-project-modal-footer">
+                        <button disabled={!canCreateProject} onClick={createProject} className="create-project button primary">{getTranslated("projects.create")}</button>
+                        <button onClick={onCancelPressed} className="button normal">{getTranslated("actions.cancel")}</button>
+                    </div>
                }>
             <>
                 {   importType === "Custom" ? (
