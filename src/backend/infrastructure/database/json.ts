@@ -624,10 +624,34 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
-        const members = new Set<StudentID>(proj.studentGroups[i].studentIDs);
+        const studentGroup = proj.studentGroups[i];
+        const members = new Set<StudentID>(studentGroup.studentIDs);
+        const mappedStudents = new Map<StudentID, Student>(proj.students.map(s => [s.id, s]));
+
+        let mentorLessonID = -1;
+        for (const studentID of studentGroup.studentIDs) {
+            const ml = mappedStudents.get(studentID)?.mentorLessonId;
+            if (ml && ml != -1) {
+                mentorLessonID = ml;
+            }
+        }
 
         for (const s of addStudents ?? []) {
             members.add(s);
+
+            if (mentorLessonID == -1) {
+                continue;
+            }
+
+            const student = mappedStudents.get(s);
+            if (!student) {
+                console.info(`Tried to add student ${s} to student group ${group} while the former does not exist!`);
+                return undefined;
+            }
+            if (student.mentorLessonId != -1 && student.mentorLessonId != mentorLessonID) {
+                console.info(`Could not add student ${s} to group ${group} as the groups mentor lesson (${mentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
+                return undefined;
+            }
         }
         for (const s of removeStudents ?? []) {
             members.delete(s);

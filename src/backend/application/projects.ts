@@ -167,13 +167,50 @@ export const editCourseInProject = async (project: ProjectID, course: CourseID, 
     return db.editCourse(project, course, teacher, grade, name);
 }
 
-export const editStudentGroupInProject = async (project: ProjectID, studentGroup: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]): Promise<StudentGroup | undefined> => {
+export const editStudentGroupInProject = async (project: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {
     if (project.length == 0 || (!addStudentIDs && ! removeStudentIDs)) {
         console.log("Nothing to edit was provided!");
         return undefined;
     }
 
-    return db.editStudentGroup(project, studentGroup, addStudentIDs, removeStudentIDs);
+    if (addStudentIDs && !unallocateInsteadOfRejectOnAddConflict) {
+        const [students, studentGroup] = await Promise.all([
+            db.getStudents(project),
+            db.getStudentGroups(project).then(sgs => sgs.find(sg => sg.id == studentGroupID)),
+        ]);
+        const mapped = new Map<StudentID, Student>(students.map(s => [s.id, s]));
+
+        if (!studentGroup) {
+            console.info("Could not edit student group as it does not exist!");
+            return undefined;
+        }
+
+        let mentorLessonID = -1;
+        for (const studentID of studentGroup.studentIDs) {
+            const ml = mapped.get(studentID)?.mentorLessonId;
+            if (ml && ml != -1) {
+                mentorLessonID = ml;
+            }
+        }
+
+        for (const sID of addStudentIDs) {
+            if (mentorLessonID == -1) {
+                break;
+            }
+
+            const student = mapped.get(sID);
+            if (!student) {
+                console.warn(`Could not verify existence of student ${sID} and thus did not attempt to add said student to student group ${studentGroupID}!`);
+                return undefined;
+            }
+            if (student.mentorLessonId != -1 && student.mentorLessonId != mentorLessonID) {
+                console.info(`Aborted adding student ${sID} to group ${studentGroupID} as the groups mentor lesson (${mentorLessonID}) differs from the students current mentor lesson (${student.mentorLessonId})!`);
+                return undefined;
+            }
+        }
+    }
+
+    return db.editStudentGroup(project, studentGroupID, addStudentIDs, removeStudentIDs);
 }
 
 export const allocateStudentsToLesson = async (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {
