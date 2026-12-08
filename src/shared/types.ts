@@ -15,6 +15,7 @@ export type CourseID = number;
 export type CourseId = CourseID;
 
 export type StudentGroupID = number;
+export type StudentGroupId = StudentGroupID;
 
 export enum Day {
     Unspecified = -1,

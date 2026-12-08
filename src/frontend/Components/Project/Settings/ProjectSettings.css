@@ -1,0 +1,93 @@
+.project-settings {
+    display: grid;
+    grid-template-columns: 22% 1fr;
+    gap: 1rem;
+    height: 100%;
+
+    .project-settings-sidebar {
+        button {
+            width: 100%;
+        }
+
+        button.active {
+            background-color: var(--bg-xx-light);
+        }
+    }
+
+    .project-settings-tabs {
+        background-color: var(--bg-x-light);
+        padding: 0.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+    }
+
+    .settings-tab {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        gap: 1rem;
+
+        nav {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+
+            .description {
+                color: var(--text-color-shaded);
+            }
+        }
+
+        .settings-body {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            .student-groups {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                gap: 0.5rem;
+
+                .settings-student-group {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 0.25rem;
+                    background-color: var(--bg-xx-light);
+                    border: 1px solid var(--border-color);
+                    border-radius: 8px;
+                    padding: 0.5rem;
+                    transition: opacity var(--transition-speed);
+
+                    .student-group-header {
+                        display: flex;
+                        justify-content: space-between;
+                    }
+
+                    .student-group-students {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.25rem;
+
+                        .student-group-student {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            background-color: var(--bg-xx-light);
+                            border: 1px solid var(--border-color);
+                            border-radius: 8px;
+                            padding: 8px;
+                        }
+                    }
+
+                    .button {
+                        width: 100%;
+                    }
+                }
+
+                .settings-student-group.blocked {
+                    opacity: 0.25;
+                }
+            }
+        }
+    }
+}

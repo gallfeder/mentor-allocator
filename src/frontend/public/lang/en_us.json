@@ -5,6 +5,13 @@
     },
     "projects": {
         "name": "Project name",
+        "settings": {
+            "header": "Project settings",
+            "student_groups": {
+                "header": "Student groups",
+                "description": "Student groups force all members to the same mentor lesson. Automatic allocation to different mentor lessons is inhibited and breaking this constraint by manual allocation will result in a warning."
+            }
+        },
         "name_override": "Project name override",
         "create": "Create project",
         "export": "Export project",
@@ -51,6 +58,10 @@
         "header": "Create mentor lesson",
         "create": "Create lesson"
     },
+    "student_groups": {
+        "create": "Create student groups",
+        "edit_students": "Edit students"
+    },
     "general": {
         "general_information": "General information",
         "advanced": "Advanced",
@@ -64,7 +75,8 @@
         "no_path_chosen": "No path chosen"
     },
     "students": {
-        "unallocated_header": "Unallocated students"
+        "unallocated_header": "Unallocated students",
+        "name": "Students name"
     },
     "actions": {
         "open_file": "Open file",
