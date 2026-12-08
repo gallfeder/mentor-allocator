@@ -9,7 +9,7 @@
             "header": "Project settings",
             "student_groups": {
                 "header": "Student groups",
-                "description": "Pädagogische Gruppen ermöglichen es, Regeln festzulegen die bestimmen, das bestimmte Schüler immer mit anderen zusammen Schülern zu einer Mentorenstunde zugewiesen werden müssen. Diese Regeln werden beim automatischen Zuweisen beachtet, zudem wird beim manuellen Zuweisen direkt an die Gruppen erinnert"
+                "description": "Student groups force all members to the same mentor lesson. Automatic allocation to different mentor lessons is inhibited and breaking this constraint by manual allocation will result in a warning."
             }
         },
         "name_override": "Project name override",
@@ -58,6 +58,10 @@
         "header": "Create mentor lesson",
         "create": "Create lesson"
     },
+    "student_groups": {
+        "create": "Create student groups",
+        "edit_students": "Edit students"
+    },
     "general": {
         "general_information": "General information",
         "advanced": "Advanced",
@@ -71,7 +75,8 @@
         "no_path_chosen": "No path chosen"
     },
     "students": {
-        "unallocated_header": "Unallocated students"
+        "unallocated_header": "Unallocated students",
+        "name": "Students name"
     },
     "actions": {
         "open_file": "Open file",

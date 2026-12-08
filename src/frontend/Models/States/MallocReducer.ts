@@ -13,6 +13,7 @@ import createStudentsGroupOptimisticAction from "../../Contexts/Malloc/Actions/S
 import deleteStudentsGroupAction from "../../Contexts/Malloc/Actions/StudentGroups/DeleteStudentsGroupAction";
 import createStudentsGroupSucceededAction
     from "../../Contexts/Malloc/Actions/StudentGroups/CreateStudentsGroupSucceededAction";
+import setStudentsInStudentsGroup from "../../Contexts/Malloc/Actions/StudentGroups/SetStudentsInStudentsGroup";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -41,6 +42,8 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
             return deleteStudentsGroupAction(state, action.payload);
         case "DELETE_STUDENTS_GROUP":
             return deleteStudentsGroupAction(state, action.payload);
+        case "SET_STUDENTS_IN_STUDENTS_GROUP":
+            return setStudentsInStudentsGroup(state, action.payload);
     }
 
 }
