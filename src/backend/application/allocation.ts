@@ -87,7 +87,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
                 priority: getAllocationPriority(
                     unallocatedStudents.size,
                     students.length,
-                    targetStudentsPerLesson,
+                    targetStudentsPerLesson.get(ml.grade) ?? 0,
                     size(ml)
                 ),
             });
@@ -107,7 +107,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
             }
 
             for (const [,ml] of mentorLessons) {
-                if (ml.grade == students.get(sID)?.grade && size(ml) < targetStudentsPerLesson && teachers.has(ml.teacherID)) {
+                if (ml.grade == students.get(sID)?.grade && size(ml) < (targetStudentsPerLesson.get(ml.grade) ?? 0) && teachers.has(ml.teacherID)) {
                     return true;
                 }
             }
@@ -141,7 +141,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
 
         let found = false;
         for (const mentorLesson of designatableMentorLessons) {
-            if (targetStudentsPerLesson - size(mentorLesson) < studentGroup.studentIDs.length) {
+            if ((targetStudentsPerLesson.get(mentorLesson.grade) ?? 0) - size(mentorLesson) < studentGroup.studentIDs.length) {
                 continue;
             }
             found = true;
@@ -178,9 +178,10 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
 
     const toAllocate = unallocatedStudents.size;
     for (let i = 0; i < toAllocate; i++) {
-        const maxSize = targetStudentsPerLesson + i;
 
         for (const [,mentorLesson] of mentorLessons) {
+            const maxSize = (targetStudentsPerLesson.get(mentorLesson.grade) ?? 0) + i;
+
             if (size(mentorLesson) > maxSize) {
                 continue;
             }
@@ -205,19 +206,19 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
     return getAllocations();
 }
 
-const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, studentTeachers: Map<StudentID, TeacherID[]>, targetStudents: number) => {
+const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, studentTeachers: Map<StudentID, TeacherID[]>, targetStudents: Map<string, number>) => {
     const orderedLessons = Array.from(mentorLessons, ([,lesson]) => lesson).sort((a, b) => (a.untouchableAllocations + a.studentIDs.length) - (b.untouchableAllocations + b.studentIDs.length));
 
 
     for (let lessonIndex = 0; lessonIndex < orderedLessons.length; lessonIndex++) {
         const lesson = orderedLessons[lessonIndex];
 
-        if (size(lesson) >= targetStudents) {
+        if (size(lesson) >= (targetStudents.get(lesson.grade) ?? 0)) {
             continue;
         }
 
         for (let i = lessonIndex; i < orderedLessons.length; i++) {
-            if (size(lesson) > targetStudents) {
+            if (size(lesson) > (targetStudents.get(lesson.grade) ?? 0)) {
                 break;
             }
             if (orderedLessons[i].grade != lesson.grade) {
@@ -225,7 +226,7 @@ const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLe
             }
 
             for (const student of orderedLessons[i].studentIDs) {
-                if (size(lesson) >= targetStudents) {
+                if (size(lesson) >= (targetStudents.get(lesson.grade) ?? 0)) {
                     break;
                 }
 
@@ -272,7 +273,13 @@ const formatData = (project: Project) => {
         }
         allocatedTo.untouchableAllocations++;
     }
-    const targetStudentsPerLesson = Math.ceil(project.students.length / project.mentorLessons.length);
+    const grades = Array.from(new Set<string>(project.mentorLessons.map(ml => ml.grade)));
+    const targetStudentsPerLesson = new Map<string, number>(
+        grades.map(grade => [
+            grade,
+            Math.ceil(project.students.filter(s => s.grade == grade).length / project.mentorLessons.filter(s => s.grade == grade).length)
+        ])
+    );
     const {studentTeachers, teacherStudents} = extractStudentDataFromCourses(project.courses, unallocatedStudents);
 
 
