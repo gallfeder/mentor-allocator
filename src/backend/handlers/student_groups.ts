@@ -14,12 +14,12 @@ export const getStudentGroupsHandler = async (_event: IpcMainInvokeEvent, projec
     return getStudentGroupsOfProject(project);
 }
 
-export const createStudentGroupHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => {
-    return createStudentGroupInProject(projectID, studentIDs);
+export const createStudentGroupHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
+    return createStudentGroupInProject(projectID, studentIDs, unallocateAllInsteadOfRejectOnConflict);
 }
 
-export const editStudentGroupHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]): Promise<StudentGroup | undefined> => {
-    return editStudentGroupInProject(project, group, addStudents, removeStudents);
+export const editStudentGroupHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {
+    return editStudentGroupInProject(project, group, addStudents, removeStudents, unallocateInsteadOfRejectOnAddConflict);
 }
 
 export const deleteStudentGroupHandler = (_event: IpcMainInvokeEvent, project: ProjectID, id: StudentGroupID): Promise<boolean> => {

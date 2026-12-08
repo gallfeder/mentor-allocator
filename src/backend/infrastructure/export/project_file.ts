@@ -1,7 +1,7 @@
 import {ProjectFileExportParameters} from "../../../shared/export";
 import {Project, TeacherID} from "../../../shared/types";
 import {isDirectory, queryUserForSaveFilePath} from "../../application/files";
-import {StoredProject} from "../../internal_types";
+import {StoredProject} from "../../shared/internal_types";
 import {writeFile} from "node:fs";
 import {shell} from "electron";
 import path from "node:path";

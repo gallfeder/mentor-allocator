@@ -1,6 +1,6 @@
 import {ImportSettings} from "../../../shared/import";
 import {importFromUntisFiles} from "./untis";
-import {ImportedData} from "../../internal_types";
+import {ImportedData} from "../../shared/internal_types";
 import {importFromSchILDFiles} from "./schild";
 import {importFromProjectFile} from "./json";
 

@@ -15,11 +15,14 @@ import {
 import JSONDatabase from "../infrastructure/database/json";
 import Database from "../infrastructure/database/interface";
 import {v4 as getUUID} from 'uuid';
-import {getAutomaticAllocations, isAllocationViolatingStudentGroups} from "./allocation";
+import {getAutomaticAllocations} from "./allocation";
 import {ImportSettings} from "../../shared/import";
 import {getDataFromImport} from "../infrastructure/import/import";
 import {ExportSettings} from "../../shared/export";
 import {exportData} from "../infrastructure/export/export";
+import areStudentsAreUnallocatedOrInMentorLesson from "../shared/areStudentsAreUnallocatedOrInMentorLesson";
+import getSharedMentorLesson from "../shared/getSharedMentorLesson";
+import isAllocationViolatingStudentGroups from "../shared/isAllocationViolatingStudentGroups";
 
 const db: Database = new JSONDatabase();
 
@@ -119,9 +122,20 @@ export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherI
     return db.createCourse(prID, teacherID, grade, name)
 }
 
-export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => {
+export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
     if (prID == "") {
         return undefined;
+    }
+
+    if (studentIDs && !unallocateAllInsteadOfRejectOnConflict) {
+        const students = await db.getStudents(prID);
+
+        const sharedMentorLessonID = getSharedMentorLesson(students.filter(s => studentIDs.findIndex(sID => sID == s.id) != -1));
+
+        if (!sharedMentorLessonID) {
+            console.info("Did not create student group as the initial members are allocated to different mentor lessons!");
+            return undefined;
+        }
     }
 
     return db.createStudentGroup(prID, studentIDs);
@@ -167,13 +181,37 @@ export const editCourseInProject = async (project: ProjectID, course: CourseID, 
     return db.editCourse(project, course, teacher, grade, name);
 }
 
-export const editStudentGroupInProject = async (project: ProjectID, studentGroup: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]): Promise<StudentGroup | undefined> => {
+export const editStudentGroupInProject = async (project: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {
     if (project.length == 0 || (!addStudentIDs && ! removeStudentIDs)) {
         console.log("Nothing to edit was provided!");
         return undefined;
     }
 
-    return db.editStudentGroup(project, studentGroup, addStudentIDs, removeStudentIDs);
+    if (addStudentIDs && !unallocateInsteadOfRejectOnAddConflict) {
+        const [students, studentGroup] = await Promise.all([
+            db.getStudents(project),
+            db.getStudentGroups(project).then(sgs => sgs.find(sg => sg.id == studentGroupID)),
+        ]);
+
+        if (!studentGroup) {
+            console.info("Could not edit student group as it does not exist!");
+            return undefined;
+        }
+
+        const mentorLessonID = getSharedMentorLesson(students.filter(s => studentGroup.studentIDs.findIndex(sID => sID == s.id) != -1))
+
+        if (!mentorLessonID) {
+            console.warn("Aborted adding student group members as the current members don't even share a mentor lesson!");
+            return undefined;
+        }
+
+        if (!areStudentsAreUnallocatedOrInMentorLesson(students.filter(s => addStudentIDs.findIndex(sID => sID == s.id) != -1), mentorLessonID)) {
+            console.info("Aborted adding students to student group as at least one is not unallocated and in a different mentor lesson than the shared lesson!");
+            return undefined;
+        }
+    }
+
+    return db.editStudentGroup(project, studentGroupID, addStudentIDs, removeStudentIDs);
 }
 
 export const allocateStudentsToLesson = async (project: ProjectID, lesson: MentorLessonID, students: StudentID | StudentID[]): Promise<boolean> => {

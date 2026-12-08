@@ -32,14 +32,14 @@ contextBridge.exposeInMainWorld("electronAPI", {
     createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string): Promise<MentorLessonID | undefined> => ipcRenderer.invoke("dialog:createMentorLesson", projectID, day, lesson, teacherID, grade),
     createStudent: (projectID: ProjectID, name: string, surname: string, grade: string): Promise<StudentID | undefined> => ipcRenderer.invoke("dialog:createStudent", projectID, name, surname, grade),
     createTeacher: (projectID: ProjectID, surname: string, name?: string, shorthand?: string): Promise<TeacherID | undefined> => ipcRenderer.invoke("dialog:createTeacher", projectID, surname, name, shorthand),
-    createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> => ipcRenderer.invoke("dialog:createStudentGroup", projectID, studentIDs),
+    createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => ipcRenderer.invoke("dialog:createStudentGroup", projectID, studentIDs, unallocateAllInsteadOfRejectOnConflict),
 
     editProjectName: (projectID: ProjectID, name: string): Promise<boolean> => ipcRenderer.invoke("dialog:editProjectName", projectID, name),
     editStudent: (projectID: ProjectID, studentID: StudentID, name?: string, surname?: string, grade?: string): Promise<Student | undefined> => ipcRenderer.invoke("dialog:editStudent", projectID, studentID, name, surname, grade),
     editTeacher: (projectID: ProjectID, teacherID: TeacherID, surname?: string, name?: string, shorthand?: string, grade?: string): Promise<Teacher | undefined> => ipcRenderer.invoke("dialog:editTeacher", projectID, teacherID, surname, name, shorthand, grade),
     editMentorLesson: (projectID: ProjectID, mentorLessonID: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID): Promise<MentorLesson | undefined> => ipcRenderer.invoke("dialog:editMentorLesson", projectID, mentorLessonID, day, lesson, teacher),
     editCourse: (projectID: ProjectID, courseID: CourseID, teacher?: TeacherID, grade?: string, name?: string): Promise<Course | undefined> => ipcRenderer.invoke("dialog:editCourse", projectID, courseID, teacher, grade, name),
-    editStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[]): Promise<StudentGroup | undefined> => ipcRenderer.invoke("dialog:editStudentGroup", projectID, studentGroupID, addStudentIDs, removeStudentIDs),
+    editStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => ipcRenderer.invoke("dialog:editStudentGroup", projectID, studentGroupID, addStudentIDs, removeStudentIDs, unallocateInsteadOfRejectOnAddConflict),
 
     allocateStudents: (projectID: ProjectID, lessonID: MentorLessonID, studentIDs: StudentID | StudentID[]): Promise<boolean> => ipcRenderer.invoke("dialog:allocateStudents", projectID, lessonID, studentIDs),
     automaticallyAllocateStudents: (projectID: ProjectID): Promise<Student[] | undefined> => ipcRenderer.invoke("dialog:automaticallyAllocateStudents", projectID),

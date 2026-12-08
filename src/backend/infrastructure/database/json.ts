@@ -18,8 +18,9 @@ import Database from "./interface";
 import {existsSync, mkdirSync, readdir, readFile, unlink, writeFile} from "node:fs";
 import Mutex from "../files/Mutex";
 import {app} from "electron";
-import {StoredProject} from "../../internal_types";
-import {parseJSON} from "../../shared";
+import {StoredProject} from "../../shared/internal_types";
+import parseJSON from "../../shared/parseJSON";
+import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -225,6 +226,21 @@ export default class JSONDatabase implements Database {
         }
         if (!proj.studentGroups) {
             proj.studentGroups = [];
+        }
+
+        if (!studentIDs) {
+            studentIDs = [];
+        }
+
+        const sharedMentorLessonID = getSharedMentorLesson(proj.students.filter(s => studentIDs.findIndex(sID => sID == s.id) != -1));
+
+        if (!sharedMentorLessonID) {
+            for (const sID of studentIDs) {
+                const student = proj.students.find(s => s.id == sID);
+                if (student) {
+                    student.mentorLessonId = -1;
+                }
+            }
         }
 
         const highestID = getHighestID(proj.studentGroups, (e) => e.id);
@@ -624,10 +640,37 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
-        const members = new Set<StudentID>(proj.studentGroups[i].studentIDs);
+        const studentGroup = proj.studentGroups[i];
+        const members = new Set<StudentID>(studentGroup.studentIDs);
+        const mappedStudents = new Map<StudentID, Student>(proj.students.map(s => [s.id, s]));
+
+        const sharedMentorLessonID = getSharedMentorLesson(proj.students.filter(s => studentGroup.studentIDs.findIndex(sID => sID == s.id) != -1));
+
+        if (!sharedMentorLessonID) {
+            console.error(`Student group ${group} does not have a shared mentor lesson!`);
+            return undefined;
+        }
+
+        if (addStudents) {
+            for (const sID of addStudents) {
+                const student = proj.students.find(s => s.id == sID);
+                if (student) {
+                    student.mentorLessonId = -1;
+                }
+            }
+        }
 
         for (const s of addStudents ?? []) {
             members.add(s);
+
+            const student = mappedStudents.get(s);
+            if (!student) {
+                console.info(`Tried to add student ${s} to student group ${group} while the former does not exist!`);
+                return undefined;
+            }
+            if (student.mentorLessonId != -1 && student.mentorLessonId != sharedMentorLessonID) {
+                student.mentorLessonId = -1;
+            }
         }
         for (const s of removeStudents ?? []) {
             members.delete(s);
