@@ -1,15 +1,36 @@
 import {ExportProjectModalProps} from "./ExportProjectModal";
-import {useImperativeHandle, useState} from "react";
+import {useEffect, useImperativeHandle, useState} from "react";
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
+
+interface ExportProjectFileCache {
+    openFileLocation: boolean;
+    leanExport: boolean;
+}
 
 const ExportProjectFileComp = (
     { onExported, project, ref, setIsExporting, exportDestinationPath }: ExportProjectModalProps) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
-    const [openFileLocation, setOpenFileLocation] = useState<boolean>(true);
-    const [leanExport, setLeanExport] = useState<boolean>(false);
+    function getExportProjectFileFromCache(): ExportProjectFileCache | null {
+        const content: string | null = localStorage.getItem(`${project.id}-export-project-file`);
+        if (!content) {
+            return null;
+        }
+        return JSON.parse(content);
+    }
+
+    const [openFileLocation, setOpenFileLocation] = useState<boolean>(() => getExportProjectFileFromCache()?.openFileLocation ?? true);
+    const [leanExport, setLeanExport] = useState<boolean>(() => getExportProjectFileFromCache()?.leanExport ?? false);
+
+    useEffect(() => {
+        const exportProjectFileCache: ExportProjectFileCache = {
+            openFileLocation: openFileLocation,
+            leanExport: leanExport
+        }
+        localStorage.setItem(`${project.id}-export-project-file`, JSON.stringify(exportProjectFileCache));
+    }, [leanExport, openFileLocation, project.id]);
 
     function exportProjectFile() {
         setIsExporting(true);

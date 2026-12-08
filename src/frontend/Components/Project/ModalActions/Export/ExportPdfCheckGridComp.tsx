@@ -8,35 +8,33 @@ import {ExportProjectModalProps} from "./ExportProjectModal";
 import {getTeacherName} from "../../../../Helpers/teacherHelpers";
 import GradesFilterComp from "./Comps/GradesFilterComp";
 
+interface ExportCheckGridCache {
+    daltonPhases: DaltonPhase[];
+    titleOverride: string;
+    phasesNameOverride: string,
+    extraRowsPerStudent: number,
+    connectExtraRows: boolean,
+    projectGrades: string[],
+    teacherFilters: TeacherId[]
+}
+
 const ExportPdfCheckGridComp =
     ({ onExported, project, ref, setIsExporting, exportDestinationPath }: ExportProjectModalProps) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
-    const projectGrades: Set<string> = new Set<string>(project.courses.values().map((course: Course) => course.grade));
-    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(projectGrades);
-
-    const [titleOverride, setTitleOverride] = useState<string>(project.name);
-    const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>(getDaltonPhasesDefault);
-    const [phasesNameOverride, setPhasesNameOverride] = useState<string>(localStorage.getItem("export-pdf-checkgrid-phase-name-override") ?? "");
-    const [extraRowsPerStudent, setExtraRowsPerStudent] = useState<number>(1);
-    const [connectExtraRows, setConnectExtraRows] = useState<boolean>(false);
-
-    function getDaltonPhasesDefault() {
-        const daltonPhases: string | null = localStorage.getItem("export-pdf-checkgrid-dalton-phases");
-        if (!daltonPhases) {
-            return [[1, 10]];
+    function getExportCheckGridFromCache(): ExportCheckGridCache | null {
+        const content: string | null = localStorage.getItem(`${project.id}-export-pdf-checkgrid`);
+        if (!content) {
+            return null;
         }
-        return JSON.parse(daltonPhases);
+        return JSON.parse(content);
     }
 
-    useEffect(() => {
-        localStorage.setItem("export-pdf-checkgrid-dalton-phases", JSON.stringify(daltonPhases));
-    }, [daltonPhases]);
-
-    useEffect(() => {
-        localStorage.setItem("export-pdf-checkgrid-phase-name-override", phasesNameOverride);
-    }, [phasesNameOverride]);
+    const projectGrades: Set<string> = new Set<string>(project.courses.values().map((course: Course) => course.grade));
+    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(() => {
+        return new Set<string>(getExportCheckGridFromCache()?.projectGrades ?? projectGrades);
+    });
 
     const teachers: Teacher[] = useMemo(() => {
         return Array.from(project.teachers.values().filter((teacher: Teacher) => {
@@ -52,7 +50,35 @@ const ExportPdfCheckGridComp =
             return false;
         }));
     }, [project, restrictedGradesExport]);
-    const [teacherFilters, setTeacherFilters] = useState<TeacherId[]>(teachers.map((teacher: Teacher) => teacher.id));
+    const [teacherFilters, setTeacherFilters] = useState<TeacherId[]>(() => {
+        return getExportCheckGridFromCache()?.teacherFilters ?? teachers.map((teacher: Teacher) => teacher.id);
+    });
+
+    const [titleOverride, setTitleOverride] = useState<string>(() => getExportCheckGridFromCache()?.titleOverride ?? project.name);
+    const [daltonPhases, setDaltonPhases] = useState<DaltonPhase[]>(() => getExportCheckGridFromCache()?.daltonPhases ?? [[1, 10]]);
+    const [phasesNameOverride, setPhasesNameOverride] = useState<string>(() => getExportCheckGridFromCache()?.phasesNameOverride ?? "");
+    const [extraRowsPerStudent, setExtraRowsPerStudent] = useState<number>(() => getExportCheckGridFromCache()?.extraRowsPerStudent ?? 1);
+    const [connectExtraRows, setConnectExtraRows] = useState<boolean>(() => getExportCheckGridFromCache()?.connectExtraRows ?? false);
+
+    useEffect(() => {
+        const exportCheckGridCache: ExportCheckGridCache = {
+            daltonPhases: daltonPhases,
+            titleOverride: titleOverride,
+            phasesNameOverride: phasesNameOverride,
+            extraRowsPerStudent: extraRowsPerStudent,
+            connectExtraRows: connectExtraRows,
+            projectGrades: Array.from(restrictedGradesExport),
+            teacherFilters: teacherFilters
+        }
+        localStorage.setItem(`${project.id}-export-pdf-checkgrid`, JSON.stringify(exportCheckGridCache));
+    }, [project.id, daltonPhases, phasesNameOverride, extraRowsPerStudent, connectExtraRows, restrictedGradesExport, teacherFilters, titleOverride]);
+
+    useEffect(() => {
+        if (extraRowsPerStudent <= 0) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+            setConnectExtraRows(false);
+        }
+    }, [extraRowsPerStudent]);
 
     function exportPfdCheckGrid() {
         setIsExporting(true);

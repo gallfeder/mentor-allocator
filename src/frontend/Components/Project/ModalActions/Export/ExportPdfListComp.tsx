@@ -1,20 +1,45 @@
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
-import {useImperativeHandle, useState} from "react";
+import {useEffect, useImperativeHandle, useState} from "react";
 import {ExportProjectModalProps} from "./ExportProjectModal";
 import {Course} from "../../../../../shared/types";
 import GradesFilterComp from "./Comps/GradesFilterComp";
+
+interface ExportPdfListCache {
+    projectGrades: string[],
+    titleOverride: string,
+    includeTitlePage: boolean
+}
 
 const ExportPdfListComp =
     ({ onExported, project, ref, setIsExporting, exportDestinationPath }: ExportProjectModalProps) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
-    const projectGrades: Set<string> = new Set<string>(project.courses.values().map((course: Course) => course.grade));
-    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(projectGrades);
+    function getExportPdfListFromCache(): ExportPdfListCache | null {
+        const content: string | null = localStorage.getItem(`${project.id}-export-pdf-list`);
+        if (!content) {
+            return null;
+        }
+        return JSON.parse(content);
+    }
 
-    const [titleOverride, setTitleOverride] = useState<string>(project.name);
-    const [includeTitlePage, setIncludeTitlePage] = useState<boolean>(true);
+    const projectGrades: Set<string> = new Set<string>(project.courses.values().map((course: Course) => course.grade));
+    const [restrictedGradesExport, setRestrictedGradesExport] = useState<Set<string>>(() => {
+        return new Set<string>(getExportPdfListFromCache()?.projectGrades ?? projectGrades);
+    });
+
+    const [titleOverride, setTitleOverride] = useState<string>(() => getExportPdfListFromCache()?.titleOverride ?? project.name);
+    const [includeTitlePage, setIncludeTitlePage] = useState<boolean>(() => getExportPdfListFromCache()?.includeTitlePage ?? true);
+
+    useEffect(() => {
+        const exportPdfListCache: ExportPdfListCache = {
+            projectGrades: Array.from(restrictedGradesExport),
+            titleOverride: titleOverride,
+            includeTitlePage: includeTitlePage
+        }
+        localStorage.setItem(`${project.id}-export-pdf-list`, JSON.stringify(exportPdfListCache));
+    }, [includeTitlePage, project.id, restrictedGradesExport, titleOverride]);
 
     function exportPdfList() {
         setIsExporting(true);
