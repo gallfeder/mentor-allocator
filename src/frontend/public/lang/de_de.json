@@ -5,6 +5,13 @@
     },
     "projects": {
         "name": "Projektname",
+        "settings": {
+            "header": "Projekteinstellungen",
+            "student_groups": {
+                "header": "Pädagogische Gruppen",
+                "description": "Pädagogische Gruppen ermöglichen es, Regeln festzulegen die bestimmen, das bestimmte Schüler immer mit anderen zusammen Schülern zu einer Mentorenstunde zugewiesen werden müssen. Diese Regeln werden beim automatischen Zuweisen beachtet, zudem wird beim manuellen Zuweisen direkt an die Gruppen erinnert."
+            }
+        },
         "name_override": "Abweichender Projektname",
         "create": "Projekt erstellen",
         "export": "Projekt exportieren",

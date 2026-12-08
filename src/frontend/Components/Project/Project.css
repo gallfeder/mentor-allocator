@@ -6,6 +6,8 @@
 }
 
 .project-view-sidebar {
+    display: flex;
+    flex-direction: column;
     color: var(--text-color);
 
     .project-view-grades {
@@ -13,6 +15,7 @@
         flex-direction: column;
         gap: 8px;
         padding: 8px;
+        flex: 1;
 
         .grade {
             background-color: var(--bg-x-light);
@@ -29,6 +32,13 @@
         .grade:hover {
             background-color: var(--bg-xx-light);
         }
+    }
+
+    .bottom-collection {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 1rem;
     }
 }
 

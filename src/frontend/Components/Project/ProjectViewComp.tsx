@@ -2,13 +2,13 @@ import {useNavigate, useParams} from "react-router-dom";
 import {useEffect} from "react";
 import { Project, ProjectId } from "../../../shared/types";
 
-import ProjectGradesSidebarComp from "./Sidebar/Grades/ProjectGradesSidebarComp";
 import ProjectComp from "./ProjectComp";
 import ProjectUnallocatedSidebarComp from "./Sidebar/ProjectUnallocatedSidebarComp";
 
 import "./Project.css";
 import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
 import {MallocState, StateProject} from "../../Models/States/MallocState";
+import ProjectViewSidebarComp from "./Sidebar/ProjectView/ProjectViewSidebarComp";
 
 const ProjectViewComp = () => {
 
@@ -54,7 +54,7 @@ const ProjectViewComp = () => {
 
     return (
         <div className="project-view-comp">
-            <ProjectGradesSidebarComp/>
+            <ProjectViewSidebarComp/>
             <ProjectComp/>
             <ProjectUnallocatedSidebarComp/>
         </div>

@@ -1,0 +1,67 @@
+import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../../Contexts/Language/Hooks";
+import {MallocState, StateProject} from "../../../../../Models/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
+import {useParams} from "react-router-dom";
+import {ProjectId, StudentGroup, StudentGroupId} from "../../../../../../shared/types";
+import StudentGroupComp from "./StudentGroupComp";
+
+const StudentGroupsSettingsTabComp = () => {
+
+    const { projectId } = useParams();
+    const getTranslated: GetTranslatedSignature = useTranslation();
+
+    const mallocState: MallocState = useMallocState();
+    const mallocDispatch = useMallocDispatch();
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
+    if (!stateProject) {
+        return null;
+    }
+
+    async function addStudentGroup() {
+        const predictedStudentGroupsId: StudentGroupId = Date.now() * -1;
+
+        mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_OPTIMISTIC", payload: {
+            projectId: projectId as ProjectId,
+            predictedStudentGroupsId: predictedStudentGroupsId
+        }});
+
+        const studentGroupId: StudentGroupId | undefined = await window.electronAPI.createStudentGroup(projectId as ProjectId, [], true);
+        if (studentGroupId) {
+            mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_SUCCEEDED", payload: {
+                projectId: projectId as ProjectId,
+                predictedStudentGroupsId: predictedStudentGroupsId,
+                newMentorLessonGroupId: studentGroupId
+            } });
+        } else {
+            mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_FAILED", payload: {
+                projectId: projectId as ProjectId,
+                studentGroupId: predictedStudentGroupsId
+            } });
+        }
+    }
+
+    return (
+        <div className="settings-tab">
+            <nav>
+                <h2>{getTranslated("projects.settings.student_groups.header")}</h2>
+                <hr className="line"/>
+                <p className="description">{getTranslated("projects.settings.student_groups.description")}</p>
+            </nav>
+
+            <div className="settings-body">
+                <hr className="line"/>
+                <div className="student-groups">
+                    { Array.from(stateProject.studentGroups.values()).map((studentGroup: StudentGroup) => {
+                        return <StudentGroupComp key={studentGroup.id} studentGroup={studentGroup}/>
+                    }) }
+                    <div onClick={addStudentGroup} className="button normal add-student-group">+</div>
+                </div>
+            </div>
+        </div>
+    )
+
+}
+
+export default StudentGroupsSettingsTabComp;

@@ -1,7 +1,7 @@
 import "./Modal.css"
 import type { ReactNode } from "react";
 
-export type ModalSize = "modal-large" | "modal-medium" | "modal-s-medium" | "modal-small";
+export type ModalSize = "screen-overlay" | "modal-large" | "modal-medium" | "modal-s-medium" | "modal-small";
 
 interface Props {
     header?: ReactNode,
