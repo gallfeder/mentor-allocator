@@ -55,6 +55,7 @@ export interface DeleteMentorLessonPayload {
 
 export interface CreateStudentsGroupOptimisticPayload {
     projectId: ProjectId,
+    studentIds: StudentId[],
     predictedStudentGroupsId: StudentGroupId
 }
 

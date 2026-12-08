@@ -3,8 +3,10 @@ import {useTranslation} from "../../../../../Contexts/Language/Hooks";
 import {MallocState, StateProject} from "../../../../../Models/States/MallocState";
 import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
-import {ProjectId, StudentGroup, StudentGroupId} from "../../../../../../shared/types";
+import {ProjectId, StudentGroup, StudentGroupId, StudentId} from "../../../../../../shared/types";
 import StudentGroupComp from "./StudentGroupComp";
+import {useState} from "react";
+import StudentGroupStudentsSelectorComp from "./StudentGroupStudentsSelectorComp";
 
 const StudentGroupsSettingsTabComp = () => {
 
@@ -14,26 +16,31 @@ const StudentGroupsSettingsTabComp = () => {
     const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
 
+    const [isCreating, setIsCreating] = useState<boolean>(false);
+
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
     if (!stateProject) {
         return null;
     }
 
-    async function addStudentGroup() {
+    async function createStudentGroup(studentIds: StudentId[]) {
         const predictedStudentGroupsId: StudentGroupId = Date.now() * -1;
 
         mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_OPTIMISTIC", payload: {
             projectId: projectId as ProjectId,
-            predictedStudentGroupsId: predictedStudentGroupsId
+            predictedStudentGroupsId: predictedStudentGroupsId,
+            studentIds: studentIds
         }});
 
-        const studentGroupId: StudentGroupId | undefined = await window.electronAPI.createStudentGroup(projectId as ProjectId, [], true);
+        const studentGroupId: StudentGroupId | undefined = await window.electronAPI.createStudentGroup(projectId as ProjectId, studentIds, true);
         if (studentGroupId) {
             mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_SUCCEEDED", payload: {
                 projectId: projectId as ProjectId,
                 predictedStudentGroupsId: predictedStudentGroupsId,
                 newMentorLessonGroupId: studentGroupId
             } });
+
+            setIsCreating(false);
         } else {
             mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_FAILED", payload: {
                 projectId: projectId as ProjectId,
@@ -56,9 +63,12 @@ const StudentGroupsSettingsTabComp = () => {
                     { Array.from(stateProject.studentGroups.values()).map((studentGroup: StudentGroup) => {
                         return <StudentGroupComp key={studentGroup.id} studentGroup={studentGroup}/>
                     }) }
-                    <div onClick={addStudentGroup} className="button normal add-student-group">+</div>
+                    <div onClick={() => setIsCreating(true)} className="button normal add-student-group">+</div>
                 </div>
             </div>
+
+            { isCreating && <StudentGroupStudentsSelectorComp onAllocate={createStudentGroup} selectedStudentIds={[]}
+                                                              onClosed={() => setIsCreating(false)} type="create"/> }
         </div>
     )
 

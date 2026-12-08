@@ -1,6 +1,6 @@
 import {MallocState, StateProject} from "../../../../Models/States/MallocState";
 import {CreateStudentsGroupOptimisticPayload} from "../MallocAction";
-import {ProjectId, StudentGroup, StudentGroupId} from "../../../../../shared/types";
+import {ProjectId, StudentGroup} from "../../../../../shared/types";
 
 const createStudentsGroupOptimisticAction = (state: MallocState, payload: CreateStudentsGroupOptimisticPayload): MallocState => {
 
@@ -12,12 +12,10 @@ const createStudentsGroupOptimisticAction = (state: MallocState, payload: Create
 
     const studentGroup: StudentGroup = {
         id: payload.predictedStudentGroupsId,
-        studentIDs: []
+        studentIDs: payload.studentIds
     };
 
-    const studentGroups: Map<StudentGroupId, StudentGroup> = new Map(stateProject.studentGroups);
-    studentGroups.set(payload.predictedStudentGroupsId, studentGroup);
-    stateProject.studentGroups = studentGroups;
+    stateProject.studentGroups.set(payload.predictedStudentGroupsId, studentGroup);
 
     newProjects.set(payload.projectId, stateProject);
 

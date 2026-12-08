@@ -8,14 +8,14 @@ import {useMallocState} from "../../../../../Models/States/Hooks";
 import searchIcon from "../../../../../public/search-icon.svg";
 import "./StudentGroups.css"
 import {useParams} from "react-router-dom";
-import {ProjectId, Student, StudentGroup, StudentId} from "../../../../../../shared/types";
+import {ProjectId, Student, StudentId} from "../../../../../../shared/types";
 import StudentGroupSelectorStudentComp from "./StudentGroupSelectorStudentComp";
 import {useState} from "react";
 
 interface Props {
     onAllocate: (newStudents: StudentId[]) => void;
     onClosed: () => void;
-    studentGroup: StudentGroup;
+    selectedStudentIds: StudentId[];
     type: "create" | "allocate";
 }
 
@@ -26,7 +26,7 @@ const StudentGroupStudentsSelectorComp = (props: Props) => {
 
     const mallocState: MallocState = useMallocState();
 
-    const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.studentGroup.studentIDs);
+    const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.selectedStudentIds);
     const [studentNameFilter, setStudentNameFilter] = useState<string>("");
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);

@@ -63,6 +63,22 @@
                         justify-content: space-between;
                     }
 
+                    .student-group-students {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 0.25rem;
+
+                        .student-group-student {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            background-color: var(--bg-xx-light);
+                            border: 1px solid var(--border-color);
+                            border-radius: 8px;
+                            padding: 8px;
+                        }
+                    }
+
                     .button {
                         width: 100%;
                     }
