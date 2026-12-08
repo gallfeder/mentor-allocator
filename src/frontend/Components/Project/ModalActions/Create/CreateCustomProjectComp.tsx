@@ -1,8 +1,8 @@
 import {CreateProjectCompProps} from "./CreateProjectModalComp";
 import {useEffect, useImperativeHandle} from "react";
-import {ProjectId} from "../../../../shared/types";
-import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
-import {useTranslation} from "../../../Contexts/Language/Hooks";
+import {ProjectId} from "../../../../../shared/types";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
 
 const CreateCustomProjectComp = ({ setCanCreateProject, projectName, setProjectName, onCreated, ref }: CreateProjectCompProps) => {
 

@@ -46,7 +46,7 @@
     }
 
     .mentor-lesson.invalid-drop-target {
-        opacity: 0.25;
+        opacity: 0.15;
     }
 
     .mentor-lesson-create {

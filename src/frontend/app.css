@@ -41,6 +41,14 @@ input {
     color: var(--text-color);
 }
 
+input[type=number] {
+    background-color: var(--bg-x-light);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    width: 100%;
+    padding: 8px;
+}
+
 input[type="text"] {
     background-color: var(--bg-xx-light);
     color: var(--text-color);
@@ -63,6 +71,13 @@ input[type="checkbox"] {
     border: 1px solid var(--border-color);
     border-radius: 6px;
     background-color: var(--bg-xx-light);
+}
+
+input[type="checkbox"]:disabled {
+    cursor: not-allowed;
+}
+
+input[type="checkbox"]:hover:not(:disabled) {
     cursor: pointer;
 }
 
@@ -93,8 +108,13 @@ select {
     filter: invert(0.6);
 }
 
-.icon.clickable:hover {
+.icon.clickable, .icon.clickable[aria-disabled="false"] {
     cursor: pointer;
+}
+
+.icon.clickable[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.35;
 }
 
 hr.line {
@@ -134,14 +154,6 @@ hr.line {
             color: var(--text-color);
         }
     }
-}
-
-input[type=number] {
-    background-color: var(--bg-x-light);
-    border: 1px solid var(--border-color);
-    border-radius: 8px;
-    width: 100%;
-    padding: 8px;
 }
 
 .app {

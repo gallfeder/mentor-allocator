@@ -1,5 +1,5 @@
 import {Dispatch, SetStateAction} from "react";
-import {DaltonPhase} from "../../../../shared/export";
+import {DaltonPhase} from "../../../../../../shared/export";
 import PhaseBoundComp from "./PhaseBoundComp";
 
 interface Props {
@@ -10,7 +10,8 @@ interface Props {
 const PhasesBoundComp = (props: Props) => {
 
     function addDaltonPhase() {
-        const latest: number = props.daltonPhases[props.daltonPhases.length - 1][1] ?? 0;
+        const daltonPhase: DaltonPhase | null = props.daltonPhases[props.daltonPhases.length - 1];
+        const latest: number = daltonPhase ? daltonPhase[1] : 0;
         props.setDaltonPhases((previous: DaltonPhase[]) => {
             return [...previous, [latest + 1, latest + 2]];
         })

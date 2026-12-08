@@ -27,7 +27,12 @@ export interface ProjectFileExportParameters {
     leanExport?: boolean;
 }
 
+export type ExportType = PDFListExportType | PDFCheckGridExportType | ProjectFileExportType;
+export type PDFListExportType = "PDFList";
+export type PDFCheckGridExportType = "PDFCheckGrid";
+export type ProjectFileExportType = "ProjectFile";
+
 export type ExportSettings =
-    { type: "PDFList", parameters: PDFListExportParameters } |
-    { type: "PDFCheckGrid", parameters: PDFCheckGridExportParameters } |
-    { type: "ProjectFile", parameters: ProjectFileExportParameters };
+    { type: PDFListExportType, parameters: PDFListExportParameters } |
+    { type: PDFCheckGridExportType, parameters: PDFCheckGridExportParameters } |
+    { type: ProjectFileExportType, parameters: ProjectFileExportParameters };

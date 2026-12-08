@@ -10,6 +10,7 @@
         "export": "Export project",
         "types": {
             "custom": "Custom",
+            "project_file": "Project file",
             "untis": "Untis",
             "schild": "SchILD"
         },
@@ -28,9 +29,17 @@
     },
     "export": {
         "type": "Export type",
+        "types": {
+            "project_file": "Project file",
+            "pdf_list": "PDF List",
+            "pdf_checkgrid": "PDF Check Grid"
+        },
+        "open_file_location_on_complete": "Open file location on complete",
+        "lean_export": "Lean export",
         "grades_filter": "Grades filter",
         "teacher_filters": "Teacher filters",
         "include_title_page": "Include title page",
+        "connect_extra_rows": "Connect extra rows",
         "phases_bounds": "Phases bounds",
         "phases_name_override": "Phases name override",
         "phase": "Phase",
@@ -44,12 +53,14 @@
     },
     "general": {
         "general_information": "General information",
+        "advanced": "Advanced",
         "teacher": "Teacher",
         "time": "Time",
         "day": "Day",
         "unspecified": "Unspecified",
         "lesson": "Lesson",
         "destination": "Destination",
+        "file_path": "File path",
         "no_path_chosen": "No path chosen"
     },
     "students": {

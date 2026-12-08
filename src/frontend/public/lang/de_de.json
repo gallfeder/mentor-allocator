@@ -10,6 +10,7 @@
         "export": "Projekt exportieren",
         "types": {
             "custom": "Benutzerdefiniert",
+            "project_file": "Projektdatei",
             "untis": "Untis",
             "schild": "SchILD"
         },
@@ -28,9 +29,17 @@
     },
     "export": {
         "type": "Exporttyp",
+        "types": {
+            "project_file": "Projektdatei",
+            "pdf_list": "PDF Liste",
+            "pdf_checkgrid": "PDF Kontrolltabelle"
+        },
+        "open_file_location_on_complete": "Datei öffnen nach Export",
+        "lean_export": "Schlank exportieren",
         "grades_filter": "Jahrgangsstufenfilter",
         "teacher_filters": "Lehrkraftfilter",
         "include_title_page": "Titelseite einschließen",
+        "connect_extra_rows": "Zusätzliche Zeilen verbinden",
         "phases_bounds": "Phasengrenzen",
         "phases_name_override": "Phasenbezeichnung",
         "phase": "Phase",
@@ -44,12 +53,14 @@
     },
     "general": {
         "general_information": "Allgemeine Informationen",
+        "advanced": "Fortgeschritten",
         "teacher": "Lehrkraft",
         "time": "Uhrzeit",
         "day": "Wochentag",
         "unspecified": "Nicht angegeben",
         "lesson": "Unterrichtsstunde",
         "destination": "Ziel",
+        "file_path": "Dateipfad",
         "no_path_chosen": "Kein Pfad ausgewählt"
     },
     "students": {
