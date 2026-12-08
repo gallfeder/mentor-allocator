@@ -9,6 +9,10 @@ import createMentorLessonSucceededAction
 import deleteMentorLessonAction from "../../Contexts/Malloc/Actions/MentorLesson/DeleteMentorLessonAction";
 import setStudentsAction from "../../Contexts/Malloc/Actions/Students/SetStudentsAction";
 import renameProjectAction from "../../Contexts/Malloc/Actions/Projects/RenameProjectAction";
+import createStudentsGroupOptimisticAction from "../../Contexts/Malloc/Actions/StudentGroups/CreateStudentsGroupOptimisticAction";
+import deleteStudentsGroupAction from "../../Contexts/Malloc/Actions/StudentGroups/DeleteStudentsGroupAction";
+import createStudentsGroupSucceededAction
+    from "../../Contexts/Malloc/Actions/StudentGroups/CreateStudentsGroupSucceededAction";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -29,6 +33,14 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
             return setStudentsAction(state, action.payload);
         case "ALLOC_STUDENTS":
             return allocStudentsAction(state, action.payload);
+        case "CREATE_STUDENTS_GROUP_OPTIMISTIC":
+            return createStudentsGroupOptimisticAction(state, action.payload);
+        case "CREATE_STUDENTS_GROUP_SUCCEEDED":
+            return createStudentsGroupSucceededAction(state, action.payload);
+        case "CREATE_STUDENTS_GROUP_FAILED":
+            return deleteStudentsGroupAction(state, action.payload);
+        case "DELETE_STUDENTS_GROUP":
+            return deleteStudentsGroupAction(state, action.payload);
     }
 
 }

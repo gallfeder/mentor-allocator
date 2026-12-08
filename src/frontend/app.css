@@ -1,5 +1,7 @@
 .button {
+    display: flex;
     transition: background-color 0.15s, transform 0.15s, opacity 0.15s;
+    justify-content: center;
 }
 
 .button.normal {
@@ -118,9 +120,8 @@ select {
 }
 
 hr.line {
-    flex: 1;
     border: none;
-    border-top: 3px solid var(--border-color);
+    border-top: 2px solid var(--border-color);
     margin: 0;
 }
 

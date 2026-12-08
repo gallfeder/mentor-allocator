@@ -11,6 +11,7 @@ const initProjectsAction = (state: MallocState, payload: InitProjectsPayload[]):
             name: initProjectPayload.projectOverview.name,
             lastEdit: initProjectPayload.projectOverview.lastEditDate,
             dataVersion: -1,
+            studentGroups: new Map(),
             students: new Map(),
             courses: new Map(),
             teachers: new Map(),

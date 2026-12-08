@@ -3,7 +3,7 @@ import {
     MentorLesson,
     MentorLessonId,
     ProjectId,
-    Student,
+    Student, StudentGroup, StudentGroupId,
     StudentId,
     Teacher,
     TeacherId
@@ -22,6 +22,7 @@ export interface StateProject {
     name: string;
     lastEdit: Date;
     dataVersion: number;
+    studentGroups: Map<StudentGroupId, StudentGroup>;
     students: Map<StudentId, Student>;
     courses: Map<CourseId, Course>;
     teachers: Map<TeacherId, Teacher>;

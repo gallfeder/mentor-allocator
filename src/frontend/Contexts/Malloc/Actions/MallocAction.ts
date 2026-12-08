@@ -4,7 +4,7 @@ import {
     Project,
     ProjectId,
     ProjectOverview,
-    Student,
+    Student, StudentGroupId,
     StudentId,
     TeacherId
 } from "../../../../shared/types";
@@ -53,6 +53,22 @@ export interface DeleteMentorLessonPayload {
     mentorLessonId: MentorLessonId
 }
 
+export interface CreateStudentsGroupOptimisticPayload {
+    projectId: ProjectId,
+    predictedStudentGroupsId: StudentGroupId
+}
+
+export interface CreateStudentsGroupSucceededPayload {
+    projectId: ProjectId,
+    predictedStudentGroupsId: StudentGroupId,
+    newMentorLessonGroupId: MentorLessonId
+}
+
+export interface DeleteStudentsGroupPayload {
+    projectId: ProjectId,
+    studentGroupId: StudentGroupId
+}
+
 export type MallocAction =
     { type: "INIT_PROJECTS", payload: InitProjectsPayload[] } |
     { type: "INIT_PROJECT", payload: InitProjectPayload } |
@@ -64,4 +80,9 @@ export type MallocAction =
 
     { type: "SET_STUDENTS", payload: SetStudentsPayload } |
 
-    { type: "ALLOC_STUDENTS", payload: AllocStudentsPayload }
+    { type: "ALLOC_STUDENTS", payload: AllocStudentsPayload } |
+
+    { type: "CREATE_STUDENTS_GROUP_OPTIMISTIC", payload: CreateStudentsGroupOptimisticPayload } |
+    { type: "CREATE_STUDENTS_GROUP_SUCCEEDED", payload: CreateStudentsGroupSucceededPayload } |
+    { type: "CREATE_STUDENTS_GROUP_FAILED", payload: DeleteStudentsGroupPayload } |
+    { type: "DELETE_STUDENTS_GROUP", payload: DeleteStudentsGroupPayload }
