@@ -25,6 +25,19 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
     const {studentTeachers, teacherStudents, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatData(project);
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
+    const possibleMentorTeachersInGrade = (grade: string): Set<TeacherID> => {
+        const possible = new Set<TeacherID>();
+
+        for (const [,ml] of mentorLessons) {
+            if (ml.grade != grade) {
+                continue;
+            }
+            possible.add(ml.teacherID);
+        }
+
+        return possible;
+    }
+
     const studentGroupTeachers: Map<StudentGroupID, TeacherID[]> = (() => {
         return new Map<StudentGroupID, TeacherID[]>((project.studentGroups ?? []).map(group => {
             let sharedTeachers = new Set<TeacherID>(studentTeachers.get(group.studentIDs[0]));
@@ -56,6 +69,13 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
             return false;
         }
         return student.grade == ml.grade
+    }).sort((aSID, bSID): number => {
+        const possibleTeachers = possibleMentorTeachersInGrade(ml.grade);
+
+        const aTeachers = studentTeachers.get(aSID)?.filter(teacher => possibleTeachers.has(teacher)) ?? [];
+        const bTeachers = studentTeachers.get(bSID)?.filter(teacher => possibleTeachers.has(teacher)) ?? [];
+
+        return aTeachers.length - bTeachers.length;
     });
 
     const getHighestPriorityMentorLesson = (): ProposedMentorLessonAllocation => {
