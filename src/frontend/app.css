@@ -97,6 +97,18 @@ input[type="checkbox"]:checked::after {
     transform: translateY(-1px) rotate(45deg);
 }
 
+p.tag {
+    background-color: var(--primary-muted);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 6px;
+    color: var(--text-color);
+}
+
+p.tag.small {
+    padding: 3px;
+}
+
 select {
     background-color: var(--bg-x-light);
     color: var(--text-color);

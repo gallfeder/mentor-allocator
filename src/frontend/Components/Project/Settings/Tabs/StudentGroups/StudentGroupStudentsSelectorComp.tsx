@@ -61,13 +61,15 @@ const StudentGroupStudentsSelectorComp = (props: Props) => {
                 <hr className="line"/>
 
                 <div className="selectable-students scroller">
-                    {Array.from(stateProject.students.values()).map((student: Student)=> {
-                        if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
-                            return null;
-                        }
+                    {Array.from(stateProject.students.values())
+                        .sort((a: Student, b: Student) => a.surname.localeCompare(b.surname))
+                        .map((student: Student, i)=> {
+                            if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
+                                return null;
+                            }
 
-                        return <StudentGroupSelectorStudentComp key={student.id} selectedStudentIds={selectedStudentIds}
-                                                                setSelectedStudentIds={setSelectedStudentIds} student={student}/>
+                            return <StudentGroupSelectorStudentComp key={i} selectedStudentIds={selectedStudentIds}
+                                                                    setSelectedStudentIds={setSelectedStudentIds} student={student}/>
                     })}
                 </div>
             </div>

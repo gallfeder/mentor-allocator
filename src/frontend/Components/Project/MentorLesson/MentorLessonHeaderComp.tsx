@@ -40,8 +40,8 @@ const MentorLessonHeaderComp = (props: Props) => {
             <div className="header-tags">
                 { (props.mentorLesson.day > 0 || props.mentorLesson.lesson > 0) && (
                     <>
-                        <p className="mentor-header-tag">{props.mentorLesson.day != Day.Unspecified ? toDayText(props.mentorLesson.day) : getTranslated("errors.no_day_specified")}</p>
-                        { props.mentorLesson.lesson > 0 && <p className="mentor-header-tag">{props.mentorLesson.lesson}.</p> }
+                        <p className="tag">{props.mentorLesson.day != Day.Unspecified ? toDayText(props.mentorLesson.day) : getTranslated("errors.no_day_specified")}</p>
+                        { props.mentorLesson.lesson > 0 && <p className="tag">{props.mentorLesson.lesson}.</p> }
                     </>
                 )}
             </div>

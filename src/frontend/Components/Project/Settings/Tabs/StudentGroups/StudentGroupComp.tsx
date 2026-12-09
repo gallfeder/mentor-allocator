@@ -1,13 +1,14 @@
-import {ProjectId, StudentGroup, StudentId} from "../../../../../../shared/types";
+import {ProjectId, Student, StudentGroup, StudentId} from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import deleteIcon from "../../../../../public/trashcan.svg";
-import {useMallocDispatch} from "../../../../../Models/States/Hooks";
+import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {useState} from "react";
 import StudentGroupStudentsSelectorComp from "./StudentGroupStudentsSelectorComp";
 import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../../Contexts/Language/Hooks";
+import {StateProject} from "../../../../../Models/States/MallocState";
 import StudentGroupStudentComp from "./StudentGroupStudentComp";
 
 interface Props {
@@ -19,10 +20,16 @@ const StudentGroupComp = (props: Props) => {
     const { projectId } = useParams();
     const getTranslated: GetTranslatedSignature = useTranslation();
 
+    const mallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
 
     const [isAddingStudents, setIsAddingStudents] = useState<boolean>(false);
     const [isDeleting, setIsDeleting] = useState<boolean>(false);
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
+    if (!stateProject) {
+        return null;
+    }
 
     function onAllocate(studentIds: StudentId[]) {
         const addStudentIds: StudentId[] = studentIds.filter((studentId: StudentId) => !props.studentGroup.studentIDs.includes(studentId));
@@ -94,8 +101,13 @@ const StudentGroupComp = (props: Props) => {
             </div>
 
             <div className="student-group-students">
-                {props.studentGroup.studentIDs.map((studentId: StudentId) => {
-                    return <StudentGroupStudentComp key={studentId} deleteStudent={deleteStudentFromStudentGroup} studentId={studentId}/>;
+                {props.studentGroup.studentIDs.map((studentId: StudentId) => stateProject.students.get(studentId))
+                    .sort((a: Student | undefined, b: Student | undefined) => (a?.surname ?? "").localeCompare(b?.surname ?? ""))
+                    .map((student: Student | undefined) => {
+                        if (!student) {
+                            return null;
+                        }
+                        return <StudentGroupStudentComp key={student.id} deleteStudent={deleteStudentFromStudentGroup} student={student}/>
                 })}
             </div>
 
