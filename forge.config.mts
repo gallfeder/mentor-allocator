@@ -20,7 +20,9 @@ const config: ForgeConfig = {
   },
   rebuildConfig: {},
   makers: [
-    new MakerSquirrel({}),
+    new MakerSquirrel({
+      name: "MentorAllocator",
+    }),
     new MakerZIP({}, [
       "darwin",
       "linux",
@@ -68,7 +70,7 @@ const config: ForgeConfig = {
   publishers: [
     new PublisherGithub({
       repository: {
-        owner: "Finnick4",
+        owner: "gallfeder",
         name: "mentor-allocator"
       },
       draft: true,

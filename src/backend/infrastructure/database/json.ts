@@ -21,6 +21,7 @@ import {app} from "electron";
 import {StoredProject} from "../../shared/internal_types";
 import parseJSON from "../../shared/parseJSON";
 import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
+import getHighestID from "../../shared/getHighestID";
 
 export default class JSONDatabase implements Database {
     private path: string;
@@ -962,15 +963,4 @@ const listFilesInDirectory = async (directory: string, fileExtension: string): P
 
 const makeFileName = (id: ProjectID) => `${id}.json`;
 const makeID = (path: string): ProjectID => (path.slice(0, path.length - 5) as ProjectID);
-
-const getHighestID = <T>(elems: T[], getElementID: (e: T) => number) => {
-    let highest = -Infinity;
-    for (const elem of elems) {
-        const id = getElementID(elem);
-        if (id > highest) {
-            highest = id;
-        }
-    }
-    return highest == -Infinity ? 1 : highest;
-}
 
