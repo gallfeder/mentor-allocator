@@ -143,7 +143,7 @@ const ExportPdfCheckGridComp =
                 <p>{getTranslated("export.teacher_filters")}</p>
                 <select multiple size={1} value={teacherFilters.map((teacherId: TeacherId) => String(teacherId))}
                         onChange={(e) => {
-                            setTeacherFilters(Array.from(e.target.selectedOptions, (option) => option.value) as unknown as TeacherId[])
+                            setTeacherFilters(Array.from(e.target.selectedOptions, (option): number => Number(option.value)))
                         }}>
                     {teachers.map((teacher: Teacher) => {
                         return <option key={teacher.id} value={teacher.id}>{getTeacherName(teacher)}</option>
