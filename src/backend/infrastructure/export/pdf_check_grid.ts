@@ -103,6 +103,14 @@ const getTeXString = (lesson: MentorLessonData, phases: DaltonPhase[], phaseName
 
 const getGridPage = (phase: DaltonPhase, currentPhaseIndex: number, lesson: MentorLessonData, phaseName: string, extraRows: number, mergeExtraRows: boolean): string => {
     const numWeeks = Math.abs(phase[1] - phase[0]);
+    if (numWeeks > 10) {
+        return `
+${getGridPage([phase[0], phase[0] + 10], currentPhaseIndex, lesson, phaseName, extraRows, mergeExtraRows)}
+
+${getGridPage([phase[0] + 10, phase[1]], currentPhaseIndex, lesson, phaseName, extraRows, mergeExtraRows)}
+        `
+    }
+
     const thickLine = "!{\\vrule width 1.2pt}"
     return `
 \\begingroup
