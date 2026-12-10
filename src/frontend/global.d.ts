@@ -46,6 +46,7 @@ declare global {
             automaticallyAllocateStudents: (projectID: ProjectID) => Promise<Student[] | undefined>,
             getFilePathFromUser: (title?: string) => Promise<string | undefined>,
             getDirectoryPathFromUser: (title?: string) => Promise<string | undefined>,
+            isUsablePath: (path: string) => Promise<boolean>,
 
             deleteStudent: (projectID: ProjectID, studentID: StudentID) => Promise<boolean>,
             deleteTeacher: (projectID: ProjectID, teacherID: TeacherID) => Promise<boolean>,

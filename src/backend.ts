@@ -30,7 +30,11 @@ import {
   editMentorLessonHandler,
   getProjectMentorLessonsHandler
 } from "./backend/handlers/mentor_lessons";
-import {getDirectoryPathFromUser, getFilePathFromUser} from "./backend/handlers/files";
+import {
+    getDirectoryPathFromUserHandler,
+    getFilePathFromUserHandler,
+    isUsablePathHandler
+} from "./backend/handlers/files";
 import {initialiseTectonicCache} from "./backend/infrastructure/export/tex_shared";
 import {setMainWindow} from "./backend/application/files";
 import {updateElectronApp} from "update-electron-app";
@@ -118,8 +122,9 @@ app.whenReady().then(() => {
 
     ipcMain.handle("dialog:allocateStudents", allocateStudentsHandler);
     ipcMain.handle("dialog:automaticallyAllocateStudents", automaticallyAllocateStudentsHandler)
-    ipcMain.handle("dialog:getFilePathFromUser", getFilePathFromUser);
-    ipcMain.handle("dialog:getDirectoryPathFromUser", getDirectoryPathFromUser);
+    ipcMain.handle("dialog:getFilePathFromUser", getFilePathFromUserHandler);
+    ipcMain.handle("dialog:getDirectoryPathFromUser", getDirectoryPathFromUserHandler);
+    ipcMain.handle("dialog:isUsablePath", isUsablePathHandler);
 
     ipcMain.handle("dialog:deleteProject", deleteProjectHandler);
     ipcMain.handle("dialog:deleteStudent", deleteStudentHandler);
