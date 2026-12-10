@@ -45,6 +45,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     automaticallyAllocateStudents: (projectID: ProjectID): Promise<Student[] | undefined> => ipcRenderer.invoke("dialog:automaticallyAllocateStudents", projectID),
     getFilePathFromUser: (title?: string): Promise<string | undefined> => ipcRenderer.invoke("dialog:getFilePathFromUser", title),
     getDirectoryPathFromUser: (title?: string): Promise<string | undefined> => ipcRenderer.invoke("dialog:getDirectoryPathFromUser", title),
+    isUsablePath: (path: string): Promise<boolean> => ipcRenderer.invoke("dialog:isUsablePath", path),
 
     deleteProject: (projectID: ProjectID): Promise<boolean> => ipcRenderer.invoke("dialog:deleteProject", projectID),
     deleteStudent: (projectID: ProjectID, studentID: StudentID): Promise<boolean> => ipcRenderer.invoke("dialog:deleteStudent", projectID, studentID),

@@ -28,9 +28,14 @@ export const exportPDFCheckGrid = async (project: Project, {destination, grades,
     const lessons = extractMentorLessonData(project, uppercaseGrades)
         .filter(ml => (!teachersFilter || teachersFilter.has(ml.teacher.id)) && (!mentorLessonsFilter || mentorLessonsFilter.has(ml.id)));
 
+    let pdfPath: string | undefined = undefined;
+
     const exports = await Promise.all(lessons.map(lesson => {
         const str = getTeXString(lesson, phasesBounds, phasesNameOverwrite, title, extraRowsPerStudent, mergeExtraRows);
         const dest = path.join(destination, `Mentorenraster ${lesson.teacher.shorthand} ${lesson.grade}.pdf`);
+        if (!pdfPath) {
+            pdfPath = dest;
+        }
 
         return compileTeXToPath(dest, str);
     }));
@@ -38,7 +43,7 @@ export const exportPDFCheckGrid = async (project: Project, {destination, grades,
     if (!hadNoIssues) {
         console.log(exports);
     } else {
-        shell.showItemInFolder(destination);
+        shell.showItemInFolder(pdfPath ?? destination);
     }
 
     return hadNoIssues;
@@ -98,6 +103,14 @@ const getTeXString = (lesson: MentorLessonData, phases: DaltonPhase[], phaseName
 
 const getGridPage = (phase: DaltonPhase, currentPhaseIndex: number, lesson: MentorLessonData, phaseName: string, extraRows: number, mergeExtraRows: boolean): string => {
     const numWeeks = Math.abs(phase[1] - phase[0]);
+    if (numWeeks > 10) {
+        return `
+${getGridPage([phase[0], phase[0] + 10], currentPhaseIndex, lesson, phaseName, extraRows, mergeExtraRows)}
+
+${getGridPage([phase[0] + 10, phase[1]], currentPhaseIndex, lesson, phaseName, extraRows, mergeExtraRows)}
+        `
+    }
+
     const thickLine = "!{\\vrule width 1.2pt}"
     return `
 \\begingroup

@@ -38,7 +38,7 @@ export const queryUserForDirectoryPath = async (title = "Please select a directo
     return checkFilePermissions(filePath) ? filePath : undefined;
 }
 
-const checkFilePermissions = (filePath: string): boolean => {
+export const checkFilePermissions = (filePath: string): boolean => {
     try {
         accessSync(filePath, constants.R_OK);
         accessSync(filePath, constants.W_OK);

@@ -16,7 +16,7 @@ export interface GPU001Entry {
 export const interpretAsGPU001 = (file: string): GPU001Entry[] => file.split("\n").map((line): GPU001Entry => {
     const v = extractValuesFromCSVLine(line, ",", '"');
     return {
-        grade:              (v[1] ?? "").toString(),
+        grade:              (v[1] ?? "").toString().toUpperCase(),
         teacherShorthand:   (v[2] ?? "").toString(),
         courseName:         (v[3] ?? "").toString(),
         day:                Number(v[5]),
@@ -38,7 +38,7 @@ export const interpretAsGPU015 = (file: string): GPU015Entry[] => file.split("\n
     return {
         studentName:    (v[0] ?? "").toString(),
         courseName:     (v[2] ?? "").toString(),
-        grade:          (v[4] ?? "").toString(),
+        grade:          (v[4] ?? "").toString().toUpperCase(),
         statistic:      (v[5] ?? "").toString(),
         studentNumber:  (v[6] ?? "").toString(),
     }
@@ -85,7 +85,7 @@ export const importFromUntisFiles = async ({pathToGPU001, pathToGPU015}: UntisIm
             });
             continue;
         }
-        if (entry.grade == ".Dalton") {
+        if (entry.grade == ".DALTON") {
             continue;
         }
         courses.set(entry.grade + entry.courseName, {
