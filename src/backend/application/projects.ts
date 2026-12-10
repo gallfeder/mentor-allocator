@@ -95,7 +95,7 @@ export const createStudentInProject = async (prID: ProjectID, name: string, surn
         return undefined;
     }
 
-    return db.createStudent(prID, name, surname, grade);
+    return db.createStudent(prID, name, surname, grade.toUpperCase());
 }
 
 export const createTeacherInProject = async (prID: ProjectID, surname: string, name?: string, shorthand?: string): Promise<TeacherID | undefined> => {
@@ -111,7 +111,7 @@ export const createMentorLessonInProject = async (prID: ProjectID, day: Day, les
         return undefined;
     }
 
-    return db.createMentorLesson(prID, day, lesson, teacherID, grade);
+    return db.createMentorLesson(prID, day, lesson, teacherID, grade.toUpperCase());
 }
 
 export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherID, grade: string, name: string): Promise<CourseID | undefined> => {
@@ -119,7 +119,7 @@ export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherI
         return undefined;
     }
 
-    return db.createCourse(prID, teacherID, grade, name)
+    return db.createCourse(prID, teacherID, grade.toUpperCase(), name)
 }
 
 export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
@@ -151,7 +151,7 @@ export const editStudentInProject = async (project: ProjectID, student: StudentI
         return undefined;
     }
 
-    return db.editStudent(project, student, name, surname, grade);
+    return db.editStudent(project, student, name, surname, grade?.toUpperCase());
 }
 
 export const editTeacherInProject = async (project: ProjectID, teacher: TeacherID, surname?: string, name?: string, shorthand?: string): Promise<Teacher | undefined> => {
@@ -169,7 +169,7 @@ export const editMentorLessonInProject = async (project: ProjectID, mentorLesson
         return undefined;
     }
 
-    return db.editMentorLesson(project, mentorLesson, day, lesson, teacher, grade);
+    return db.editMentorLesson(project, mentorLesson, day, lesson, teacher, grade?.toUpperCase());
 }
 
 export const editCourseInProject = async (project: ProjectID, course: CourseID, teacher?: TeacherID, grade?: string, name?: string): Promise<Course | undefined> => {
@@ -178,7 +178,7 @@ export const editCourseInProject = async (project: ProjectID, course: CourseID, 
         return undefined;
     }
 
-    return db.editCourse(project, course, teacher, grade, name);
+    return db.editCourse(project, course, teacher, grade?.toUpperCase(), name);
 }
 
 export const editStudentGroupInProject = async (project: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {

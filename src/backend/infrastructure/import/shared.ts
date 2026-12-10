@@ -6,7 +6,7 @@ export const isMentorLesson = (courseName: string): boolean => {
 }
 
 export const isRelevantGrade = (grade: string): boolean => {
-    return grade == "EF" || grade == "Q1" || grade == "Q2" || grade == ".Dalton"; // TODO: fix hardcoded
+    return grade == "EF" || grade == "Q1" || grade == "Q2" || grade == ".DALTON"; // TODO: fix hardcoded
 }
 
 export const getFile = async (path: string): Promise<string | undefined> => {

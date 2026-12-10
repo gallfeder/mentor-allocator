@@ -32,7 +32,7 @@ export const interpretSchILDCourses = (data: string, separator = "|"): SchILDCou
     for (let i = 1; i < lines.length; i++) {
         const vals = extractValuesFromCSVLine(lines[i], separator)
         courses.push({
-            grade: (vals[gradeIndex] ?? "").toString(),
+            grade: (vals[gradeIndex] ?? "").toString().toUpperCase(),
             teacherShorthand: (vals[teacherIndex] ?? "").toString(),
             courseName: (vals[courseNameIndex] ?? "").toString()
         });
