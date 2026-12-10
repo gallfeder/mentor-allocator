@@ -7,6 +7,10 @@ import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import searchIcon from "../../../public/search-icon.svg";
+import {useState} from "react";
 
 const ProjectUnallocatedSidebarComp = () => {
 
@@ -22,6 +26,8 @@ const ProjectUnallocatedSidebarComp = () => {
         disabled: false,
         collisionPriority: CollisionPriority.Highest
     });
+
+    const [studentNameFilter, setStudentNameFilter] = useState<string>("");
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
     const students: Student[] = Array.from(stateProject?.students.values() ?? []).filter((student: Student) => student.grade === grade);
@@ -42,9 +48,23 @@ const ProjectUnallocatedSidebarComp = () => {
 
     return (
         <div ref={droppableRef} className={`project-unallocated-sidebar panel ${isStudentCardDropTarget() ? "valid-drop-target" : ""}`}>
-            <h3>{getTranslated("students.unallocated_header")} ⦁ {unallocatedStudents.length}</h3>
+            <div className="unallocated-sidebar-header">
+                <h3>{getTranslated("students.unallocated_header")} ⦁ {unallocatedStudents.length}</h3>
+                <div className="search-bar">
+                    <input onChange={(e) => setStudentNameFilter(e.currentTarget.value)} value={studentNameFilter}
+                           type="text" placeholder={getTranslated("students.name")}/>
+                    <img src={searchIcon} alt="" className="icon"/>
+                </div>
+            </div>
+            <hr className="line"/>
             <div className="unallocated-students scroller">
-                {unallocatedStudents.map((student: Student) => <StudentsCardComp key={student.id} student={student}/>)}
+                {unallocatedStudents.map((student: Student) => {
+                    if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
+                        return null;
+                    }
+
+                    return <StudentsCardComp key={student.id} student={student}/>
+                })}
             </div>
             <button onClick={autoAllocate} className="auto-allocate button primary">{getTranslated("actions.automatically_allocate")}</button>
         </div>

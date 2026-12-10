@@ -7,16 +7,6 @@
     min-height: 0;
     box-sizing: border-box;
 
-    .search-bar {
-        display: flex;
-        gap: 0.5rem;
-        flex-shrink: 0;
-
-        input {
-            width: 100%;
-        }
-    }
-
     .selectable-students {
         display: flex;
         flex-direction: column;
