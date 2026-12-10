@@ -1,7 +1,7 @@
 import {useMallocDispatch, useMallocState} from "../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {ProjectId, Student} from "../../../../shared/types";
-import StudentsCardComp from "../Students/StudentsCardComp";
+import StudentsCardComp from "../MentorLesson/Students/StudentsCardComp";
 import {MallocState, StateProject} from "../../../Models/States/MallocState";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";

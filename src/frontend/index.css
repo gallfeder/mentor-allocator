@@ -23,6 +23,9 @@
     --primary-border: hsl(114 58% 38%);
     --primary-hover: hsl(115 67% 77%);
 
+    --warning: hsl(0 49% 86%);
+    --warning-border: hsl(0 56% 67%);
+
     --text-color: hsl(222, 24%, 13%);
     --text-color-shaded: hsl(220, 12%, 42%);
 }

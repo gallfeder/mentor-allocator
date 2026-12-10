@@ -1,39 +1,97 @@
 import {DragDropProvider} from "@dnd-kit/react";
 import {matchPath, useLocation} from "react-router-dom";
-import {useMallocDispatch} from "../../Models/States/Hooks";
-import {MentorLessonId, ProjectId, StudentId} from "../../../shared/types";
+import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
+import {MentorLessonId, ProjectId, Student, StudentId} from "../../../shared/types";
+import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {isValidMentorLessonForStudent} from "../../Helpers/studentsHelpers";
+import {useState} from "react";
+import ConfirmationModal from "../../Components/Generic/Modal/ConfirmationModal";
+import {GetTranslatedSignature} from "../Language/LanguageContext";
+import {useTranslation} from "../Language/Hooks";
 
 interface Props {
     children: React.ReactNode;
 }
 
+type IllegalStudentDropInformation = { studentId: StudentId, mentorLessonId: MentorLessonId };
+
 const DragDropProviderComp = (props: Props) => {
 
     const location = useLocation();
+    const getTranslated: GetTranslatedSignature = useTranslation();
     const match = matchPath({ path: "projects/:projectId/*" }, location.pathname);
     const projectId: ProjectId = match?.params.projectId as ProjectId;
 
+    const [illegalStudentDropInformation, setIllegalStudentDropInformation] = useState<IllegalStudentDropInformation | undefined>();
+
+    const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId);
 
     // eslint-disable-next-line @typescript-eslint/ban-ts-comment
     // @ts-expect-error
     function updateDragEndState(event: { operation; nativeEvent?: Event | undefined; canceled?: boolean; suspend?: () => { resume(): void; abort(): void; }; }) {
+        if (!stateProject) {
+            return;
+        }
+
         const { source, target } = event.operation;
 
         if (source?.type === "student-card" && target?.type === "mentor-lesson") {
-            const mentorLessonId: MentorLessonId = target.id;
-            const studentIds: StudentId[] = [source.id];
+            const student: Student | undefined = stateProject.students.get(source.id);
+            if (!student) {
+                return;
+            }
 
-            mallocDispatch!({
-                type: "ALLOC_STUDENTS", payload: {
-                    projectId: projectId,
-                    mentorLessonId: mentorLessonId,
-                    students: studentIds
+            const mentorLessonId: MentorLessonId = target.id;
+            const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
+
+            if (isValidMentorLessonForStudent(stateProject, student, mentorLessonId)) {
+                allocateStudent(mentorLessonId, oldMentorLessonId, source.id);
+            } else {
+                setIllegalStudentDropInformation({ studentId: source.id, mentorLessonId: mentorLessonId });
+            }
+        }
+    }
+
+    function allocateStudent(mentorLessonId: MentorLessonId, oldMentorLessonId: MentorLessonId, studentId: StudentId) {
+        mallocDispatch!({
+            type: "ALLOC_STUDENTS", payload: {
+                projectId: projectId,
+                mentorLessonId: mentorLessonId,
+                students: [studentId]
+            }
+        });
+
+        window.electronAPI.allocateStudents(projectId, mentorLessonId, studentId)
+            .then((r: boolean) => {
+                if (!r) {
+                    mallocDispatch!({
+                        type: "ALLOC_STUDENTS", payload: {
+                            projectId: projectId,
+                            mentorLessonId: oldMentorLessonId,
+                            students: [studentId]
+                        }
+                    })
                 }
             });
+    }
 
-            window.electronAPI.allocateStudents(projectId, mentorLessonId, studentIds).then(console.log);
+    function onConfirmAllocateStudents() {
+        if (!illegalStudentDropInformation || !stateProject) {
+            return;
         }
+
+        const student: Student | undefined = stateProject.students.get(illegalStudentDropInformation.studentId);
+        if (!student) {
+            return;
+        }
+
+        const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
+
+        allocateStudent(illegalStudentDropInformation.mentorLessonId, oldMentorLessonId, illegalStudentDropInformation.studentId);
+        setIllegalStudentDropInformation(undefined);
     }
 
     return (
@@ -42,7 +100,14 @@ const DragDropProviderComp = (props: Props) => {
                 updateDragEndState(event);
             }}
         >
-            {props.children}
+            <>
+                {props.children}
+
+                { illegalStudentDropInformation && <ConfirmationModal onClosed={() => setIllegalStudentDropInformation(undefined)}
+                                                                      onConfirm={onConfirmAllocateStudents}
+                                                                      onCancel={() => setIllegalStudentDropInformation(undefined)}
+                                                                      isCancelPrimary confirmationDescription={getTranslated("students.illegal_allocate")}/> }
+            </>
         </DragDropProvider>
     )
 

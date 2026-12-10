@@ -1,5 +1,5 @@
 import {Course, MentorLesson, ProjectId, StudentId} from "../../../../shared/types";
-import MentorLessonStudentsComp from "./MentorLessonStudentsComp";
+import MentorLessonStudentsComp from "./Students/MentorLessonStudentsComp";
 import MentorLessonHeaderComp from "./MentorLessonHeaderComp";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";

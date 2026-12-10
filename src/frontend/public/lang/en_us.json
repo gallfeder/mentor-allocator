@@ -76,14 +76,17 @@
     },
     "students": {
         "unallocated_header": "Unallocated students",
-        "name": "Students name"
+        "name": "Students name",
+        "illegal_allocate": "The student does not share a course with this teacher. Do you still want to allocate the student?"
     },
     "actions": {
         "open_file": "Open file",
         "automatically_allocate": "Automatically allocate",
         "cancel": "Cancel",
         "export": "Export",
-        "choose_destination": "Choose destination"
+        "choose_destination": "Choose destination",
+        "confirm_action": "Confirm your action",
+        "confirm": "Confirm"
     },
     "weekdays": {
         "monday": "Monday",
