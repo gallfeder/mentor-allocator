@@ -23,7 +23,7 @@ const ProjectCardComp = (props: Props) => {
     }
 
     return (
-        <div className="button project-card" onClick={openProject}>
+        <div className="button normal project-card" onClick={openProject}>
             <h3>{project.name}</h3>
         </div>
     )

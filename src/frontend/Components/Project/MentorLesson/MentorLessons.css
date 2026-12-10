@@ -5,7 +5,7 @@
 
     .mentor-lesson {
         position: relative;
-        border-radius: 12px;
+        border-radius: 5px;
         padding: 8px;
         min-width: 280px;
         height: 100%;
@@ -23,21 +23,7 @@
             .header-tags {
                 display: flex;
                 gap: 0.5rem;
-
-                .mentor-header-tag {
-                    background-color: var(--primary-muted);
-                    border: 1px solid var(--primary);
-                    border-radius: 8px;
-                    padding: 6px;
-                    color: var(--text-color);
-                }
             }
-        }
-
-        .mentor-lesson-students {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
         }
     }
 

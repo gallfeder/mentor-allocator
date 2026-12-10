@@ -7,26 +7,26 @@ interface Props {
     setSelectedStudentIds: Dispatch<SetStateAction<StudentId[]>>;
 }
 
-const StudentGroupSelectorStudentComp = (props: Props) => {
+const StudentGroupSelectorStudentComp = ({ student, selectedStudentIds, setSelectedStudentIds }: Props) => {
 
-    function onCheckedStateChanged(e: React.ChangeEvent<HTMLInputElement, HTMLInputElement>) {
-        if (e.target.checked) {
-            props.setSelectedStudentIds((previous: StudentId[]) => {
-                return [...previous, props.student.id];
-            });
-        } else {
-            props.setSelectedStudentIds((previous: StudentId[]) => {
-                return previous.filter((studentId: StudentId) => studentId !== props.student.id);
-            });
-        }
+    const isSelected: boolean = selectedStudentIds.includes(student.id);
+
+    function toggleSelection() {
+        setSelectedStudentIds((previous: StudentId[]) => {
+            return previous.includes(student.id) ? previous.filter((id: StudentId) => id !== student.id) : [...previous, student.id]
+        });
     }
 
     return (
         <div className="selectable-student">
-            <input type="checkbox" onChange={onCheckedStateChanged} checked={props.selectedStudentIds.includes(props.student.id)}/>
-            <p>{props.student.name}, {props.student.surname}</p>
+            <input type="checkbox" checked={isSelected} onChange={toggleSelection}/>
+
+            <div onClick={toggleSelection} className="student-information">
+                <p className="tag small">{student.grade}</p>
+                <p>{student.surname}, {student.name}</p>
+            </div>
         </div>
-    )
+    );
 
 }
 

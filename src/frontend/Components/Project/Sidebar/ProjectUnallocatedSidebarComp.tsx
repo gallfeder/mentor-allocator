@@ -1,12 +1,16 @@
 import {useMallocDispatch, useMallocState} from "../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {ProjectId, Student} from "../../../../shared/types";
-import StudentsCardComp from "../Students/StudentsCardComp";
-import {MallocState} from "../../../Models/States/MallocState";
+import StudentsCardComp from "../MentorLesson/Students/StudentsCardComp";
+import {MallocState, StateProject} from "../../../Models/States/MallocState";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import searchIcon from "../../../public/search-icon.svg";
+import {useState} from "react";
 
 const ProjectUnallocatedSidebarComp = () => {
 
@@ -23,7 +27,11 @@ const ProjectUnallocatedSidebarComp = () => {
         collisionPriority: CollisionPriority.Highest
     });
 
-    const students: Student[] | undefined = mallocState.projects.get(projectId as ProjectId)?.students.values().toArray();
+    const [studentNameFilter, setStudentNameFilter] = useState<string>("");
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
+    const students: Student[] = Array.from(stateProject?.students.values() ?? []).filter((student: Student) => student.grade === grade);
+    const unallocatedStudents: Student[] = students.filter((student: Student)=> student.mentorLessonId === -1);
 
     async function autoAllocate(): Promise<void> {
         const students: Student[] | undefined = await window.electronAPI.automaticallyAllocateStudents(projectId as ProjectId);
@@ -40,10 +48,18 @@ const ProjectUnallocatedSidebarComp = () => {
 
     return (
         <div ref={droppableRef} className={`project-unallocated-sidebar panel ${isStudentCardDropTarget() ? "valid-drop-target" : ""}`}>
-            <h3>{getTranslated("students.unallocated_header")}</h3>
+            <div className="unallocated-sidebar-header">
+                <h3>{getTranslated("students.unallocated_header")} ⦁ {unallocatedStudents.length}</h3>
+                <div className="search-bar">
+                    <input onChange={(e) => setStudentNameFilter(e.currentTarget.value)} value={studentNameFilter}
+                           type="text" placeholder={getTranslated("students.name")}/>
+                    <img src={searchIcon} alt="" className="icon"/>
+                </div>
+            </div>
+            <hr className="line"/>
             <div className="unallocated-students scroller">
-                {students?.map((student: Student) => {
-                    if (student.mentorLessonId > 0 || student.grade !== grade) {
+                {unallocatedStudents.map((student: Student) => {
+                    if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
                         return null;
                     }
 

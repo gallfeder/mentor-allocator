@@ -76,14 +76,19 @@
     },
     "students": {
         "unallocated_header": "Nicht zugewiesene Schüler",
-        "name": "Schülername"
+        "name": "Schülername",
+        "illegal_allocate": "Der Schüler hat keinen Kurs bei diesem Lehrer. Möchtest du diesen der Mentorenstunde trotzdem zuweisen?",
+        "irregular_allocation": "Irreguläre Zuweisung"
     },
     "actions": {
         "open_file": "Datei öffnen",
         "automatically_allocate": "Automatisch zuweisen",
         "cancel": "Abbrechen",
         "export": "Exportieren",
-        "choose_destination": "Ziel auswählen"
+        "choose_destination": "Ziel auswählen",
+        "confirm_action": "Bestätige deine Aktion",
+        "confirm": "Bestätigen",
+        "allocate": "Zuweisen"
     },
     "weekdays": {
         "monday": "Montag",

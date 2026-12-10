@@ -1,4 +1,3 @@
-import ThemeSwitcherComp from "../../Theme/ThemeSwitcherComp";
 import {useNavigate, useParams} from "react-router-dom";
 import {MallocState, StateProject} from "../../../Models/States/MallocState";
 import {useMallocDispatch, useMallocState} from "../../../Models/States/Hooks";
@@ -76,7 +75,6 @@ const ProjectHeaderComp = () => {
                 )}
                 <img onClick={() => setIsExportingProject(true)} className="icon clickable" height="32px" src={exportIcon} alt=""/>
             </div>
-            <ThemeSwitcherComp/>
 
             { isExportingProject && stateProject && <ExportProjectModal project={stateProject} onClosed={() => setIsExportingProject(false)}/> }
         </nav>
