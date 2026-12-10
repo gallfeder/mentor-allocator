@@ -55,6 +55,12 @@
     overflow-y: auto;
     transition: background-color var(--transition-speed);
 
+    .unallocated-sidebar-header {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem
+    }
+
     .unallocated-students {
         display: flex;
         overflow-y: auto;

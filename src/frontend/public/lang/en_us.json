@@ -77,7 +77,8 @@
     "students": {
         "unallocated_header": "Unallocated students",
         "name": "Students name",
-        "illegal_allocate": "The student does not share a course with this teacher. Do you still want to allocate the student?"
+        "illegal_allocate": "The student does not share a course with this teacher. Do you still want to allocate the student?",
+        "irregular_allocation": "Irregular allocation"
     },
     "actions": {
         "open_file": "Open file",
@@ -86,7 +87,8 @@
         "export": "Export",
         "choose_destination": "Choose destination",
         "confirm_action": "Confirm your action",
-        "confirm": "Confirm"
+        "confirm": "Confirm",
+        "allocate": "Allocate"
     },
     "weekdays": {
         "monday": "Monday",

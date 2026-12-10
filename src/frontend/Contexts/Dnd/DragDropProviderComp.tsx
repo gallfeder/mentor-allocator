@@ -103,10 +103,12 @@ const DragDropProviderComp = (props: Props) => {
             <>
                 {props.children}
 
-                { illegalStudentDropInformation && <ConfirmationModal onClosed={() => setIllegalStudentDropInformation(undefined)}
+                { illegalStudentDropInformation && <ConfirmationModal isCancelPrimary  onClosed={() => setIllegalStudentDropInformation(undefined)}
                                                                       onConfirm={onConfirmAllocateStudents}
                                                                       onCancel={() => setIllegalStudentDropInformation(undefined)}
-                                                                      isCancelPrimary confirmationDescription={getTranslated("students.illegal_allocate")}/> }
+                                                                      confirmationHeader={getTranslated("students.irregular_allocation")}
+                                                                      confirmationDescription={getTranslated("students.illegal_allocate")}
+                                                                      confirmationButton={getTranslated("actions.allocate")}/> }
             </>
         </DragDropProvider>
     )
