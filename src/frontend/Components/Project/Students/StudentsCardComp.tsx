@@ -1,5 +1,6 @@
 import {Student} from "../../../../shared/types";
 import {useDraggable} from "@dnd-kit/react";
+import "./Students.css";
 
 interface Props {
     student: Student;

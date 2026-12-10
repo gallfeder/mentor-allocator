@@ -1,5 +1,7 @@
 .button {
     display: flex;
+    gap: 0.5rem;
+    align-items: center;
     transition: background-color 0.15s, transform 0.15s, opacity 0.15s;
     justify-content: center;
 }
@@ -9,7 +11,7 @@
     color: var(--text-color);
     padding: 12px;
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 5px;
     font-size: large;
 }
 
@@ -17,8 +19,8 @@
     background-color: var(--primary);
     color: var(--text-color);
     padding: 12px;
-    border: 1px solid var(--primary-muted);
-    border-radius: 12px;
+    border: 1px solid var(--primary-border);
+    border-radius: 5px;
     font-size: large;
 }
 
@@ -43,10 +45,10 @@ input {
     color: var(--text-color);
 }
 
-input[type=number] {
-    background-color: var(--bg-x-light);
+input[type="number"] {
+    background-color: var(--bg-xx-light);
     border: 1px solid var(--border-color);
-    border-radius: 8px;
+    border-radius: 4px;
     width: 100%;
     padding: 8px;
 }
@@ -55,7 +57,7 @@ input[type="text"] {
     background-color: var(--bg-xx-light);
     color: var(--text-color);
     border: 1px solid var(--border-color);
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 12px;
 }
 
@@ -98,8 +100,8 @@ input[type="checkbox"]:checked::after {
 }
 
 p.tag {
-    background-color: var(--primary-muted);
-    border: 1px solid var(--primary);
+    background-color: var(--primary);
+    border: 1px solid var(--primary-border);
     border-radius: 8px;
     padding: 6px;
     color: var(--text-color);
@@ -110,7 +112,7 @@ p.tag.small {
 }
 
 select {
-    background-color: var(--bg-x-light);
+    background-color: var(--bg-xx-light);
     color: var(--text-color);
     border-radius: 6px;
     border: 1px solid var(--border-color);
@@ -180,7 +182,7 @@ hr.line {
 .panel {
     background-color: var(--bg-light);
     border: 1px solid var(--border-color);
-    border-radius: 16px;
+    border-radius: 5px;
     color: var(--text-color);
     transition: background-color var(--transition-speed), color var(--transition-speed), border var(--transition-speed);
 }

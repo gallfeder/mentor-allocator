@@ -11,7 +11,7 @@
 
     .modal-container {
         border-radius: 12px;
-        background-color: var(--bg-light);
+        background-color: var(--bg);
         box-shadow: rgba(0, 0, 0, 0.35) 0 5px 15px;
         display: flex;
         flex-direction: column;
