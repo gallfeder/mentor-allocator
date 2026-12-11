@@ -1,4 +1,4 @@
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {MallocState, StateProject} from "../../States/MallocState";
 import {Course, MentorLesson, ProjectId, Student, StudentGroup, Teacher} from "../../../../../shared/types";
 import {InitProjectPayload} from "../MallocAction";
 

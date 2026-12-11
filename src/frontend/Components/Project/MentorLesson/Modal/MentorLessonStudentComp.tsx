@@ -1,7 +1,7 @@
 import {MentorLesson, ProjectId, Student, StudentId, Teacher} from "../../../../../shared/types";
 import {Dispatch, SetStateAction} from "react";
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
-import {useMallocState} from "../../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
+import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 
 export interface SelectorProps {

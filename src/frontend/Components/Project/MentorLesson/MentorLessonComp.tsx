@@ -4,8 +4,8 @@ import MentorLessonHeaderComp from "./MentorLessonHeaderComp";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
 import "./MentorLessons.css";
-import {MallocState, StateProject} from "../../../Models/States/MallocState";
-import {useMallocState} from "../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
+import {useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 
 interface Props {

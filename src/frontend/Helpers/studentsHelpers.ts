@@ -1,4 +1,4 @@
-import {StateProject} from "../Models/States/MallocState";
+import {StateProject} from "../Contexts/Malloc/States/MallocState";
 import {Course, MentorLesson, MentorLessonId, Student, TeacherId} from "../../shared/types";
 
 export function isInValidMentorLesson(stateProject: StateProject, student: Student): boolean {

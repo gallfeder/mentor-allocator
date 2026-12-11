@@ -1,8 +1,8 @@
 import {DragDropProvider} from "@dnd-kit/react";
 import {matchPath, useLocation} from "react-router-dom";
-import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
+import {useMallocDispatch, useMallocState} from "../Malloc/States/Hooks";
 import {MentorLessonId, ProjectId, Student, StudentId} from "../../../shared/types";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {MallocState, StateProject} from "../Malloc/States/MallocState";
 import {isValidMentorLessonForStudent} from "../../Helpers/studentsHelpers";
 import {useState} from "react";
 import ConfirmationModal from "../../Components/Generic/Modal/ConfirmationModal";

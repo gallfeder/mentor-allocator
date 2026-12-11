@@ -6,8 +6,8 @@ import ProjectComp from "./ProjectComp";
 import ProjectUnallocatedSidebarComp from "./Sidebar/ProjectUnallocatedSidebarComp";
 
 import "./Project.css";
-import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../Contexts/Malloc/States/Hooks";
+import {MallocState, StateProject} from "../../Contexts/Malloc/States/MallocState";
 import ProjectViewSidebarComp from "./Sidebar/ProjectView/ProjectViewSidebarComp";
 
 const ProjectViewComp = () => {

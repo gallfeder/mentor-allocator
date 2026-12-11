@@ -1,8 +1,8 @@
 import {ProjectId, Student} from "../../../../shared/types";
 import {useDraggable} from "@dnd-kit/react";
 import "./Students.css";
-import {MallocState, StateProject} from "../../../Models/States/MallocState";
-import {useMallocState} from "../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
+import {useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error

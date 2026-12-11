@@ -1,6 +1,6 @@
 import {useNavigate, useParams} from "react-router-dom";
-import {MallocState, StateProject} from "../../../Models/States/MallocState";
-import {useMallocDispatch, useMallocState} from "../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {ProjectId} from "../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error

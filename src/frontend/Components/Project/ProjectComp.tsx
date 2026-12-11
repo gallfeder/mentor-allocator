@@ -1,5 +1,5 @@
-import {useMallocState} from "../../Models/States/Hooks";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {useMallocState} from "../../Contexts/Malloc/States/Hooks";
+import {MallocState, StateProject} from "../../Contexts/Malloc/States/MallocState";
 import {useParams} from "react-router-dom";
 import {MentorLesson, ProjectId} from "../../../shared/types";
 import MentorLessonComp from "./MentorLesson/MentorLessonComp";

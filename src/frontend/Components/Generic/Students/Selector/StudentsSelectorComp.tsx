@@ -1,8 +1,8 @@
 import Modal from "../../Modal/Modal";
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
-import {useMallocState} from "../../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
+import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import searchIcon from "../../../../public/search-icon.svg";

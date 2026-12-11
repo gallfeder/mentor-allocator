@@ -1,5 +1,5 @@
-import {useMallocState} from "../../Models/States/Hooks";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {useMallocState} from "../../Contexts/Malloc/States/Hooks";
+import {MallocState, StateProject} from "../../Contexts/Malloc/States/MallocState";
 import {ProjectId} from "../../../shared/types";
 import {useNavigate} from "react-router-dom";
 

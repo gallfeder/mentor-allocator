@@ -7,7 +7,7 @@ import {
     StudentId,
     Teacher,
     TeacherId
-} from "../../../shared/types";
+} from "../../../../shared/types";
 
 export interface MallocState {
     projects: Map<ProjectId, StateProject>

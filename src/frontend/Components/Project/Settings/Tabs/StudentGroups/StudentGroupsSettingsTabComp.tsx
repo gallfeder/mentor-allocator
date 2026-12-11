@@ -1,7 +1,7 @@
 import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../../Contexts/Language/Hooks";
-import {MallocState, StateProject} from "../../../../../Models/States/MallocState";
-import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../../../Contexts/Malloc/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {ProjectId, StudentGroup, StudentGroupId, StudentId} from "../../../../../../shared/types";
 import StudentGroupComp from "./StudentGroupComp";

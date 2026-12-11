@@ -1,9 +1,9 @@
 import {useState} from "react";
 import "./CreateMentorLesson.css"
 import {MentorLessonId, ProjectId} from "../../../../../shared/types";
-import {useMallocDispatch, useMallocState} from "../../../../Models/States/Hooks";
+import {useMallocDispatch, useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
 import {createPortal} from "react-dom";
 import MentorLessonDataModalComp, {ApplyMentorLessonChangesPayload} from "./MentorLessonDataModalComp";
 

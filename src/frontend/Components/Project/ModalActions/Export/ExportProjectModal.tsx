@@ -1,7 +1,7 @@
 import Modal from "../../../Generic/Modal/Modal";
 import "./ExportProject.css"
 import {Dispatch, Ref, SetStateAction, useRef, useState} from "react";
-import {StateProject} from "../../../../Models/States/MallocState";
+import {StateProject} from "../../../../Contexts/Malloc/States/MallocState";
 import {ExportType} from "../../../../../shared/export";
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
