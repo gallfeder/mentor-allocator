@@ -8,7 +8,7 @@ export default function (project: Project): FormattedData {
         {
             mentorLessonID: m.id,
             teacherID: m.teacherId,
-            studentIDs: [],
+            allocatedAllocationElements: [],
             grade: m.grade,
             untouchableAllocations: 0,
         }

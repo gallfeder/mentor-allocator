@@ -3,7 +3,7 @@ import {MentorLessonID, StudentID, TeacherID} from "../../../shared/types";
 export interface ProposedMentorLessonAllocation {
     mentorLessonID: MentorLessonID;
     teacherID: TeacherID;
-    studentIDs: StudentID[];
+    allocatedAllocationElements: AllocationElement[];
     grade: string;
     untouchableAllocations: number;
 }
@@ -21,14 +21,16 @@ export interface FormattedData {
     teacherStudents: Map<number, number[]>
 }
 
-export interface ProposedMentorLessonAllocation {
-    mentorLessonID: MentorLessonID;
-    teacherID: TeacherID;
-    studentIDs: StudentID[];
-    grade: string;
-    untouchableAllocations: number;
+export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocation): number => {
+    let size = lesson.untouchableAllocations;
+    for (const elem of lesson.allocatedAllocationElements) {
+        size += elem.studentIDs.length;
+    }
+
+    return size;
 }
 
-export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocation): number => {
-    return lesson.untouchableAllocations + lesson.studentIDs.length;
+export interface AllocationElement {
+    studentIDs: StudentID[];
+    compatibleTeacherIDs: TeacherID[];
 }

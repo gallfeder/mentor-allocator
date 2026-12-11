@@ -6,11 +6,13 @@ export default function (mentorLessons: Map<MentorLessonID, ProposedMentorLesson
     const allocations: StudentAllocation[] = [];
 
     for (const [mlID, ml] of mentorLessons) {
-        for (const sID of ml.studentIDs) {
-            allocations.push({
-                student: sID,
-                allocation: mlID
-            });
+        for (const elem of ml.allocatedAllocationElements) {
+            for (const sID of elem.studentIDs) {
+                allocations.push({
+                    student: sID,
+                    allocation: mlID
+                });
+            }
         }
     }
 

@@ -1,32 +1,40 @@
-import {MentorLessonID, Project, Student, StudentGroupID, StudentID, TeacherID} from "../../../shared/types";
+import {Project, Student, StudentID, TeacherID} from "../../../shared/types";
 import {StudentAllocation} from "../../shared/internal_types";
-import {mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "./shared";
+import {AllocationElement, mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "./shared";
 import formatDataForAutomaticAllocation from "./formatDataForAutomaticAllocation";
-import getStudentGroupTeachers from "./getStudentGroupTeachers";
 import getAllocationsFromProposedMentorLessons from "./getAllocationsFromProposedMentorLessons";
-import getAllocatableStudentsForMentorLesson from "./getAllocatableStudentsForMentorLesson";
+import getAllocatableStudentsForMentorLesson from "./getAllocatableAllocationElementsForMentorLesson";
 import {getHighestPriorityMentorLesson} from "./priority";
+import getAllocationElements from "./getAllocationElements";
 
 export default function (project: Project): StudentAllocation[] {
-    const {studentTeachers, teacherStudents, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatDataForAutomaticAllocation(project);
+    const {studentTeachers, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatDataForAutomaticAllocation(project);
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
-    const studentGroupTeachers: Map<StudentGroupID, TeacherID[]> = getStudentGroupTeachers(project.studentGroups, studentTeachers);
+    const allocationElements = getAllocationElements(unallocatedStudents, project.studentGroups, studentTeachers);
+    const unallocatedAllocationElements: Set<AllocationElement> = new Set<AllocationElement>(allocationElements);
 
-    const getAllocatableStudents = (ml: ProposedMentorLessonAllocation) => getAllocatableStudentsForMentorLesson(ml, teacherStudents, unallocatedStudents, students, studentTeachers, mentorLessons);
+    const getAllocatableStudents = (ml: ProposedMentorLessonAllocation) => getAllocatableStudentsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
     
-    const canAllocateMoreStudents = (): boolean => {
-        if (unallocatedStudents.size == 0) {
+    const canAllocateMoreStudentElements = (): boolean => {
+        if (unallocatedAllocationElements.size == 0) {
             return false;
         }
-        for (const sID of unallocatedStudents) {
-            const teachers = new Set<TeacherID>(studentTeachers.get(sID) ?? []);
-            if (teachers.size == 0) {
+        for (const elem of unallocatedAllocationElements) {
+            const teachers = new Set<TeacherID>(elem.compatibleTeacherIDs);
+            if (teachers.size == 0 || elem.studentIDs.length == 0) {
                 continue;
             }
 
+            const grade = students.get(elem.studentIDs[0])?.grade;
+            if (!grade) {
+                continue;
+            }
+            const targetStudents = (targetStudentsPerLesson.get(grade) ?? 0);
+
             for (const [,ml] of mentorLessons) {
-                if (ml.grade == students.get(sID)?.grade && mentorLessonAllocationSize(ml) < (targetStudentsPerLesson.get(ml.grade) ?? 0) && teachers.has(ml.teacherID)) {
+                const size = mentorLessonAllocationSize(ml);
+                if (ml.grade == grade && (size + elem.studentIDs.length) <= targetStudents && teachers.has(ml.teacherID)) {
                     return true;
                 }
             }
@@ -34,95 +42,66 @@ export default function (project: Project): StudentAllocation[] {
         return false;
     }
 
-    const allocateStudentToLesson = (studentID: StudentID, mentorLesson: ProposedMentorLessonAllocation) => {
-        const s = students.get(studentID);
+    const allocateStudentElementToLesson = (element: AllocationElement, mentorLesson: ProposedMentorLessonAllocation) => {
+        const s = students.get(element.studentIDs[0]);
         if (!s || s.grade != mentorLesson.grade) {
             return;
         }
-        mentorLesson.studentIDs.push(studentID);
-        unallocatedStudents.delete(studentID);
-    }
-
-    const sortedStudentGroups = (project.studentGroups ?? []).sort((a, b) => b.studentIDs.length - a.studentIDs.length);
-
-    const unallocatedGroupMembers: StudentID[] = [];
-
-    for (const studentGroup of sortedStudentGroups) {
-        const teachers = studentGroupTeachers.get(studentGroup.id);
-        if (!teachers) {
-            unallocatedGroupMembers.push(...studentGroup.studentIDs)
-            continue;
-        }
-        const designatableMentorLessons = Array.from(mentorLessons)
-            .map(e => e[1])
-            .filter(ml => teachers.findIndex(t => t == ml.teacherID) != -1)
-            .sort((a, b) => mentorLessonAllocationSize(b) - mentorLessonAllocationSize(a));
-
-        let found = false;
-        for (const mentorLesson of designatableMentorLessons) {
-            if ((targetStudentsPerLesson.get(mentorLesson.grade) ?? 0) - mentorLessonAllocationSize(mentorLesson) < studentGroup.studentIDs.length) {
-                continue;
-            }
-            found = true;
-            studentGroup.studentIDs.forEach(s => allocateStudentToLesson(s, mentorLesson));
-            break;
-        }
-        if (!found) {
-            unallocatedGroupMembers.push(...studentGroup.studentIDs)
-        }
-    }
-    for (const s of unallocatedGroupMembers) {
-        unallocatedStudents.delete(s)
+        mentorLesson.allocatedAllocationElements.push(element);
+        unallocatedAllocationElements.delete(element);
     }
 
 
-    while (canAllocateMoreStudents()) {
+    while (canAllocateMoreStudentElements()) {
         const ml = getHighestPriorityMentorLesson(
             mentorLessons,
             unallocatedStudents.size,
             targetStudentsPerLesson,
             ml => getAllocatableStudents(ml).length
         );
-        const allocatableStudentIDs = getAllocatableStudents(ml);
-        const studentID = allocatableStudentIDs.shift();
-        if (!studentID) {
+        const allocatableAllocationElements: AllocationElement[] = getAllocatableStudents(ml);
+        const elem = allocatableAllocationElements.shift();
+        if (!elem) {
             continue;
         }
-        allocateStudentToLesson(studentID, ml);
+        allocateStudentElementToLesson(elem, ml);
     }
-    if (unallocatedStudents.size == 0) {
+    if (unallocatedAllocationElements.size == 0) {
         return getAllocationsFromProposedMentorLessons(mentorLessons);
     }
 
-    optimiseAllocations(mentorLessons, studentTeachers, targetStudentsPerLesson);
+    /*optimiseAllocations(mentorLessons, studentTeachers, targetStudentsPerLesson);
 
-    if (unallocatedStudents.size == 0) {
+    if (unallocatedAllocationElements.size == 0) {
         return getAllocationsFromProposedMentorLessons(mentorLessons);
-    }
+    }*/
 
-    const toAllocate = unallocatedStudents.size;
+    const toAllocate = Array.from(unallocatedAllocationElements)
+        .map(e => e.studentIDs.length)
+        .reduce((prev, current) => prev + current);
+
     for (let i = 0; i < toAllocate; i++) {
 
         for (const [,mentorLesson] of mentorLessons) {
             const maxSize = (targetStudentsPerLesson.get(mentorLesson.grade) ?? 0) + i;
 
-            if (mentorLessonAllocationSize(mentorLesson) > maxSize) {
+            if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
                 continue;
             }
 
-            const students = teacherStudents.get(mentorLesson.teacherID);
-            if (!students) {
+            const elements = Array.from(unallocatedAllocationElements);
+            if (!elements) {
                 continue;
             }
-            for (const student of students) {
-                if (mentorLessonAllocationSize(mentorLesson) > maxSize) {
+            for (const elem of elements) {
+                if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
                     break;
                 }
-                if (!unallocatedStudents.has(student)) {
+                if (elem.compatibleTeacherIDs.findIndex(t => t == mentorLesson.teacherID) == -1) {
                     continue;
                 }
 
-                allocateStudentToLesson(student, mentorLesson);
+                allocateStudentElementToLesson(elem, mentorLesson);
             }
         }
     }
@@ -130,6 +109,7 @@ export default function (project: Project): StudentAllocation[] {
     return getAllocationsFromProposedMentorLessons(mentorLessons);
 }
 
+/*
 const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, studentTeachers: Map<StudentID, TeacherID[]>, targetStudents: Map<string, number>) => {
     const orderedLessons = Array.from(mentorLessons, ([,lesson]) => lesson).sort((a, b) => (a.untouchableAllocations + a.studentIDs.length) - (b.untouchableAllocations + b.studentIDs.length));
 
@@ -165,4 +145,5 @@ const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLe
         }
     }
 }
+ */
 
