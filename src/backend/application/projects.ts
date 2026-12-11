@@ -106,12 +106,12 @@ export const createTeacherInProject = async (prID: ProjectID, surname: string, n
     return db.createTeacher(prID, surname, name, shorthand);
 }
 
-export const createMentorLessonInProject = async (prID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string): Promise<MentorLessonID | undefined> => {
+export const createMentorLessonInProject = async (prID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string, allocatedStudentIDs?: StudentID[]): Promise<MentorLessonID | undefined> => {
     if (prID == "" || teacherID < 1) {
         return undefined;
     }
 
-    return db.createMentorLesson(prID, day, lesson, teacherID, grade.toUpperCase());
+    return db.createMentorLesson(prID, day, lesson, teacherID, grade.toUpperCase(), allocatedStudentIDs ?? []);
 }
 
 export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherID, grade: string, name: string): Promise<CourseID | undefined> => {
