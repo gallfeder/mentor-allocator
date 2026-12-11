@@ -1,28 +1,10 @@
-import {
-    Course,
-    MentorLessonID,
-    Project,
-    Student, StudentGroupID,
-    StudentId,
-    StudentID,
-    TeacherID
-} from "../../shared/types";
-import {StudentAllocation} from "../shared/internal_types";
+import {MentorLessonID, Project, Student, StudentGroupID, StudentID, TeacherID} from "../../../shared/types";
+import {StudentAllocation} from "../../shared/internal_types";
+import {ProposedMentorLessonAllocation} from "./types";
+import formatDataForAutomaticAllocation from "./formatDataForAutomaticAllocation";
 
-interface ProposedMentorLessonAllocation {
-    mentorLessonID: MentorLessonID;
-    teacherID: TeacherID;
-    studentIDs: StudentID[];
-    grade: string;
-    untouchableAllocations: number;
-}
-
-const size = (lesson: ProposedMentorLessonAllocation): number => {
-    return lesson.untouchableAllocations + lesson.studentIDs.length;
-}
-
-export const getAutomaticAllocations = (project: Project): StudentAllocation[] => {
-    const {studentTeachers, teacherStudents, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatData(project);
+export default function (project: Project): StudentAllocation[] {
+    const {studentTeachers, teacherStudents, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatDataForAutomaticAllocation(project);
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
     const possibleMentorTeachersInGrade = (grade: string): Set<TeacherID> => {
@@ -115,7 +97,7 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
         return false;
     }
 
-    const allocateStudentToLesson = (studentID: StudentId, mentorLesson: ProposedMentorLessonAllocation) => {
+    const allocateStudentToLesson = (studentID: StudentID, mentorLesson: ProposedMentorLessonAllocation) => {
         const s = students.get(studentID);
         if (!s || s.grade != mentorLesson.grade) {
             return;
@@ -206,6 +188,14 @@ export const getAutomaticAllocations = (project: Project): StudentAllocation[] =
     return getAllocations();
 }
 
+
+const getAllocationPriority = (unallocatedStudents: number, allocatable: number, studentsPerLesson: number, allocated: number) => {
+    if (allocatable <= 0) {
+        return 0;
+    }
+    return (unallocatedStudents / allocatable) * (studentsPerLesson - allocated);
+};
+
 const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, studentTeachers: Map<StudentID, TeacherID[]>, targetStudents: Map<string, number>) => {
     const orderedLessons = Array.from(mentorLessons, ([,lesson]) => lesson).sort((a, b) => (a.untouchableAllocations + a.studentIDs.length) - (b.untouchableAllocations + b.studentIDs.length));
 
@@ -242,99 +232,7 @@ const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLe
     }
 }
 
-export const getAllocationPriority = (unallocatedStudents: number, allocatable: number, studentsPerLesson: number, allocated: number) => {
-    if (allocatable <= 0) {
-        return 0;
-    }
-    return (unallocatedStudents / allocatable) * (studentsPerLesson - allocated);
-};
 
-const formatData = (project: Project) => {
-    const mentorLessons = new Map<MentorLessonID, ProposedMentorLessonAllocation>(project.mentorLessons.map(m => [
-        m.id,
-        {
-            mentorLessonID: m.id,
-            teacherID: m.teacherId,
-            studentIDs: [],
-            grade: m.grade,
-            untouchableAllocations: 0,
-        }
-    ]));
-    const unallocatedStudents = new Set<StudentID>();
-
-    for (const s of project.students) {
-        if (s.mentorLessonId == -1) {
-            unallocatedStudents.add(s.id);
-            continue;
-        }
-        const allocatedTo = mentorLessons.get(s.mentorLessonId);
-        if (!allocatedTo) {
-            continue;
-        }
-        allocatedTo.untouchableAllocations++;
-    }
-    const grades = Array.from(new Set<string>(project.mentorLessons.map(ml => ml.grade)));
-    const targetStudentsPerLesson = new Map<string, number>(
-        grades.map(grade => [
-            grade,
-            Math.ceil(project.students.filter(s => s.grade == grade).length / project.mentorLessons.filter(s => s.grade == grade).length)
-        ])
-    );
-    const {studentTeachers, teacherStudents} = extractStudentDataFromCourses(project.courses, unallocatedStudents);
-
-
-    for (const student of unallocatedStudents) {
-        const teacherIDs = studentTeachers.get(student);
-        if (!teacherIDs || teacherIDs.length == 0) {
-            unallocatedStudents.delete(student);
-        }
-    }
-
-    return {
-        mentorLessons,
-        unallocatedStudents,
-        targetStudentsPerLesson,
-        studentTeachers,
-        teacherStudents,
-    };
-}
-
-
-interface StudentDataReturnType {
-    studentTeachers: Map<StudentID, TeacherID[]>;
-    teacherStudents: Map<TeacherID, StudentID[]>;
-}
-
-export const extractStudentDataFromCourses = (courses: Course[], students = new Set<StudentID>()): StudentDataReturnType => {
-    const data: StudentDataReturnType = {
-        studentTeachers: new Map<StudentID, TeacherID[]>(), 
-        teacherStudents: new Map<TeacherID, StudentID[]>(),
-    }
-
-    for (const course of courses) {
-        if (course.students.length == 0) {
-            continue;
-        }
-
-        for (const sID of course.students) {
-            if (!students.has(sID)) {
-                continue;
-            }
-
-            const st = data.studentTeachers.get(sID);
-            if (!st) {
-                data.studentTeachers.set(sID, [course.teacher]);
-            } else {
-                st.push(course.teacher);
-            }
-
-            const t = data.teacherStudents.get(course.teacher);
-            if (!t) {
-                data.teacherStudents.set(course.teacher, [sID]);
-            } else {
-                t.push(sID);
-            }
-        }
-    }
-    return data;
+const size = (lesson: ProposedMentorLessonAllocation): number => {
+    return lesson.untouchableAllocations + lesson.studentIDs.length;
 }

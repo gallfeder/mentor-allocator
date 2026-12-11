@@ -15,7 +15,6 @@ import {
 import JSONDatabase from "../infrastructure/database/json";
 import Database from "../infrastructure/database/interface";
 import {v4 as getUUID} from 'uuid';
-import {getAutomaticAllocations} from "./allocation";
 import {ImportSettings} from "../../shared/import";
 import {getDataFromImport} from "../infrastructure/import/import";
 import {ExportSettings} from "../../shared/export";
@@ -23,6 +22,7 @@ import {exportData} from "../infrastructure/export/export";
 import areStudentsAreUnallocatedOrInMentorLesson from "../shared/areStudentsAreUnallocatedOrInMentorLesson";
 import getSharedMentorLesson from "../shared/getSharedMentorLesson";
 import isAllocationViolatingStudentGroups from "../shared/isAllocationViolatingStudentGroups";
+import getAutomaticAllocations from "./auto_allocation/getAutomaticAllocations";
 
 const db: Database = new JSONDatabase();
 

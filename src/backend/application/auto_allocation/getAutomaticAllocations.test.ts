@@ -1,6 +1,6 @@
 import {expect, describe, it} from "vitest";
-import {Course, MentorLesson, Project, Student, Teacher, TeacherID} from "../../shared/types";
-import {getAutomaticAllocations} from "./allocation";
+import {Course, MentorLesson, Project, Student, Teacher, TeacherID} from "../../../shared/types";
+import getAutomaticAllocations from "./getAutomaticAllocations";
 
 const STUDENT_ALLOCATED_RATE = 5;
 const defaultTeachers: Teacher[] = Array(3).fill(undefined).map((_, i) => {
@@ -30,14 +30,14 @@ const defaultStudents: Student[] = Array(20).fill(undefined).map((_, i) => {
     };
 });
 const defaultCourses: Course[] = Array(10).fill(undefined).map((_, i) => {
-    return {
-        id: i + 1,
-        grade: "EF",
-        name: "Test Course",
-        teacher: (i % defaultTeachers.length) + 1,
-        students: Array(5).fill(-1).map((_, j) => ((j + (i * 5)) % defaultStudents.length) + 1)
-    }
-})
+        return {
+            id: i + 1,
+            grade: "EF",
+            name: "Test Course",
+            teacher: (i % defaultTeachers.length) + 1,
+            students: Array(5).fill(-1).map((_, j) => ((j + (i * 5)) % defaultStudents.length) + 1)
+        }
+    })
 ;
 describe('automatic allocation', () => {
     it('should give no recommendations if no students are present', () => {
