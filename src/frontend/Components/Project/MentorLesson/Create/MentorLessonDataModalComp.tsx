@@ -1,0 +1,184 @@
+import Modal from "../../../Generic/Modal/Modal";
+import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {useMallocState} from "../../../../Models/States/Hooks";
+import {useParams} from "react-router-dom";
+import {
+    Course,
+    Day,
+    MentorLesson,
+    ProjectId,
+    Student,
+    StudentId,
+    Teacher,
+    TeacherId
+} from "../../../../../shared/types";
+import {RefObject, useRef, useState} from "react";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
+import StudentsSelectorComp from "../../../Generic/Students/Selector/StudentsSelectorComp";
+import {isValidTeacherForStudent} from "../../../../Helpers/studentsHelpers";
+import MentorLessonStudentComp from "../Modal/MentorLessonStudentComp";
+import ExistingMentorStudentComp from "../Modal/ExistingMentorStudentComp";
+
+export interface ApplyMentorLessonChangesPayload {
+    teacherId: TeacherId,
+    day: Day,
+    lesson: number,
+    studentIds: StudentId[]
+}
+
+interface Props {
+    onApplyChanges: (payload: ApplyMentorLessonChangesPayload) => void;
+    onClosed: () => void;
+}
+
+const MentorLessonDataModalComp = (props: Props) => {
+
+    const getTranslated: GetTranslatedSignature = useTranslation();
+    const mallocState: MallocState = useMallocState();
+    const { projectId, grade } = useParams();
+    const teacherSelect: RefObject<HTMLSelectElement | null> = useRef<HTMLSelectElement>(null);
+    const daySelect: RefObject<HTMLSelectElement | null> = useRef<HTMLSelectElement>(null);
+    const lessonSelect: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
+
+    const [isSelectingStudents, setIsSelectingStudents] = useState<boolean>(false);
+    const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>([]);
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
+
+    function createMentorLesson() {
+        if (!teacherSelect.current || !daySelect.current) {
+            return;
+        }
+
+        const teacherId: TeacherId = Number(teacherSelect.current.value) as TeacherId;
+        const day: Day = daySelect.current.value as unknown as Day;
+        // eslint-disable-next-line no-constant-binary-expression
+        const lesson: number = Number(lessonSelect.current?.value) ?? 0;
+
+        const createMentorLessonPayload: ApplyMentorLessonChangesPayload = {
+            teacherId: teacherId,
+            day: day,
+            lesson,
+            studentIds: selectedStudentIds
+        }
+        props.onApplyChanges(createMentorLessonPayload);
+    }
+
+    function getContextRelevantTeachers(): Teacher[] {
+        if (!stateProject) {
+            return [];
+        }
+
+        const contextRelevantTeacherIds: TeacherId[] = Array.from(
+            new Set(
+                Array.from(stateProject.courses.values())
+                    .filter((course: Course) => course.grade === grade)
+                    .map((course: Course) => course.teacher)
+            )
+        );
+
+        return contextRelevantTeacherIds.map((teacherId: TeacherId) => stateProject.teachers.get(teacherId))
+            .filter((teacher: Teacher | undefined) => teacher !== undefined).sort(((a: Teacher, b: Teacher) => a.shorthand.localeCompare(b.shorthand)));
+    }
+
+    function onRemoveStudent(studentId: StudentId) {
+        setSelectedStudentIds((previous: StudentId[]) => {
+            return previous.filter((existingStudentId: StudentId) => existingStudentId !== studentId);
+        })
+    }
+
+    function allocateStudents(studentIds: StudentId[]) {
+        setSelectedStudentIds(studentIds);
+        setIsSelectingStudents(false);
+    }
+
+    return (
+        <Modal onClosed={props.onClosed} modalSize="modal-x-medium"
+               header={
+                   <div className="create-mentor-modal-header">
+                       <h2>{getTranslated("mentor_lessons.header")}</h2>
+                   </div>
+               }
+               footer={
+                   <div className="create-mentor-modal-footer">
+                       <button className="button primary" onClick={createMentorLesson}>{getTranslated("mentor_lessons.create")}</button>
+                       <button className="button normal" onClick={() => props.onClosed()}>{getTranslated("actions.cancel")}</button>
+                   </div>
+               }
+        >
+            <div className="create-mentor-modal">
+                <div className="grid">
+                    <div className="modal-section-header">
+                        <h3 className="section-title">{getTranslated("general.general_information")}</h3>
+                        <hr className="line"/>
+                    </div>
+
+                    <div className="section-field teacher-selector">
+                        <p>{getTranslated("general.teacher")}</p>
+                        <select ref={teacherSelect}>
+                            {getContextRelevantTeachers().map((teacher: Teacher) => {
+                                const mentorLessons: MentorLesson[] = Array.from(stateProject?.mentorLessons.values() ?? [])
+                                    .filter((mentorLesson: MentorLesson) => mentorLesson.grade === grade && mentorLesson.teacherId === teacher.id);
+
+                                return <option key={teacher.id} value={teacher.id}>{teacher.shorthand} ⦁ {mentorLessons.length}</option>
+                            })}
+                        </select>
+                    </div>
+
+                    <div className="modal-section-header">
+                        <h3 className="section-title">{getTranslated("general.time")}</h3>
+                        <hr className="line"/>
+                    </div>
+
+                    <div className="section-field day-selector">
+                        <p>{getTranslated("general.day")}</p>
+                        <select ref={daySelect}>
+                            <option value={Number(Day.Unspecified)}>{getTranslated("general.unspecified")}</option>
+                            <option value={Number(Day.Monday)}>{getTranslated("weekdays.monday")}</option>
+                            <option value={Number(Day.Tuesday)}>{getTranslated("weekdays.tuesday")}</option>
+                            <option value={Number(Day.Wednesday)}>{getTranslated("weekdays.wednesday")}</option>
+                            <option value={Number(Day.Thursday)}>{getTranslated("weekdays.thursday")}</option>
+                            <option value={Number(Day.Friday)}>{getTranslated("weekdays.friday")}</option>
+                            <option value={Number(Day.Saturday)}>{getTranslated("weekdays.saturday")}</option>
+                            <option value={Number(Day.Sunday)}>{getTranslated("weekdays.sunday")}</option>
+                        </select>
+                    </div>
+
+                    <div className="section-field lesson-selector">
+                        <p>{getTranslated("general.lesson")}</p>
+                        <input ref={lessonSelect} type="number" placeholder={getTranslated("general.unspecified")} min={0} max={13}/>
+                    </div>
+
+                    <div className="modal-section-header">
+                        <h3 className="section-title">{getTranslated("students.students")}</h3>
+                        <hr className="line"/>
+                    </div>
+                </div>
+
+                <div className="students-selector">
+                    {selectedStudentIds.map((studentId: StudentId) => {
+                        const student: Student | undefined = stateProject?.students.get(studentId);
+                        if (!student) {
+                            return null;
+                        }
+                        return <ExistingMentorStudentComp key={student.id} student={student} onStudentRemove={onRemoveStudent}/>
+                    })}
+
+                    <div onClick={() => setIsSelectingStudents(true)} className="button normal">+</div>
+                    { isSelectingStudents && stateProject &&
+                        <StudentsSelectorComp onAllocate={allocateStudents} selectedStudentIds={selectedStudentIds}
+                            allocateText={getTranslated("student_groups.edit_students")}
+                            headerText={getTranslated("student_groups.edit_students")}
+                            onClosed={() => setIsSelectingStudents(false)}
+                            studentSelectorComp={MentorLessonStudentComp}
+                            shouldDisplayStudentCallback={(student: Student) => isValidTeacherForStudent(stateProject, student, Number(teacherSelect.current?.value))}/>
+                    }
+                </div>
+            </div>
+        </Modal>
+    )
+
+}
+
+export default MentorLessonDataModalComp;

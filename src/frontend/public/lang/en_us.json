@@ -75,6 +75,7 @@
         "no_path_chosen": "No path chosen"
     },
     "students": {
+        "students": "Students",
         "unallocated_header": "Unallocated students",
         "name": "Students name",
         "illegal_allocate": "The student does not share a course with this teacher. Do you still want to allocate the student?",

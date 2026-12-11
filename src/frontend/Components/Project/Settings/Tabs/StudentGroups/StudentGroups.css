@@ -1,37 +1,48 @@
-.student-groups-student-selector-body {
+.student-groups {
     display: flex;
     flex-direction: column;
+    justify-content: center;
     gap: 0.5rem;
-    height: 100%;
-    max-height: 100%;
-    min-height: 0;
-    box-sizing: border-box;
 
-    .selectable-students {
+    .settings-student-group {
         display: flex;
         flex-direction: column;
-        gap: 0.35rem;
-        min-height: 0;
-        overflow-y: auto;
+        gap: 0.25rem;
+        background-color: var(--bg-light);
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        padding: 0.5rem;
+        transition: opacity var(--transition-speed);
 
-        .selectable-student {
+        .student-group-header {
             display: flex;
-            gap: 0.5rem;
-            align-items: center;
-            background-color: var(--bg-xx-light);
-            padding: 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
+            justify-content: space-between;
+        }
 
-            .student-information {
+        .student-group-students {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+
+            .student-group-student {
                 display: flex;
-                gap: 0.5rem;
+                justify-content: space-between;
                 align-items: center;
-            }
+                background-color: var(--bg-xx-light);
+                border: 1px solid var(--border-color);
+                border-radius: 4px;
+                padding: 8px;
 
-            .student-information:hover {
-                cursor: pointer;
+                .student-information {
+                    display: flex;
+                    align-items: center;
+                    gap: 0.5rem;
+                }
             }
         }
+    }
+
+    .settings-student-group.blocked {
+        opacity: 0.25;
     }
 }

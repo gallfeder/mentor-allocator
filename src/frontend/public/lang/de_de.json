@@ -75,6 +75,7 @@
         "no_path_chosen": "Kein Pfad ausgewählt"
     },
     "students": {
+        "students": "Schüler",
         "unallocated_header": "Nicht zugewiesene Schüler",
         "name": "Schülername",
         "illegal_allocate": "Der Schüler hat keinen Kurs bei diesem Lehrer. Möchtest du diesen der Mentorenstunde trotzdem zuweisen?",

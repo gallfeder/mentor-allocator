@@ -1,29 +1,30 @@
 .create-mentor-modal {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
+    .grid {
+        display: grid;
+        grid-template-columns: minmax(120px, auto) 1fr;
+        gap: 0.75rem 1.25rem;
+        align-items: center;
 
-    .general-information-section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
+        .modal-section-header {
+            grid-column: 1 / -1;
+        }
 
-        .teacher-selector {
-            display: flex;
-            gap: 0.5rem;
+        .section-field {
+            display: grid;
+            grid-template-columns: subgrid;
             align-items: center;
+            grid-column: 1 / -1;
         }
     }
 
-    .time-information-section {
+    .students-selector {
+        margin-top: 0.5rem;
         display: flex;
         flex-direction: column;
         gap: 0.5rem;
 
-        .section-field {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
+        .button {
+            width: 100%;
         }
     }
 }

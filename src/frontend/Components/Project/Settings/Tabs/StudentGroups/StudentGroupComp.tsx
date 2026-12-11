@@ -5,11 +5,12 @@ import deleteIcon from "../../../../../public/trashcan.svg";
 import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {useState} from "react";
-import StudentGroupStudentsSelectorComp from "./StudentGroupStudentsSelectorComp";
+import StudentsSelectorComp from "../../../../Generic/Students/Selector/StudentsSelectorComp";
 import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../../Contexts/Language/Hooks";
 import {StateProject} from "../../../../../Models/States/MallocState";
 import StudentGroupStudentComp from "./StudentGroupStudentComp";
+import "./StudentGroups.css";
 
 interface Props {
     studentGroup: StudentGroup;
@@ -113,8 +114,9 @@ const StudentGroupComp = (props: Props) => {
 
             <button onClick={() => setIsAddingStudents(true)} className="button normal">{getTranslated("student_groups.edit_students")}</button>
 
-            { isAddingStudents && <StudentGroupStudentsSelectorComp onAllocate={onAllocate} onClosed={() => setIsAddingStudents(false)}
-                                                                    selectedStudentIds={props.studentGroup.studentIDs} type="allocate"/> }
+            { isAddingStudents && <StudentsSelectorComp onAllocate={onAllocate} onClosed={() => setIsAddingStudents(false)}
+                                                        selectedStudentIds={props.studentGroup.studentIDs}
+                                                        allocateText={getTranslated("student_groups.edit_students")} headerText={getTranslated("student_groups.edit_students")}/> }
         </div>
     )
 

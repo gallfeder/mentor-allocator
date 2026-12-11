@@ -2,7 +2,7 @@ import {MallocState, StateProject} from "../../../../Models/States/MallocState";
 import {useParams} from "react-router-dom";
 import {useMallocState} from "../../../../Models/States/Hooks";
 import {MentorLesson, ProjectId, Student} from "../../../../../shared/types";
-import StudentsCardComp from "./StudentsCardComp";
+import StudentsCardComp from "../../Students/StudentsCardComp";
 
 interface Props {
     mentorLesson: MentorLesson;

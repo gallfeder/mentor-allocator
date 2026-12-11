@@ -8,14 +8,16 @@
     box-sizing: border-box;
 
     .selectable-students {
-        display: flex;
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: auto auto 1fr;
         gap: 0.35rem;
         min-height: 0;
         overflow-y: auto;
 
         .selectable-student {
-            display: flex;
+            display: grid;
+            grid-template-columns: subgrid;
+            grid-column: 1 / -1;
             gap: 0.5rem;
             align-items: center;
             background-color: var(--bg-xx-light);
@@ -24,7 +26,9 @@
             border-radius: 12px;
 
             .student-information {
-                display: flex;
+                display: grid;
+                grid-template-columns: subgrid;
+                grid-column: 2 / -1;
                 gap: 0.5rem;
                 align-items: center;
             }

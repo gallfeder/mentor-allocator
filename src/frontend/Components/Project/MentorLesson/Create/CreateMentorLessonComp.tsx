@@ -1,26 +1,20 @@
 import {useState} from "react";
-import {createPortal} from "react-dom";
-import CreateMentorLessonModal from "./CreateMentorLessonModal";
 import "./CreateMentorLesson.css"
-import {Day, MentorLessonId, ProjectId, TeacherId} from "../../../../../shared/types";
+import {MentorLessonId, ProjectId} from "../../../../../shared/types";
 import {useMallocDispatch, useMallocState} from "../../../../Models/States/Hooks";
 import {useParams} from "react-router-dom";
 import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {createPortal} from "react-dom";
+import MentorLessonDataModalComp, {ApplyMentorLessonChangesPayload} from "./MentorLessonDataModalComp";
 
-export interface CreateMentorLessonPayload {
-    teacherId: TeacherId,
-    day: Day,
-    lesson: number
-}
-
-const MentorLessonCreateComp = () => {
+const CreateMentorLessonComp = () => {
 
     const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
     const [isCreating, setIsCreating] = useState<boolean>(false);
     const { projectId, grade } = useParams();
 
-    async function createMentorLesson(payload: CreateMentorLessonPayload): Promise<void> {
+    async function createMentorLesson(payload: ApplyMentorLessonChangesPayload): Promise<void> {
         if (!grade) {
             return;
         }
@@ -63,16 +57,12 @@ const MentorLessonCreateComp = () => {
     }
 
     return (
-        <div onClick={() => setIsCreating(true)} className="mentor-lesson-create panel mentor-lesson button">
+        <div onClick={() => setIsCreating(true)} className="mentor-lesson-create mentor-lesson button normal">
             <p>+</p>
-            {
-                isCreating && (
-                    createPortal(<CreateMentorLessonModal createMentorLesson={createMentorLesson} onClosed={() => setIsCreating(false)}/>, document.body)
-                )
-            }
+            { isCreating && createPortal(<MentorLessonDataModalComp onApplyChanges={createMentorLesson} onClosed={() => setIsCreating(false)}/>, document.body) }
         </div>
     )
 
 }
 
-export default MentorLessonCreateComp;
+export default CreateMentorLessonComp;

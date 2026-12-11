@@ -44,59 +44,6 @@
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
-
-            .student-groups {
-                display: flex;
-                flex-direction: column;
-                justify-content: center;
-                gap: 0.5rem;
-
-                .settings-student-group {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0.25rem;
-                    background-color: var(--bg-light);
-                    border: 1px solid var(--border-color);
-                    border-radius: 5px;
-                    padding: 0.5rem;
-                    transition: opacity var(--transition-speed);
-
-                    .student-group-header {
-                        display: flex;
-                        justify-content: space-between;
-                    }
-
-                    .student-group-students {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 0.25rem;
-
-                        .student-group-student {
-                            display: flex;
-                            justify-content: space-between;
-                            align-items: center;
-                            background-color: var(--bg-xx-light);
-                            border: 1px solid var(--border-color);
-                            border-radius: 4px;
-                            padding: 8px;
-
-                            .student-information {
-                                display: flex;
-                                align-items: center;
-                                gap: 0.5rem;
-                            }
-                        }
-                    }
-
-                    .button {
-                        width: 100%;
-                    }
-                }
-
-                .settings-student-group.blocked {
-                    opacity: 0.25;
-                }
-            }
         }
     }
 }
