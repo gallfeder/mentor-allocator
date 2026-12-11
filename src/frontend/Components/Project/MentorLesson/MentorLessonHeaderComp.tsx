@@ -1,10 +1,18 @@
 import {Day, MentorLesson, ProjectId, Student, Teacher} from "../../../../shared/types";
-import {MallocState, StateProject} from "../../../Models/States/MallocState";
-import {useMallocState} from "../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {getTeacherName} from "../../../Helpers/teacherHelpers";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import trashcanIcon from "../../../public/trashcan.svg";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import editIcon from "../../../public/edit-icon.svg";
+import {useState} from "react";
+import ConfirmationModal from "../../Generic/Modal/ConfirmationModal";
 
 interface Props {
     mentorLesson: MentorLesson;
@@ -12,9 +20,13 @@ interface Props {
 
 const MentorLessonHeaderComp = (props: Props) => {
 
-    const getTranslated: GetTranslatedSignature = useTranslation();
-    const mallocState: MallocState = useMallocState();
     const { projectId, grade } = useParams();
+    const getTranslated: GetTranslatedSignature = useTranslation();
+
+    const mallocState: MallocState = useMallocState();
+    const mallocDispatch = useMallocDispatch();
+
+    const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
     if (!stateProject) {
@@ -38,9 +50,25 @@ const MentorLessonHeaderComp = (props: Props) => {
         return value;
     }
 
+    function deleteMentorLesson() {
+        window.electronAPI.deleteMentorLesson(projectId as ProjectId, props.mentorLesson.id)
+            .then((r: boolean) => {
+                if (r) {
+                    mallocDispatch!({ type: "DELETE_MENTOR_LESSON", payload: { projectId: projectId as ProjectId, mentorLessonId: props.mentorLesson.id } });
+                    setIsDeleting(false);
+                }
+            });
+    }
+
     return (
         <div className="mentor-lesson-header">
-            <h3>{teacher ? getTeacherName(teacher) : getTranslated("errors.no_teacher_assigned")} ⦁ {students.length}</h3>
+            <div className="mentor-lesson-header-actions">
+                <h3>{teacher ? getTeacherName(teacher) : getTranslated("errors.no_teacher_assigned")} ⦁ {students.length}</h3>
+                <div>
+                    <img src={editIcon} alt="Edit" className="icon clickable"/>
+                    <img onClick={() => setIsDeleting(true)} src={trashcanIcon} alt="Delete" className="icon clickable"/>
+                </div>
+            </div>
             <div className="header-tags">
                 { (props.mentorLesson.day > 0 || props.mentorLesson.lesson > 0) && (
                     <>
@@ -49,6 +77,11 @@ const MentorLessonHeaderComp = (props: Props) => {
                     </>
                 )}
             </div>
+            { isDeleting && <ConfirmationModal onClosed={() => setIsDeleting(false)} onCancel={() => setIsDeleting(false)}
+                                               onConfirm={deleteMentorLesson} isCancelPrimary
+                                               confirmationHeader={getTranslated("confirmation.delete_header")}
+                                               confirmationDescription={getTranslated("confirmation.delete_mentor_lesson")}
+                                               confirmationButton={getTranslated("actions.delete")} /> }
         </div>
     )
 

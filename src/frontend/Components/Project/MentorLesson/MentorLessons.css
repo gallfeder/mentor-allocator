@@ -20,6 +20,11 @@
             flex-direction: column;
             gap: 0.5rem;
 
+            .mentor-lesson-header-actions {
+                display: flex;
+                justify-content: space-between;
+            }
+
             .header-tags {
                 display: flex;
                 gap: 0.5rem;

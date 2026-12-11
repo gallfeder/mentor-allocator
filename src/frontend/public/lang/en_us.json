@@ -74,6 +74,10 @@
         "file_path": "File path",
         "no_path_chosen": "No path chosen"
     },
+    "confirmation": {
+        "delete_header": "Confirm deletion",
+        "delete_mentor_lesson": "Upon confirming this action, this mentor lesson will be permanently deleted. Students assigned this lesson will be unallocated. This action is irreversible."
+    },
     "students": {
         "students": "Students",
         "unallocated_header": "Unallocated students",
@@ -84,6 +88,7 @@
     "actions": {
         "open_file": "Open file",
         "automatically_allocate": "Automatically allocate",
+        "delete": "Delete",
         "cancel": "Cancel",
         "export": "Export",
         "choose_destination": "Choose destination",

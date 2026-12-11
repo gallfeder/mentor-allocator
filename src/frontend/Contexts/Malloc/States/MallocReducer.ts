@@ -30,6 +30,8 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
             return createMentorLessonSucceededAction(state, action.payload);
         case "CREATE_MENTOR_LESSON_FAILED":
             return deleteMentorLessonAction(state, action.payload);
+        case "DELETE_MENTOR_LESSON":
+            return deleteMentorLessonAction(state, action.payload);
         case "SET_STUDENTS":
             return setStudentsAction(state, action.payload);
         case "ALLOC_STUDENTS":

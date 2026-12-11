@@ -74,6 +74,10 @@
         "file_path": "Dateipfad",
         "no_path_chosen": "Kein Pfad ausgewählt"
     },
+    "confirmation": {
+        "delete_header": "Löschen bestätigen",
+        "delete_mentor_lesson": "Wenn du diese Aktion bestätigt, wird die Mentorenstunde permanent gelöscht. Zugewiesene Schüler sind danach keiner Stunde mehr zugewiesen. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
     "students": {
         "students": "Schüler",
         "unallocated_header": "Nicht zugewiesene Schüler",
@@ -84,6 +88,7 @@
     "actions": {
         "open_file": "Datei öffnen",
         "automatically_allocate": "Automatisch zuweisen",
+        "delete": "Löschen",
         "cancel": "Abbrechen",
         "export": "Exportieren",
         "choose_destination": "Ziel auswählen",

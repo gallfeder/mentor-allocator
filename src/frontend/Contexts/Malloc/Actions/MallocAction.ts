@@ -84,6 +84,7 @@ export type MallocAction =
     { type: "CREATE_MENTOR_LESSON_OPTIMISTIC", payload: CreateMentorLessonOptimisticPayload } |
     { type: "CREATE_MENTOR_LESSON_SUCCEEDED", payload: CreateMentorLessonSucceededPayload } |
     { type: "CREATE_MENTOR_LESSON_FAILED", payload: DeleteMentorLessonPayload } |
+    { type: "DELETE_MENTOR_LESSON", payload: DeleteMentorLessonPayload } |
 
     { type: "SET_STUDENTS", payload: SetStudentsPayload } |
 
