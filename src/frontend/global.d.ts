@@ -30,7 +30,7 @@ declare global {
 
             createProject: (name: string, importSettings?: ImportSettings) => Promise<ProjectID | undefined>,
             createCourse: (projectID: ProjectID, teacherID: TeacherID, grade: string, name: string) => Promise<CourseID | undefined>,
-            createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string) => Promise<MentorLessonID | undefined>,
+            createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string, initiallyAllocatedStudentIDs?: StudentID[]) => Promise<MentorLessonID | undefined>,
             createStudent: (projectID: ProjectID, name: string, surname: string, grade: string) => Promise<StudentID | undefined>,
             createTeacher: (projectID: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>,
             createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean) => Promise<StudentGroupID | undefined>,

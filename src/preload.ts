@@ -29,7 +29,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
 
     createProject: (name: string, importSettings?: ImportSettings): Promise<ProjectID | undefined> => ipcRenderer.invoke("dialog:createProject", name, importSettings),
     createCourse: (projectID: ProjectID, teacherID: TeacherID, grade: string, name: string): Promise<CourseID | undefined> => ipcRenderer.invoke("dialog:createCourse", projectID, teacherID, grade, name),
-    createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string): Promise<MentorLessonID | undefined> => ipcRenderer.invoke("dialog:createMentorLesson", projectID, day, lesson, teacherID, grade),
+    createMentorLesson: (projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string, initiallyAllocatedStudentIDs?: StudentID[]): Promise<MentorLessonID | undefined> => ipcRenderer.invoke("dialog:createMentorLesson", projectID, day, lesson, teacherID, grade, initiallyAllocatedStudentIDs),
     createStudent: (projectID: ProjectID, name: string, surname: string, grade: string): Promise<StudentID | undefined> => ipcRenderer.invoke("dialog:createStudent", projectID, name, surname, grade),
     createTeacher: (projectID: ProjectID, surname: string, name?: string, shorthand?: string): Promise<TeacherID | undefined> => ipcRenderer.invoke("dialog:createTeacher", projectID, surname, name, shorthand),
     createStudentGroup: (projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => ipcRenderer.invoke("dialog:createStudentGroup", projectID, studentIDs, unallocateAllInsteadOfRejectOnConflict),

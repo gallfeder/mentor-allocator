@@ -17,7 +17,7 @@ export default interface Database {
     createProject: (identifier: ProjectID, name: string) => Promise<boolean>;
     createStudent: (project: ProjectID, name: string, surname: string, grade: string) => Promise<StudentID | undefined>;
     createTeacher: (project: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>;
-    createMentorLesson: (project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string) => Promise<MentorLessonID | undefined>;
+    createMentorLesson: (project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string, initiallyAllocatedStudentIDs: StudentID[]) => Promise<MentorLessonID | undefined>;
     createCourse: (project: ProjectID, teacher: TeacherID, grade: string, name: string) => Promise<CourseID | undefined>;
     createStudentGroup: (project: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupID | undefined>;
 

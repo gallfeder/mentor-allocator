@@ -161,7 +161,7 @@ export default class JSONDatabase implements Database {
         return highestID + 1;
     };
 
-    async createMentorLesson(project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string): Promise<MentorLessonID | undefined> {
+    async createMentorLesson(project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string, initiallyAllocatedStudentIDs: StudentID[]): Promise<MentorLessonID | undefined> {
         const close = await this.mutex.blockFile(this.getPath(project));
         if (!await this.hasSavedProject(project)) {
             close();
@@ -181,6 +181,36 @@ export default class JSONDatabase implements Database {
             lesson: lesson,
             teacherId: teacher,
         });
+
+        for (const sID of initiallyAllocatedStudentIDs) {
+            const groupMemberships = (proj.studentGroups ?? []).filter(sg => sg.studentIDs.findIndex(s => s == sID) != -1);
+            
+            if (groupMemberships.length != 0) {
+                for (const groupMembership of groupMemberships) {
+                    const members = groupMembership.studentIDs.map(stID => proj.students.find(s => s.id == stID));
+                    if (members.findIndex(m => m == undefined) != -1) {
+                        console.warn(`Failed to get all students for student group ${groupMembership.id} in the database and thus aborted creating mentor lesson.`);
+                        close();
+                        return undefined;
+                    }
+                    const mlID = getSharedMentorLesson(members as Student[]);
+                    if (mlID != -1 && mlID != highestID + 1) {
+                        console.info("Aborted creation of mentor lesson as one of the initially allocated students is in a student group with a conflicting mentor lesson.");
+                        close();
+                        return undefined;
+                    }
+                }
+            }
+            
+            const student = proj.students.find(s => s.id == sID);
+            if (!student) {
+                close();
+                console.info("Aborted creation of mentor lesson as one of the initially allocated students is invalid!");
+                return undefined;
+            }
+            student.mentorLessonId = highestID + 1;
+        }
+
         await this.writeProject(project, proj);
 
         close();
