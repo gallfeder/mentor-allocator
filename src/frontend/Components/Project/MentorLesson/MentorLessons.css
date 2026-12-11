@@ -39,19 +39,4 @@
     .mentor-lesson.invalid-drop-target {
         opacity: 0.15;
     }
-
-    .mentor-lesson-create {
-        height: fit-content;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        p {
-            font-size: xx-large;
-        }
-    }
-
-    .mentor-lesson-create:hover {
-        background-color: var(--bg-xx-light);
-    }
 }

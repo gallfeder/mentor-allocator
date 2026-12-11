@@ -55,7 +55,7 @@
         "type_lesson_grid": "Mentorenstundenplan"
     },
     "mentor_lessons": {
-        "header": "Mentorenstunde erstellen",
+        "header": "Mentorenstunde",
         "create": "Stunde erstellen"
     },
     "student_groups": {
@@ -91,6 +91,7 @@
         "delete": "Löschen",
         "cancel": "Abbrechen",
         "export": "Exportieren",
+        "save_changes": "Änderungen speichern",
         "choose_destination": "Ziel auswählen",
         "confirm_action": "Bestätige deine Aktion",
         "confirm": "Bestätigen",

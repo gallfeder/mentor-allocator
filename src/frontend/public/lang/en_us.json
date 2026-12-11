@@ -55,7 +55,7 @@
         "type_lesson_grid": "Mentor lesson grid"
     },
     "mentor_lessons": {
-        "header": "Create mentor lesson",
+        "header": "Mentor lesson",
         "create": "Create lesson"
     },
     "student_groups": {
@@ -91,6 +91,7 @@
         "delete": "Delete",
         "cancel": "Cancel",
         "export": "Export",
+        "save_changes": "Save changes",
         "choose_destination": "Choose destination",
         "confirm_action": "Confirm your action",
         "confirm": "Confirm",

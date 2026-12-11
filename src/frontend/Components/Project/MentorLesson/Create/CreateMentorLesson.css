@@ -1,47 +1,14 @@
-.create-mentor-modal {
-    .grid {
-        display: grid;
-        grid-template-columns: minmax(120px, auto) 1fr;
-        gap: 0.75rem 1.25rem;
-        align-items: center;
-
-        .modal-section-header {
-            grid-column: 1 / -1;
-        }
-
-        .section-field {
-            display: grid;
-            grid-template-columns: subgrid;
-            align-items: center;
-            grid-column: 1 / -1;
-        }
-    }
-
-    .students-selector {
-        margin-top: 0.5rem;
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-
-        .button {
-            width: 100%;
-        }
-    }
-}
-
-.create-mentor-modal-footer {
+.mentor-lesson-create {
     display: flex;
-    gap: 1rem;
-}
-
-.modal-section-header {
-    width: 100%;
-    display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 12px;
+    height: fit-content !important;
 
-    .section-title {
-        margin: 0;
-        white-space: nowrap;
+    p {
+        font-size: xx-large;
     }
+}
+
+.mentor-lesson-create:hover {
+    background-color: var(--bg-xx-light);
 }

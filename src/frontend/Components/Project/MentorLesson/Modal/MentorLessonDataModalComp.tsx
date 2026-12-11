@@ -5,7 +5,7 @@ import {useParams} from "react-router-dom";
 import {
     Course,
     Day,
-    MentorLesson,
+    MentorLesson, MentorLessonId,
     ProjectId,
     Student,
     StudentId,
@@ -17,8 +17,9 @@ import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageCont
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import StudentsSelectorComp from "../../../Generic/Students/Selector/StudentsSelectorComp";
 import {isValidTeacherForStudent} from "../../../../Helpers/studentsHelpers";
-import MentorLessonStudentComp from "../Modal/MentorLessonStudentComp";
-import ExistingMentorStudentComp from "../Modal/ExistingMentorStudentComp";
+import MentorLessonStudentComp from "./MentorLessonStudentComp";
+import ExistingMentorStudentComp from "./ExistingMentorStudentComp";
+import "./MentorLessonDataModal.css"
 
 export interface ApplyMentorLessonChangesPayload {
     teacherId: TeacherId,
@@ -28,6 +29,8 @@ export interface ApplyMentorLessonChangesPayload {
 }
 
 interface Props {
+    mentorLessonId?: MentorLessonId;
+    confirmButtonText: string;
     onApplyChanges: (payload: ApplyMentorLessonChangesPayload) => void;
     onClosed: () => void;
 }
@@ -35,18 +38,21 @@ interface Props {
 const MentorLessonDataModalComp = (props: Props) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
-    const mallocState: MallocState = useMallocState();
     const { projectId, grade } = useParams();
+
+    const mallocState: MallocState = useMallocState();
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
+
     const teacherSelect: RefObject<HTMLSelectElement | null> = useRef<HTMLSelectElement>(null);
     const daySelect: RefObject<HTMLSelectElement | null> = useRef<HTMLSelectElement>(null);
     const lessonSelect: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
 
     const [isSelectingStudents, setIsSelectingStudents] = useState<boolean>(false);
-    const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>([]);
+    const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.mentorLessonId ? Array.from(stateProject?.students.values() ?? [])
+        .filter((student: Student) => student.mentorLessonId === props.mentorLessonId)
+        .map((student: Student) => student.id) : []);
 
-    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
-
-    function createMentorLesson() {
+    function onApplyChanges() {
         if (!teacherSelect.current || !daySelect.current) {
             return;
         }
@@ -56,13 +62,12 @@ const MentorLessonDataModalComp = (props: Props) => {
         // eslint-disable-next-line no-constant-binary-expression
         const lesson: number = Number(lessonSelect.current?.value) ?? 0;
 
-        const createMentorLessonPayload: ApplyMentorLessonChangesPayload = {
+        props.onApplyChanges({
             teacherId: teacherId,
             day: day,
             lesson,
             studentIds: selectedStudentIds
-        }
-        props.onApplyChanges(createMentorLessonPayload);
+        });
     }
 
     function getContextRelevantTeachers(): Teacher[] {
@@ -96,18 +101,16 @@ const MentorLessonDataModalComp = (props: Props) => {
     return (
         <Modal onClosed={props.onClosed} modalSize="modal-x-medium"
                header={
-                   <div className="create-mentor-modal-header">
-                       <h2>{getTranslated("mentor_lessons.header")}</h2>
-                   </div>
+                   <h2>{getTranslated("mentor_lessons.header")}</h2>
                }
                footer={
-                   <div className="create-mentor-modal-footer">
-                       <button className="button primary" onClick={createMentorLesson}>{getTranslated("mentor_lessons.create")}</button>
+                   <div className="mentor-data-modal-footer">
+                       <button className="button primary" onClick={onApplyChanges}>{props.confirmButtonText}</button>
                        <button className="button normal" onClick={() => props.onClosed()}>{getTranslated("actions.cancel")}</button>
                    </div>
                }
         >
-            <div className="create-mentor-modal">
+            <div className="mentor-data-modal">
                 <div className="grid">
                     <div className="modal-section-header">
                         <h3 className="section-title">{getTranslated("general.general_information")}</h3>
@@ -116,7 +119,7 @@ const MentorLessonDataModalComp = (props: Props) => {
 
                     <div className="section-field teacher-selector">
                         <p>{getTranslated("general.teacher")}</p>
-                        <select ref={teacherSelect}>
+                        <select defaultValue={props.mentorLessonId ? stateProject?.mentorLessons.get(props.mentorLessonId)?.teacherId : undefined} ref={teacherSelect}>
                             {getContextRelevantTeachers().map((teacher: Teacher) => {
                                 const mentorLessons: MentorLesson[] = Array.from(stateProject?.mentorLessons.values() ?? [])
                                     .filter((mentorLesson: MentorLesson) => mentorLesson.grade === grade && mentorLesson.teacherId === teacher.id);
@@ -133,7 +136,7 @@ const MentorLessonDataModalComp = (props: Props) => {
 
                     <div className="section-field day-selector">
                         <p>{getTranslated("general.day")}</p>
-                        <select ref={daySelect}>
+                        <select defaultValue={props.mentorLessonId ? stateProject?.mentorLessons.get(props.mentorLessonId)?.day : undefined} ref={daySelect}>
                             <option value={Number(Day.Unspecified)}>{getTranslated("general.unspecified")}</option>
                             <option value={Number(Day.Monday)}>{getTranslated("weekdays.monday")}</option>
                             <option value={Number(Day.Tuesday)}>{getTranslated("weekdays.tuesday")}</option>
@@ -147,7 +150,8 @@ const MentorLessonDataModalComp = (props: Props) => {
 
                     <div className="section-field lesson-selector">
                         <p>{getTranslated("general.lesson")}</p>
-                        <input ref={lessonSelect} type="number" placeholder={getTranslated("general.unspecified")} min={0} max={13}/>
+                        <input ref={lessonSelect} type="number" defaultValue={props.mentorLessonId ? stateProject?.mentorLessons.get(props.mentorLessonId)?.lesson : undefined}
+                               placeholder={getTranslated("general.unspecified")} min={0} max={13}/>
                     </div>
 
                     <div className="modal-section-header">

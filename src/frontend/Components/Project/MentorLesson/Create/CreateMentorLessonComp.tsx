@@ -1,18 +1,22 @@
 import {useState} from "react";
-import "./CreateMentorLesson.css"
 import {MentorLessonId, ProjectId} from "../../../../../shared/types";
 import {useMallocDispatch, useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
 import {createPortal} from "react-dom";
-import MentorLessonDataModalComp, {ApplyMentorLessonChangesPayload} from "./MentorLessonDataModalComp";
+import MentorLessonDataModalComp, {ApplyMentorLessonChangesPayload} from "../Modal/MentorLessonDataModalComp";
+import "./CreateMentorLesson.css";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
 
 const CreateMentorLessonComp = () => {
+
+    const { projectId, grade } = useParams();
+    const getTranslated: GetTranslatedSignature = useTranslation();
 
     const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
     const [isCreating, setIsCreating] = useState<boolean>(false);
-    const { projectId, grade } = useParams();
 
     async function createMentorLesson(payload: ApplyMentorLessonChangesPayload): Promise<void> {
         if (!grade) {
@@ -57,9 +61,11 @@ const CreateMentorLessonComp = () => {
     }
 
     return (
-        <div onClick={() => setIsCreating(true)} className="mentor-lesson-create mentor-lesson button normal">
+        <div onClick={() => setIsCreating(true)} className="mentor-lesson mentor-lesson-create button normal">
             <p>+</p>
-            { isCreating && createPortal(<MentorLessonDataModalComp onApplyChanges={createMentorLesson} onClosed={() => setIsCreating(false)}/>, document.body) }
+            { isCreating && createPortal(<MentorLessonDataModalComp onApplyChanges={createMentorLesson}
+                                                                    confirmButtonText={getTranslated("mentor_lessons.create")}
+                                                                    onClosed={() => setIsCreating(false)}/>, document.body) }
         </div>
     )
 
