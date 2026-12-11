@@ -29,4 +29,6 @@ export interface ProposedMentorLessonAllocation {
     untouchableAllocations: number;
 }
 
-
+export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocation): number => {
+    return lesson.untouchableAllocations + lesson.studentIDs.length;
+}

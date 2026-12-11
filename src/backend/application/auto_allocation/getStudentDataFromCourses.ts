@@ -1,5 +1,5 @@
 import {Course, StudentID, TeacherID} from "../../../shared/types";
-import {StudentDataReturnType} from "./types";
+import {StudentDataReturnType} from "./shared";
 
 export default function (courses: Course[], students = new Set<StudentID>()): StudentDataReturnType {
     const data: StudentDataReturnType = {

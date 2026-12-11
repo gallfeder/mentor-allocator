@@ -1,4 +1,4 @@
-import {FormattedData, ProposedMentorLessonAllocation} from "./types";
+import {FormattedData, ProposedMentorLessonAllocation} from "./shared";
 import {MentorLessonID, Project, StudentID} from "../../../shared/types";
 import getStudentDataFromCourses from "./getStudentDataFromCourses";
 
