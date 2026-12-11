@@ -1,13 +1,7 @@
-import {Student, StudentId} from "../../../../../../shared/types";
-import {Dispatch, SetStateAction} from "react";
+import {StudentId} from "../../../../../shared/types";
+import {SelectorProps} from "./StudentsSelectorComp";
 
-interface Props {
-    student: Student;
-    selectedStudentIds: StudentId[];
-    setSelectedStudentIds: Dispatch<SetStateAction<StudentId[]>>;
-}
-
-const StudentGroupSelectorStudentComp = ({ student, selectedStudentIds, setSelectedStudentIds }: Props) => {
+const StudentSelectorComp = ({ student, selectedStudentIds, setSelectedStudentIds }: SelectorProps) => {
 
     const isSelected: boolean = selectedStudentIds.includes(student.id);
 
@@ -30,4 +24,4 @@ const StudentGroupSelectorStudentComp = ({ student, selectedStudentIds, setSelec
 
 }
 
-export default StudentGroupSelectorStudentComp;
+export default StudentSelectorComp;

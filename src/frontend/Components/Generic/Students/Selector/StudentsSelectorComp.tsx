@@ -1,25 +1,35 @@
-import Modal from "../../../../Generic/Modal/Modal";
-import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
-import {useTranslation} from "../../../../../Contexts/Language/Hooks";
-import {MallocState, StateProject} from "../../../../../Models/States/MallocState";
-import {useMallocState} from "../../../../../Models/States/Hooks";
+import Modal from "../../Modal/Modal";
+import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
+import {useTranslation} from "../../../../Contexts/Language/Hooks";
+import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {useMallocState} from "../../../../Models/States/Hooks";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
-import searchIcon from "../../../../../public/search-icon.svg";
-import "./StudentGroups.css"
+import searchIcon from "../../../../public/search-icon.svg";
+import "../../../Project/Settings/Tabs/StudentGroups/StudentGroups.css"
 import {useParams} from "react-router-dom";
-import {ProjectId, Student, StudentId} from "../../../../../../shared/types";
-import StudentGroupSelectorStudentComp from "./StudentGroupSelectorStudentComp";
-import {useState} from "react";
+import {ProjectId, Student, StudentId} from "../../../../../shared/types";
+import StudentSelectorComp from "./StudentSelectorComp";
+import {Dispatch, FunctionComponent, SetStateAction, useState} from "react";
+import "./StudentSelector.css"
+
+export interface SelectorProps {
+    student: Student;
+    selectedStudentIds: StudentId[];
+    setSelectedStudentIds: Dispatch<SetStateAction<StudentId[]>>;
+}
 
 interface Props {
     onAllocate: (newStudents: StudentId[]) => void;
     onClosed: () => void;
     selectedStudentIds: StudentId[];
-    type: "create" | "allocate";
+    headerText: string;
+    allocateText: string;
+    shouldDisplayStudentCallback?: (student: Student) => boolean;
+    studentSelectorComp?: FunctionComponent<SelectorProps>
 }
 
-const StudentGroupStudentsSelectorComp = (props: Props) => {
+const StudentsSelectorComp = (props: Props) => {
 
     const { projectId } = useParams();
     const getTranslated: GetTranslatedSignature = useTranslation();
@@ -42,16 +52,16 @@ const StudentGroupStudentsSelectorComp = (props: Props) => {
     return (
         <Modal onClosed={props.onClosed} modalSize="modal-medium"
                header={
-                   <h2>{props.type === "create" ? getTranslated("student_groups.create") : getTranslated("student_groups.edit_students")}</h2>
+                   <h2>{props.headerText}</h2>
                }
                footer={
                    <>
-                       <button onClick={onAllocate} className="button primary">{props.type === "create" ? getTranslated("student_groups.create") : getTranslated("student_groups.edit_students")}</button>
+                       <button onClick={onAllocate} className="button primary">{props.allocateText}</button>
                        <button onClick={() => props.onClosed()} className="button normal">{getTranslated("actions.cancel")}</button>
                    </>
                }
         >
-            <div className="student-groups-student-selector-body">
+            <div className="student-selector-body">
                 <div className="search-bar">
                     <input onChange={(e) => setStudentNameFilter(e.target.value)} value={studentNameFilter}
                            placeholder={getTranslated("students.name")} type="text"/>
@@ -68,8 +78,17 @@ const StudentGroupStudentsSelectorComp = (props: Props) => {
                                 return null;
                             }
 
-                            return <StudentGroupSelectorStudentComp key={i} selectedStudentIds={selectedStudentIds}
-                                                                    setSelectedStudentIds={setSelectedStudentIds} student={student}/>
+                            if (props.shouldDisplayStudentCallback && !props.shouldDisplayStudentCallback(student)) {
+                                return null;
+                            }
+
+                            if (props.studentSelectorComp) {
+                                return <props.studentSelectorComp key={i} selectedStudentIds={selectedStudentIds}
+                                                                  setSelectedStudentIds={setSelectedStudentIds} student={student}/>
+                            }
+
+                            return <StudentSelectorComp key={i} selectedStudentIds={selectedStudentIds}
+                                                        setSelectedStudentIds={setSelectedStudentIds} student={student}/>
                     })}
                 </div>
             </div>
@@ -78,4 +97,4 @@ const StudentGroupStudentsSelectorComp = (props: Props) => {
 
 }
 
-export default StudentGroupStudentsSelectorComp;
+export default StudentsSelectorComp;
