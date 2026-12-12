@@ -8,7 +8,14 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
     let n = 0;
 
     for (const group of (studentGroups ?? [])) {
-        if (group.studentIDs.length == 0) {
+        let effectiveSize = 0;
+        for (const sID of group.studentIDs) {
+            if (includedStudents.has(sID)) {
+                effectiveSize++;
+            }
+        }
+
+        if (effectiveSize == 0) {
             continue;
         }
 
@@ -19,6 +26,10 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
         };
         let alreadyPresent = false;
         for (const sID of group.studentIDs) {
+            if (!includedStudents.has(sID)) {
+                continue;
+            }
+
             if (assignedStudents.has(sID)) {
                 const presentElem = elems.find(el => el.studentIDs.findIndex(s => s == sID) != -1);
                 if (!presentElem) {

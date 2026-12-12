@@ -180,4 +180,50 @@ describe('determines allocation elements', () => {
             expect(elem.compatibleTeacherIDs).toStrictEqual(studentTeachers.get(sID));
         }
     });
+
+    it('should handle student groups without any unallocated members', () => {
+        const studentTeachers = new Map<StudentID, TeacherID[]>([
+            [1, [1, 2, 3]],
+            [2, [2, 3]],
+            [3, [3, 4]],
+            [4, []]
+        ])
+
+        const elems = getAllocationElements(
+            new Set<StudentID>([1, 2, 3, 4]),
+            [ {id: 1, studentIDs: [5, 6]} ],
+            structuredClone(studentTeachers)
+        );
+
+        expect(elems.length).toBe(4);
+
+        for (const elem of elems) {
+            expect(elem.studentIDs.length).toBe(1);
+            const sID = elem.studentIDs[0];
+            expect(elem.compatibleTeacherIDs).toStrictEqual(studentTeachers.get(sID));
+        }
+    });
+
+    it('should handle student group with and without unallocated members', () => {
+        const studentTeachers = new Map<StudentID, TeacherID[]>([
+            [1, [1, 2, 3]],
+            [2, [2, 3]],
+            [3, [3, 4]],
+            [4, []]
+        ])
+
+        const elems = getAllocationElements(
+            new Set<StudentID>([1, 2, 3, 4]),
+            [ {id: 1, studentIDs: [4, 5]} ],
+            structuredClone(studentTeachers)
+        );
+
+        expect(elems.length).toBe(4);
+
+        for (const elem of elems) {
+            expect(elem.studentIDs.length).toBe(1);
+            const sID = elem.studentIDs[0];
+            expect(elem.compatibleTeacherIDs).toStrictEqual(studentTeachers.get(sID));
+        }
+    });
 });
