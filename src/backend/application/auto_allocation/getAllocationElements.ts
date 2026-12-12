@@ -5,6 +5,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
     const unassignedStudents = new Set<StudentID>(includedStudents);
     const assignedStudents = new Set<StudentID>();
     const elems: AllocationElement[] = [];
+    let n = 0;
 
     for (const group of (studentGroups ?? [])) {
         if (group.studentIDs.length == 0) {
@@ -12,6 +13,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
         }
 
         let elem: AllocationElement = {
+            id: n++,
             studentIDs: [],
             compatibleTeacherIDs: studentTeachers.get(group.studentIDs[0]) ?? [],
         };
@@ -52,6 +54,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
         unassignedStudents.delete(sID);
 
         elems.push({
+            id: n++,
             studentIDs: [sID],
             compatibleTeacherIDs: studentTeachers.get(sID) ?? [],
         });

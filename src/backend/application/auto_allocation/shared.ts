@@ -31,6 +31,7 @@ export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocatio
 }
 
 export interface AllocationElement {
+    id: number;
     studentIDs: StudentID[];
     compatibleTeacherIDs: TeacherID[];
 }

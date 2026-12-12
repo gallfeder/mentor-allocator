@@ -15,10 +15,6 @@ export default function (project: Project): StudentAllocation[] {
     const allocationElements = getAllocationElements(unallocatedStudents, project.studentGroups, studentTeachers);
     const unallocatedAllocationElements: Set<AllocationElement> = new Set<AllocationElement>(allocationElements);
 
-    const unallocatedStudentsSize = () => Array.from(unallocatedAllocationElements)
-        .map(e => e.studentIDs.length)
-        .reduce((prev, current) => prev + current);
-
     const getAllocatableAllocationElements = (ml: ProposedMentorLessonAllocation): AllocationElement[] => getAllocatableAllocationElementsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
     
     const canAllocateMoreStudentElements = (): boolean => {
@@ -60,10 +56,13 @@ export default function (project: Project): StudentAllocation[] {
     while (canAllocateMoreStudentElements()) {
         const ml = getHighestPriorityMentorLesson(
             mentorLessons,
-            unallocatedStudentsSize(),
+            getUnallocatedStudentsSize(unallocatedAllocationElements),
             targetStudentsPerLesson,
             ml => getAllocatableAllocationElements(ml).length
         );
+        if (!ml) {
+            break;
+        }
         const allocatableAllocationElements: AllocationElement[] = getAllocatableAllocationElements(ml);
         const elem = allocatableAllocationElements.shift();
         if (!elem) {
@@ -71,6 +70,8 @@ export default function (project: Project): StudentAllocation[] {
         }
         allocateStudentElementToLesson(elem, ml);
     }
+    console.info(`allocation has weight of ${getAllocationWeight(Array.from(mentorLessons).map(m => m[1]), unallocatedAllocationElements)}. (0 is best)`);
+
     if (unallocatedAllocationElements.size == 0) {
         return getAllocationsFromProposedMentorLessons(mentorLessons);
     }
@@ -81,7 +82,7 @@ export default function (project: Project): StudentAllocation[] {
         return getAllocationsFromProposedMentorLessons(mentorLessons);
     }*/
 
-    const toAllocate = unallocatedStudentsSize();
+    const toAllocate = getUnallocatedStudentsSize(unallocatedAllocationElements);
 
     for (let i = 0; i < toAllocate; i++) {
 
@@ -108,8 +109,60 @@ export default function (project: Project): StudentAllocation[] {
             }
         }
     }
+    console.info(`final allocation has weight of ${getAllocationWeight(Array.from(mentorLessons).map(m => m[1]), unallocatedAllocationElements)}. (0 is best)`);
 
     return getAllocationsFromProposedMentorLessons(mentorLessons);
+}
+
+
+const getUnallocatedStudentsSize = (unalloc: Set<AllocationElement>) => unalloc.size == 0 ? 0 : Array.from(unalloc)
+    .map(e => e.studentIDs.length)
+    .reduce((prev, current) => prev + current);
+
+
+let lowest = Infinity;
+
+const getAllocationWeight = (mentorLessons: ProposedMentorLessonAllocation[], unallocatedAllocationElements: Set<AllocationElement>): number => {
+    const gradeLessons = new Map<string, ProposedMentorLessonAllocation[]>();
+    const gradeLessonAllocationSum = new Map<string, number>();
+
+    for (const ml of mentorLessons) {
+        const lessons = gradeLessons.get(ml.grade);
+        const prevSum = gradeLessonAllocationSum.get(ml.grade) ?? 0;
+
+        gradeLessonAllocationSum.set(ml.grade, prevSum + mentorLessonAllocationSize(ml))
+
+        if (!lessons) {
+            gradeLessons.set(ml.grade, [ml]);
+            continue;
+        }
+        lessons.push(ml);
+    }
+
+    const gradeVariances = Array.from(gradeLessons).map(([grade, lessons]) => {
+        const numLessons = lessons.length;
+        const sum = gradeLessonAllocationSum.get(grade) ?? 0;
+
+        const avg = numLessons == 0 ? 0 : sum / numLessons;
+        let varianceSum = 0;
+
+        for (const ml of lessons) {
+            varianceSum += Math.pow(mentorLessonAllocationSize(ml) - avg, 2);
+        }
+
+        return numLessons == 0 ? 0 : varianceSum / numLessons;
+    });
+
+    const variancesSum = gradeVariances.length == 0 ? 0 : gradeVariances.reduce((prev, current) => prev + current);
+
+    const unallocated = getUnallocatedStudentsSize(unallocatedAllocationElements);
+    const weight = unallocated + variancesSum;
+
+    if (weight < lowest) {
+        console.log(`weight: ${weight}`);
+        lowest = weight;
+    }
+    return unallocated + variancesSum;
 }
 
 /*
