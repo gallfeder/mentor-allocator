@@ -3,18 +3,23 @@ import {StudentAllocation} from "../../shared/internal_types";
 import {AllocationElement, mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "./shared";
 import formatDataForAutomaticAllocation from "./formatDataForAutomaticAllocation";
 import getAllocationsFromProposedMentorLessons from "./getAllocationsFromProposedMentorLessons";
-import getAllocatableStudentsForMentorLesson from "./getAllocatableAllocationElementsForMentorLesson";
+import getAllocatableAllocationElementsForMentorLesson from "./getAllocatableAllocationElementsForMentorLesson";
 import {getHighestPriorityMentorLesson} from "./priority";
 import getAllocationElements from "./getAllocationElements";
 
 export default function (project: Project): StudentAllocation[] {
+    // TODO: move everything to formatDataForAutomaticAllocation and get rid of unused data returns (e.g. studentTeachers, ...)
     const {studentTeachers, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatDataForAutomaticAllocation(project);
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
     const allocationElements = getAllocationElements(unallocatedStudents, project.studentGroups, studentTeachers);
     const unallocatedAllocationElements: Set<AllocationElement> = new Set<AllocationElement>(allocationElements);
 
-    const getAllocatableStudents = (ml: ProposedMentorLessonAllocation) => getAllocatableStudentsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
+    const unallocatedStudentsSize = () => Array.from(unallocatedAllocationElements)
+        .map(e => e.studentIDs.length)
+        .reduce((prev, current) => prev + current);
+
+    const getAllocatableAllocationElements = (ml: ProposedMentorLessonAllocation): AllocationElement[] => getAllocatableAllocationElementsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
     
     const canAllocateMoreStudentElements = (): boolean => {
         if (unallocatedAllocationElements.size == 0) {
@@ -55,11 +60,11 @@ export default function (project: Project): StudentAllocation[] {
     while (canAllocateMoreStudentElements()) {
         const ml = getHighestPriorityMentorLesson(
             mentorLessons,
-            unallocatedStudents.size,
+            unallocatedStudentsSize(),
             targetStudentsPerLesson,
-            ml => getAllocatableStudents(ml).length
+            ml => getAllocatableAllocationElements(ml).length
         );
-        const allocatableAllocationElements: AllocationElement[] = getAllocatableStudents(ml);
+        const allocatableAllocationElements: AllocationElement[] = getAllocatableAllocationElements(ml);
         const elem = allocatableAllocationElements.shift();
         if (!elem) {
             continue;
@@ -76,9 +81,7 @@ export default function (project: Project): StudentAllocation[] {
         return getAllocationsFromProposedMentorLessons(mentorLessons);
     }*/
 
-    const toAllocate = Array.from(unallocatedAllocationElements)
-        .map(e => e.studentIDs.length)
-        .reduce((prev, current) => prev + current);
+    const toAllocate = unallocatedStudentsSize();
 
     for (let i = 0; i < toAllocate; i++) {
 

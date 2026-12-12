@@ -6,11 +6,16 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
     const assignedStudents = new Set<StudentID>();
     const elems: AllocationElement[] = [];
 
-    for (const group of studentGroups) {
+    for (const group of (studentGroups ?? [])) {
+        if (group.studentIDs.length == 0) {
+            continue;
+        }
+
         let elem: AllocationElement = {
             studentIDs: [],
-            compatibleTeacherIDs: [],
+            compatibleTeacherIDs: studentTeachers.get(group.studentIDs[0]) ?? [],
         };
+        let alreadyPresent = false;
         for (const sID of group.studentIDs) {
             if (assignedStudents.has(sID)) {
                 const presentElem = elems.find(el => el.studentIDs.findIndex(s => s == sID) != -1);
@@ -24,6 +29,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
                         .intersection(new Set<TeacherID>(elem.compatibleTeacherIDs))
                 );
                 elem = presentElem;
+                alreadyPresent = true;
                 continue;
             }
             elem.studentIDs.push(sID);
@@ -36,7 +42,9 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
             unassignedStudents.delete(sID);
         }
 
-        elems.push(elem);
+        if (!alreadyPresent) {
+            elems.push(elem);
+        }
     }
 
     for (const sID of unassignedStudents) {

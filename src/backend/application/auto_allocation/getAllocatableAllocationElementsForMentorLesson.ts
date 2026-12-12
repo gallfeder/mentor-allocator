@@ -13,6 +13,10 @@ export default function (mentorLesson: ProposedMentorLessonAllocation, unallocat
     }
 
     return possibleElems.sort((aElem, bElem): number => {
+        if (aElem.studentIDs.length > 1 || bElem.studentIDs.length > 1) {
+            return bElem.studentIDs.length - aElem.studentIDs.length;
+        }
+
         const possibleTeachers = getPossibleMentorLessonTeachersInGrade(mentorLessons, mentorLesson.grade);
 
         const aTeachers = aElem.compatibleTeacherIDs.filter(teacher => possibleTeachers.has(teacher)) ?? [];
