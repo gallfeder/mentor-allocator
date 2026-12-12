@@ -48,9 +48,9 @@ const DragDropProviderComp = (props: Props) => {
             const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
 
             if (isValidMentorLessonForStudent(stateProject, student, mentorLessonId)) {
-                allocateStudent(mentorLessonId, oldMentorLessonId, source.id);
+                allocateStudent(mentorLessonId, oldMentorLessonId, Number(source.id));
             } else {
-                setIllegalStudentDropInformation({ studentId: source.id, mentorLessonId: mentorLessonId });
+                setIllegalStudentDropInformation({ studentId: Number(source.id), mentorLessonId: Number(mentorLessonId) });
             }
         }
     }
@@ -60,18 +60,18 @@ const DragDropProviderComp = (props: Props) => {
             type: "ALLOC_STUDENTS", payload: {
                 projectId: projectId,
                 mentorLessonId: mentorLessonId,
-                students: [studentId]
+                studentIds: [studentId]
             }
         });
 
-        window.electronAPI.allocateStudents(projectId, mentorLessonId, studentId)
+        window.electronAPI.allocateStudents(projectId, mentorLessonId, [studentId])
             .then((r: boolean) => {
                 if (!r) {
                     mallocDispatch!({
                         type: "ALLOC_STUDENTS", payload: {
                             projectId: projectId,
                             mentorLessonId: oldMentorLessonId,
-                            students: [studentId]
+                            studentIds: [studentId]
                         }
                     })
                 }

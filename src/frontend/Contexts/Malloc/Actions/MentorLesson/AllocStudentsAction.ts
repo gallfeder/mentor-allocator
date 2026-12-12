@@ -10,7 +10,7 @@ const AllocStudentsAction = (state: MallocState, payload: AllocStudentsPayload):
     }
 
     const students: Map<StudentId, Student> = new Map(stateProject.students);
-    for (const studentId of payload.students) {
+    for (const studentId of payload.studentIds) {
         const student: Student | undefined = students.get(studentId);
         if (!student) {
             continue;

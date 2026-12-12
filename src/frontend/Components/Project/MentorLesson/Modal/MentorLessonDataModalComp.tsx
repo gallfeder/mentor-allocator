@@ -155,7 +155,7 @@ const MentorLessonDataModalComp = (props: Props) => {
                     </div>
 
                     <div className="modal-section-header">
-                        <h3 className="section-title">{getTranslated("students.students")}</h3>
+                        <h3 className="section-title">{getTranslated("students.students")} ⦁ {selectedStudentIds.length}</h3>
                         <hr className="line"/>
                     </div>
                 </div>

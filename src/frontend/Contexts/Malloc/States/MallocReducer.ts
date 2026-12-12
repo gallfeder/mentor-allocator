@@ -14,6 +14,8 @@ import deleteStudentsGroupAction from "../Actions/StudentGroups/DeleteStudentsGr
 import createStudentsGroupSucceededAction
     from "../Actions/StudentGroups/CreateStudentsGroupSucceededAction";
 import setStudentsInStudentsGroup from "../Actions/StudentGroups/SetStudentsInStudentsGroup";
+import overrideMentorLessonAction from "../Actions/MentorLesson/overrideMentorLessonAction";
+import editMentorLessonAction from "../Actions/MentorLesson/editMentorLessonAction";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -30,6 +32,10 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
             return createMentorLessonSucceededAction(state, action.payload);
         case "CREATE_MENTOR_LESSON_FAILED":
             return deleteMentorLessonAction(state, action.payload);
+        case "OVERRIDE_MENTOR_LESSON":
+            return overrideMentorLessonAction(state, action.payload);
+        case "EDIT_MENTOR_LESSON":
+            return editMentorLessonAction(state, action.payload);
         case "DELETE_MENTOR_LESSON":
             return deleteMentorLessonAction(state, action.payload);
         case "SET_STUDENTS":
