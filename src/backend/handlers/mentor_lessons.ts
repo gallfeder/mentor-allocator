@@ -1,4 +1,4 @@
-import {Day, MentorLesson, MentorLessonID, ProjectID, TeacherID} from "../../shared/types";
+import {Day, MentorLesson, MentorLessonID, ProjectID, StudentID, TeacherID} from "../../shared/types";
 import {
     createMentorLessonInProject,
     deleteMentorLesson,
@@ -14,8 +14,8 @@ export const getProjectMentorLessonsHandler = async (_event: IpcMainInvokeEvent,
     return getMentorLessonsOfProject(project);
 }
 
-export const createMentorLessonHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string): Promise<MentorLessonID | undefined> => {
-    return createMentorLessonInProject(projectID, day, lesson, teacherID, grade);
+export const createMentorLessonHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, day: Day, lesson: number, teacherID: TeacherID, grade: string, initiallyAllocatedStudentIDs?: StudentID[]): Promise<MentorLessonID | undefined> => {
+    return createMentorLessonInProject(projectID, day, lesson, teacherID, grade, initiallyAllocatedStudentIDs);
 }
 
 export const editMentorLessonHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, mentorLesson: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID, grade?: string): Promise<MentorLesson | undefined> =>{
