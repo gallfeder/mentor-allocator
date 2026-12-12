@@ -298,7 +298,7 @@ export default class JSONDatabase implements Database {
             return false;
         }
 
-        const studentIndex = proj.students.findIndex(i => i.id = student);
+        const studentIndex = proj.students.findIndex(i => i.id == student);
         proj.students[studentIndex].mentorLessonId = lesson;
 
         await this.writeProject(project, proj);
