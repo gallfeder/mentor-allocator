@@ -1,6 +1,6 @@
 import {describe, expect, it} from "vitest";
 import getAllocationElements from "./getAllocationElements";
-import {StudentGroup, StudentGroupID, StudentID, TeacherID} from "../../../shared/types";
+import {StudentGroup, StudentGroupID, StudentID, TeacherID} from "../../../../shared/types";
 
 describe('determines allocation elements', () => {
     it('should return none when no students are parsed', () => {

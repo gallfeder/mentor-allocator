@@ -1,6 +1,6 @@
-import {ProposedMentorLessonAllocation} from "./shared";
-import {StudentAllocation} from "../../shared/internal_types";
-import {MentorLessonID} from "../../../shared/types";
+import {ProposedMentorLessonAllocation} from "../shared";
+import {StudentAllocation} from "../../../shared/internal_types";
+import {MentorLessonID} from "../../../../shared/types";
 
 export default function (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation> | ProposedMentorLessonAllocation[]): StudentAllocation[] {
     const allocations: StudentAllocation[] = [];

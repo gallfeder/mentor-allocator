@@ -1,5 +1,5 @@
-import {FormattedData, ProposedMentorLessonAllocation} from "./shared";
-import {MentorLessonID, Project, StudentID} from "../../../shared/types";
+import {FormattedData, ProposedMentorLessonAllocation} from "../shared";
+import {MentorLessonID, Project, StudentID} from "../../../../shared/types";
 import getStudentDataFromCourses from "./getStudentDataFromCourses";
 
 export default function (project: Project): FormattedData {

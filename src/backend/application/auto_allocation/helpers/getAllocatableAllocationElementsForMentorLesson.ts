@@ -1,5 +1,5 @@
-import {MentorLessonID} from "../../../shared/types";
-import {AllocationElement, ProposedMentorLessonAllocation} from "./shared";
+import {MentorLessonID} from "../../../../shared/types";
+import {AllocationElement, ProposedMentorLessonAllocation} from "../shared";
 import getPossibleMentorLessonTeachersInGrade from "./getPossibleMentorLessonTeachersInGrade";
 
 export default function (mentorLesson: ProposedMentorLessonAllocation, unallocatedAllocationElements: AllocationElement[], mentorLessons?: Map<MentorLessonID, ProposedMentorLessonAllocation>): AllocationElement[] {

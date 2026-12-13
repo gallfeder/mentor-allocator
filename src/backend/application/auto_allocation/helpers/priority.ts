@@ -1,5 +1,5 @@
-import {mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "./shared";
-import {MentorLessonID} from "../../../shared/types";
+import {mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "../shared";
+import {MentorLessonID} from "../../../../shared/types";
 
 export const getHighestPriorityMentorLesson = (
     mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>,

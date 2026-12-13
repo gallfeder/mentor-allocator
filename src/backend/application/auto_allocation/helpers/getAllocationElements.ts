@@ -1,5 +1,5 @@
-import {StudentGroup, StudentID, TeacherID} from "../../../shared/types";
-import {AllocationElement} from "./shared";
+import {StudentGroup, StudentID, TeacherID} from "../../../../shared/types";
+import {AllocationElement} from "../shared";
 
 export default function (includedStudents: Set<StudentID>, studentGroups: StudentGroup[], studentTeachers: Map<StudentID, TeacherID[]>): AllocationElement[] {
     const unassignedStudents = new Set<StudentID>(includedStudents);

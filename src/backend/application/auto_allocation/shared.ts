@@ -30,6 +30,16 @@ export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocatio
     return size;
 }
 
+export interface AllocationParameters {
+    mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>;
+    unallocatedAllocationElements: Set<AllocationElement>;
+}
+
+export const getUnallocatedStudentsSize = (unalloc: Set<AllocationElement>) => unalloc.size == 0 ? 0 : Array.from(unalloc)
+    .map(e => e.studentIDs.length)
+    .reduce((prev, current) => prev + current);
+
+
 export interface AllocationElement {
     id: number;
     studentIDs: StudentID[];

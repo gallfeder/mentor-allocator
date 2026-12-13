@@ -1,7 +1,7 @@
 import {describe, expect, it} from "vitest";
 import {getHighestPriorityMentorLesson} from "./priority";
-import {ProposedMentorLessonAllocation} from "./shared";
-import {MentorLessonID} from "../../../shared/types";
+import {ProposedMentorLessonAllocation} from "../shared";
+import {MentorLessonID} from "../../../../shared/types";
 
 describe('get mentor lesson with most priority', () => {
     it('should handle no mentor lessons', () => {

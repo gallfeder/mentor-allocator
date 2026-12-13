@@ -1,5 +1,5 @@
-import {MentorLessonID, TeacherID} from "../../../shared/types";
-import {ProposedMentorLessonAllocation} from "./shared";
+import {MentorLessonID, TeacherID} from "../../../../shared/types";
+import {ProposedMentorLessonAllocation} from "../shared";
 
 export default function (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, grade: string): Set<TeacherID> {
     const possible = new Set<TeacherID>();
