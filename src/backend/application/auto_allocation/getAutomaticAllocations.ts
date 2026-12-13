@@ -1,4 +1,4 @@
-import {Project, Student, StudentID, TeacherID} from "../../../shared/types";
+import {MentorLessonID, Project, Student, StudentID, TeacherID} from "../../../shared/types";
 import {StudentAllocation} from "../../shared/internal_types";
 import {AllocationElement, mentorLessonAllocationSize, ProposedMentorLessonAllocation} from "./shared";
 import formatDataForAutomaticAllocation from "./formatDataForAutomaticAllocation";
@@ -6,6 +6,11 @@ import getAllocationsFromProposedMentorLessons from "./getAllocationsFromPropose
 import getAllocatableAllocationElementsForMentorLesson from "./getAllocatableAllocationElementsForMentorLesson";
 import {getHighestPriorityMentorLesson} from "./priority";
 import getAllocationElements from "./getAllocationElements";
+
+interface AllocationParameters {
+    mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>;
+    unallocatedAllocationElements: Set<AllocationElement>;
+}
 
 export default function (project: Project): StudentAllocation[] {
     // TODO: move everything to formatDataForAutomaticAllocation and get rid of unused data returns (e.g. studentTeachers, ...)
@@ -43,16 +48,6 @@ export default function (project: Project): StudentAllocation[] {
         return false;
     }
 
-    const allocateStudentElementToLesson = (element: AllocationElement, mentorLesson: ProposedMentorLessonAllocation) => {
-        const s = students.get(element.studentIDs[0]);
-        if (!s || s.grade != mentorLesson.grade) {
-            return;
-        }
-        mentorLesson.allocatedAllocationElements.push(element);
-        unallocatedAllocationElements.delete(element);
-    }
-
-
     while (canAllocateMoreStudentElements()) {
         const ml = getHighestPriorityMentorLesson(
             mentorLessons,
@@ -68,50 +63,63 @@ export default function (project: Project): StudentAllocation[] {
         if (!elem) {
             continue;
         }
-        allocateStudentElementToLesson(elem, ml);
+        
+        ml.allocatedAllocationElements.push(elem);
+        unallocatedAllocationElements.delete(elem);
     }
-    console.info(`allocation has weight of ${getAllocationWeight(Array.from(mentorLessons).map(m => m[1]), unallocatedAllocationElements)}. (0 is best)`);
+    
+    const original: AllocationParameters = {
+        mentorLessons: mentorLessons,
+        unallocatedAllocationElements: unallocatedAllocationElements
+    }
+
+    const optimised = optimiseAllocations(original, targetStudentsPerLesson);
+
+    const originalVariance = getAllocationVariance(original);
+    const optimisedVariance = getAllocationVariance(optimised);
 
     if (unallocatedAllocationElements.size == 0) {
-        return getAllocationsFromProposedMentorLessons(mentorLessons);
-    }
-
-    /*optimiseAllocations(mentorLessons, studentTeachers, targetStudentsPerLesson);
-
-    if (unallocatedAllocationElements.size == 0) {
-        return getAllocationsFromProposedMentorLessons(mentorLessons);
-    }*/
-
-    const toAllocate = getUnallocatedStudentsSize(unallocatedAllocationElements);
-
-    for (let i = 0; i < toAllocate; i++) {
-
-        for (const [,mentorLesson] of mentorLessons) {
-            const maxSize = (targetStudentsPerLesson.get(mentorLesson.grade) ?? 0) + i;
-
-            if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
-                continue;
-            }
-
-            const elements = Array.from(unallocatedAllocationElements);
-            if (!elements) {
-                continue;
-            }
-            for (const elem of elements) {
-                if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
-                    break;
-                }
-                if (elem.compatibleTeacherIDs.findIndex(t => t == mentorLesson.teacherID) == -1) {
-                    continue;
-                }
-
-                allocateStudentElementToLesson(elem, mentorLesson);
-            }
+        if (originalVariance < optimisedVariance) {
+            console.info(`Auto alloc done: Taking initially calculated allocation due to its lower variance. (Initial variance: ${originalVariance}; Optimised variance: ${optimisedVariance}; 0 is best)`);
+            return getAllocationsFromProposedMentorLessons(mentorLessons);
+        } else {
+            console.info(`Auto alloc done: Taking optimised allocation due to its lower variance. (Initial variance: ${originalVariance}; Optimised variance: ${optimisedVariance}; 0 is best)`);
+            return getAllocationsFromProposedMentorLessons(optimised.mentorLessons);
         }
     }
-    console.info(`final allocation has weight of ${getAllocationWeight(Array.from(mentorLessons).map(m => m[1]), unallocatedAllocationElements)}. (0 is best)`);
 
-    return getAllocationsFromProposedMentorLessons(mentorLessons);
+    if (optimised.unallocatedAllocationElements.size == 0) {
+        console.info(`Auto alloc done: Taking optimised allocation as everyone is allocated there but not in the initially calculated allocation. (Initial variance: ${originalVariance}; Optimised variance: ${optimisedVariance}; 0 is best)`);
+        return getAllocationsFromProposedMentorLessons(optimised.mentorLessons);
+    }
+
+    const filledOriginal = forcefullyAssignAllocationElements(original, targetStudentsPerLesson);
+    const filledOptimised = forcefullyAssignAllocationElements(optimised, targetStudentsPerLesson);
+
+    const filledOriginalVariance = getAllocationVariance(filledOriginal);
+    const filledOptimisedVariance = getAllocationVariance(filledOptimised);
+
+    const fOrLeft = getUnallocatedStudentsSize(filledOriginal.unallocatedAllocationElements);
+    const fOpLeft = getUnallocatedStudentsSize(filledOptimised.unallocatedAllocationElements);
+
+    const statText = `(Initial: ${filledOriginalVariance} variance & ${fOrLeft} unallocated; Optimised: ${filledOptimisedVariance} variance & ${fOpLeft} unallocated)`;
+
+    if (fOrLeft < fOpLeft) {
+        console.info(`Auto alloc done: Taking filled version from the initially calculated allocation as it leaves less students unallocated. ${statText}`);
+        return getAllocationsFromProposedMentorLessons(filledOriginal.mentorLessons);
+    }
+    if (fOrLeft > fOpLeft) {
+        console.info(`Auto alloc done: Taking filled version from the optimised allocation as it leaves less students unallocated. ${statText}`);
+        return getAllocationsFromProposedMentorLessons(filledOptimised.mentorLessons);
+    }
+
+    if (filledOriginalVariance < filledOptimisedVariance) {
+        console.info(`Auto alloc done: Taking filled version from the initially calculated allocation due to its lower variance. ${statText}`);
+        return getAllocationsFromProposedMentorLessons(filledOriginal.mentorLessons);
+    }
+
+    console.info(`Auto alloc done: Taking filled version from the optimised allocation due to its lower variance. ${statText}`);
+    return getAllocationsFromProposedMentorLessons(filledOptimised.mentorLessons);
 }
 
 
@@ -122,11 +130,11 @@ const getUnallocatedStudentsSize = (unalloc: Set<AllocationElement>) => unalloc.
 
 let lowest = Infinity;
 
-const getAllocationWeight = (mentorLessons: ProposedMentorLessonAllocation[], unallocatedAllocationElements: Set<AllocationElement>): number => {
+const getAllocationVariance = ({mentorLessons}: AllocationParameters): number => {
     const gradeLessons = new Map<string, ProposedMentorLessonAllocation[]>();
     const gradeLessonAllocationSum = new Map<string, number>();
 
-    for (const ml of mentorLessons) {
+    for (const [,ml] of mentorLessons) {
         const lessons = gradeLessons.get(ml.grade);
         const prevSum = gradeLessonAllocationSum.get(ml.grade) ?? 0;
 
@@ -154,52 +162,112 @@ const getAllocationWeight = (mentorLessons: ProposedMentorLessonAllocation[], un
     });
 
     const variancesSum = gradeVariances.length == 0 ? 0 : gradeVariances.reduce((prev, current) => prev + current);
+    
 
-    const unallocated = getUnallocatedStudentsSize(unallocatedAllocationElements);
-    const weight = unallocated + variancesSum;
-
-    if (weight < lowest) {
-        console.log(`weight: ${weight}`);
-        lowest = weight;
+    if (variancesSum < lowest) {
+        console.log(`new lowest variance: ${variancesSum}`);
+        lowest = variancesSum;
     }
-    return unallocated + variancesSum;
+    return variancesSum;
 }
 
-/*
-const optimiseAllocations = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, studentTeachers: Map<StudentID, TeacherID[]>, targetStudents: Map<string, number>) => {
-    const orderedLessons = Array.from(mentorLessons, ([,lesson]) => lesson).sort((a, b) => (a.untouchableAllocations + a.studentIDs.length) - (b.untouchableAllocations + b.studentIDs.length));
+const optimiseAllocations = (
+    original: AllocationParameters,
+    targetStudents: Map<string, number>
+): AllocationParameters => {
+    const {mentorLessons, unallocatedAllocationElements} = structuredClone(original);
+
+    const orderedLessons = Array
+        .from(mentorLessons, ([,lesson]) => lesson)
+        .sort((a, b) => mentorLessonAllocationSize(a) - mentorLessonAllocationSize(b));
 
 
     for (let lessonIndex = 0; lessonIndex < orderedLessons.length; lessonIndex++) {
         const lesson = orderedLessons[lessonIndex];
+        const targetSize = targetStudents.get(lesson.grade) ?? 0;
 
-        if (mentorLessonAllocationSize(lesson) >= (targetStudents.get(lesson.grade) ?? 0)) {
+        if (mentorLessonAllocationSize(lesson) >= targetSize) {
             continue;
         }
 
         for (let i = lessonIndex; i < orderedLessons.length; i++) {
-            if (mentorLessonAllocationSize(lesson) > (targetStudents.get(lesson.grade) ?? 0)) {
+            if (mentorLessonAllocationSize(lesson) >= targetSize) {
                 break;
             }
             if (orderedLessons[i].grade != lesson.grade) {
                 continue;
             }
 
-            for (const student of orderedLessons[i].studentIDs) {
-                if (mentorLessonAllocationSize(lesson) >= (targetStudents.get(lesson.grade) ?? 0)) {
+            for (const allocated of orderedLessons[i].allocatedAllocationElements) {
+                if (mentorLessonAllocationSize(lesson) >= targetSize) {
                     break;
                 }
 
-                const possibleTeachers = studentTeachers.get(student)
-                if (!possibleTeachers || possibleTeachers.findIndex(e => e == lesson.teacherID) == -1) {
+                if (allocated.compatibleTeacherIDs.findIndex(e => e == lesson.teacherID) == -1) {
                     continue;
                 }
 
-                lesson.studentIDs.push(student);
-                orderedLessons[i].studentIDs = orderedLessons[i].studentIDs.filter(id => id != student);
+                lesson.allocatedAllocationElements.push(allocated);
+                orderedLessons[i].allocatedAllocationElements = orderedLessons[i].allocatedAllocationElements.filter(elem => elem.id != allocated.id);
+            }
+
+            for (const elem of unallocatedAllocationElements) {
+                if (mentorLessonAllocationSize(lesson) >= targetSize) {
+                    break;
+                }
+
+                if (elem.compatibleTeacherIDs.findIndex(e => e == lesson.teacherID) == -1) {
+                    continue;
+                }
+
+                lesson.allocatedAllocationElements.push(elem);
+                unallocatedAllocationElements.delete(elem);
             }
         }
     }
+    return {
+        mentorLessons: mentorLessons,
+        unallocatedAllocationElements: unallocatedAllocationElements
+    }
 }
- */
 
+const forcefullyAssignAllocationElements = (
+    original: AllocationParameters,
+    targetStudents: Map<string, number>
+): AllocationParameters => {
+    const {mentorLessons, unallocatedAllocationElements} = structuredClone(original);
+
+    const toAllocate = getUnallocatedStudentsSize(unallocatedAllocationElements);
+
+    for (let i = 0; i < toAllocate; i++) {
+
+        for (const [,mentorLesson] of mentorLessons) {
+            const maxSize = (targetStudents.get(mentorLesson.grade) ?? 0) + i;
+
+            if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
+                continue;
+            }
+
+            const elements = Array.from(unallocatedAllocationElements);
+            if (!elements) {
+                continue;
+            }
+            for (const elem of elements) {
+                if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
+                    break;
+                }
+                if (elem.compatibleTeacherIDs.findIndex(t => t == mentorLesson.teacherID) == -1) {
+                    continue;
+                }
+
+                mentorLesson.allocatedAllocationElements.push(elem);
+                unallocatedAllocationElements.delete(elem);
+            }
+        }
+    }
+
+    return {
+        mentorLessons: mentorLessons,
+        unallocatedAllocationElements: unallocatedAllocationElements
+    }
+}
