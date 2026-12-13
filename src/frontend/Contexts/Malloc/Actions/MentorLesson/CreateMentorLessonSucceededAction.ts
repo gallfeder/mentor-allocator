@@ -18,6 +18,15 @@ const createMentorLessonSucceededAction = (state: MallocState, payload: CreateMe
     stateProject.mentorLessons.delete(payload.predictedMentorLessonId);
     stateProject.mentorLessons.set(payload.newMentorLessonId, mentorLesson);
 
+    for (const [studentId, student] of stateProject.students) {
+        if (student.mentorLessonId === payload.predictedMentorLessonId) {
+            stateProject.students.set(studentId, {
+                ...student,
+                mentorLessonId: payload.newMentorLessonId,
+            });
+        }
+    }
+
     const projects: Map<ProjectId, StateProject> = new Map(state.projects);
     projects.set(payload.projectId, stateProject);
 

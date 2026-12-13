@@ -64,7 +64,7 @@ const DragDropProviderComp = (props: Props) => {
             }
         });
 
-        window.electronAPI.allocateStudents(projectId, mentorLessonId, [studentId])
+        window.electronAPI.allocateStudents(projectId, mentorLessonId, studentId)
             .then((r: boolean) => {
                 if (!r) {
                     mallocDispatch!({

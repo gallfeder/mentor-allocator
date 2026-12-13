@@ -1,6 +1,6 @@
 import {MallocState, StateProject} from "../../States/MallocState";
 import {CreateMentorLessonOptimisticPayload} from "../MallocAction";
-import {ProjectId} from "../../../../../shared/types";
+import {ProjectId, Student} from "../../../../../shared/types";
 
 const createMentorLessonOptimisticAction = (state: MallocState, payload: CreateMentorLessonOptimisticPayload): MallocState => {
 
@@ -16,6 +16,17 @@ const createMentorLessonOptimisticAction = (state: MallocState, payload: CreateM
         teacherId: payload.teacherId,
         grade: payload.grade
     });
+
+    for (const studentId of payload.studentIds) {
+        const student: Student | undefined = stateProject.students.get(studentId);
+        if (!student) {
+            continue;
+        }
+        stateProject.students.set(studentId, {
+            ...student, mentorLessonId:
+            payload.predictedMentorLessonId
+        });
+    }
 
     const projects: Map<ProjectId, StateProject> = new Map(state.projects);
     projects.set(payload.projectId, stateProject);

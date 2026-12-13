@@ -31,6 +31,7 @@ export interface AllocStudentsPayload {
 export interface CreateMentorLessonOptimisticPayload {
     projectId: ProjectId,
     predictedMentorLessonId: MentorLessonId,
+    studentIds: StudentId[],
     teacherId: TeacherId,
     day: Day,
     lesson: number,
