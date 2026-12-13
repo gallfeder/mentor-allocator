@@ -89,3 +89,8 @@ export interface StudentGroup {
     studentIDs: StudentID[];
 }
 
+export interface AllocationUnit {
+    id: number;
+    studentIDs: StudentID[];
+    compatibleTeacherIDs: TeacherID[];
+}

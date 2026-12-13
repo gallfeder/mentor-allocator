@@ -1,6 +1,5 @@
-import {Student, StudentID, TeacherID} from "../../../../shared/types";
+import {AllocationUnit, Student, StudentID, TeacherID} from "../../../../shared/types";
 import {
-    AllocationElement,
     AllocationParameters,
     getUnallocatedStudentsSize,
     mentorLessonAllocationSize
@@ -52,7 +51,7 @@ export default function (
         if (!ml) {
             break;
         }
-        const allocatableAllocationElements: AllocationElement[] = getAllocatableAllocationElementsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
+        const allocatableAllocationElements: AllocationUnit[] = getAllocatableAllocationElementsForMentorLesson(ml, Array.from(unallocatedAllocationElements), mentorLessons);
         const elem = allocatableAllocationElements.shift();
         if (!elem) {
             continue;

@@ -1,8 +1,8 @@
-import {MentorLessonID} from "../../../../shared/types";
-import {AllocationElement, ProposedMentorLessonAllocation} from "../shared";
+import {AllocationUnit, MentorLessonID} from "../../../../shared/types";
+import {ProposedMentorLessonAllocation} from "../shared";
 import getPossibleMentorLessonTeachersInGrade from "./getPossibleMentorLessonTeachersInGrade";
 
-export default function (mentorLesson: ProposedMentorLessonAllocation, unallocatedAllocationElements: AllocationElement[], mentorLessons?: Map<MentorLessonID, ProposedMentorLessonAllocation>): AllocationElement[] {
+export default function (mentorLesson: ProposedMentorLessonAllocation, unallocatedAllocationElements: AllocationUnit[], mentorLessons?: Map<MentorLessonID, ProposedMentorLessonAllocation>): AllocationUnit[] {
     const possibleElems = unallocatedAllocationElements.filter(e => e.compatibleTeacherIDs.findIndex(t => t == mentorLesson.teacherID) != -1);
     if (possibleElems.length == 0) {
         return [];

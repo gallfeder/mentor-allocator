@@ -1,10 +1,10 @@
 import {describe, expect, it} from "vitest";
-import getAllocationElements from "./getAllocationElements";
-import {StudentGroup, StudentGroupID, StudentID, TeacherID} from "../../../../shared/types";
+import {StudentGroup, StudentGroupID, StudentID, TeacherID} from "./types";
+import getAllocationUnits from "./getAllocationUnits";
 
 describe('determines allocation elements', () => {
     it('should return none when no students are parsed', () => {
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>(),
             [],
             new Map<StudentID, TeacherID[]>()
@@ -21,7 +21,7 @@ describe('determines allocation elements', () => {
             [4, []]
         ])
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [],
             structuredClone(studentTeachers)
@@ -44,7 +44,7 @@ describe('determines allocation elements', () => {
             [4, []]
         ])
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             null!,
             structuredClone(studentTeachers)
@@ -75,7 +75,7 @@ describe('determines allocation elements', () => {
             [2, [1, 2]]
         ]);
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             Array.from(studentGroups).map(sg => sg[1]),
             structuredClone(studentTeachers)
@@ -100,7 +100,7 @@ describe('determines allocation elements', () => {
             [4, [1, 2 , 4]]
         ]);
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [{ id: 1, studentIDs: [2, 3] }],
             structuredClone(studentTeachers)
@@ -130,7 +130,7 @@ describe('determines allocation elements', () => {
             [4, [1, 2 , 4]]
         ]);
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [
                 { id: 1, studentIDs: [2, 3] },
@@ -166,7 +166,7 @@ describe('determines allocation elements', () => {
             [4, []]
         ])
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [ {id: 1, studentIDs: []} ],
             structuredClone(studentTeachers)
@@ -189,7 +189,7 @@ describe('determines allocation elements', () => {
             [4, []]
         ])
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [ {id: 1, studentIDs: [5, 6]} ],
             structuredClone(studentTeachers)
@@ -212,7 +212,7 @@ describe('determines allocation elements', () => {
             [4, []]
         ])
 
-        const elems = getAllocationElements(
+        const elems = getAllocationUnits(
             new Set<StudentID>([1, 2, 3, 4]),
             [ {id: 1, studentIDs: [4, 5]} ],
             structuredClone(studentTeachers)

@@ -1,9 +1,9 @@
-import {MentorLessonID, Student, StudentID, TeacherID} from "../../../shared/types";
+import {AllocationUnit, MentorLessonID, TeacherID} from "../../../shared/types";
 
 export interface ProposedMentorLessonAllocation {
     mentorLessonID: MentorLessonID;
     teacherID: TeacherID;
-    allocatedAllocationElements: AllocationElement[];
+    allocatedAllocationElements: AllocationUnit[];
     grade: string;
     untouchableAllocations: number;
 }
@@ -19,16 +19,10 @@ export const mentorLessonAllocationSize = (lesson: ProposedMentorLessonAllocatio
 
 export interface AllocationParameters {
     mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>;
-    unallocatedAllocationElements: Set<AllocationElement>;
+    unallocatedAllocationElements: Set<AllocationUnit>;
 }
 
-export const getUnallocatedStudentsSize = (unalloc: Set<AllocationElement>) => unalloc.size == 0 ? 0 : Array.from(unalloc)
+export const getUnallocatedStudentsSize = (unalloc: Set<AllocationUnit>) => unalloc.size == 0 ? 0 : Array.from(unalloc)
     .map(e => e.studentIDs.length)
     .reduce((prev, current) => prev + current);
 
-
-export interface AllocationElement {
-    id: number;
-    studentIDs: StudentID[];
-    compatibleTeacherIDs: TeacherID[];
-}

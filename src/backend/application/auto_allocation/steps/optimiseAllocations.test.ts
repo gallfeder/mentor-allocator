@@ -1,11 +1,10 @@
 import {describe, expect, it} from "vitest";
 import {
-    AllocationElement,
     AllocationParameters,
     mentorLessonAllocationSize,
     ProposedMentorLessonAllocation
 } from "../shared";
-import {MentorLessonID, StudentID, TeacherID} from "../../../../shared/types";
+import {AllocationUnit, MentorLessonID, StudentID, TeacherID} from "../../../../shared/types";
 import optimiseAllocations from "./optimiseAllocations";
 
 const studentsAssignedInGrade = (mentorLessons: Map<MentorLessonID, ProposedMentorLessonAllocation>, grade: string) => {
@@ -21,7 +20,7 @@ const studentsAssignedInGrade = (mentorLessons: Map<MentorLessonID, ProposedMent
         .reduce((p, c) => p + c);
 }
 
-const dummyML = (i: number, allocated?: AllocationElement[], grade?: string): ProposedMentorLessonAllocation => {
+const dummyML = (i: number, allocated?: AllocationUnit[], grade?: string): ProposedMentorLessonAllocation => {
     return {
         allocatedAllocationElements: allocated ?? [],
         grade: grade ?? "EF",
@@ -32,7 +31,7 @@ const dummyML = (i: number, allocated?: AllocationElement[], grade?: string): Pr
 }
 
 let aeCount = 0;
-const dummyAE = (students: StudentID[], teachers: TeacherID[]): AllocationElement => {
+const dummyAU = (students: StudentID[], teachers: TeacherID[]): AllocationUnit => {
     return {
         id: aeCount++,
         studentIDs: students,
@@ -58,21 +57,21 @@ describe('optimise allocations', () => {
     const originalAP: AllocationParameters = {
         mentorLessons: new Map<MentorLessonID, ProposedMentorLessonAllocation>([
             dummyML(1, [
-                dummyAE([1, 2], allocationTeachers.get(0) ?? []),
-                dummyAE([3], allocationTeachers.get(1) ?? [])
+                dummyAU([1, 2], allocationTeachers.get(0) ?? []),
+                dummyAU([3], allocationTeachers.get(1) ?? [])
             ]), // 4
             dummyML(2, [
-                dummyAE([4], allocationTeachers.get(2) ?? []),
+                dummyAU([4], allocationTeachers.get(2) ?? []),
             ]), // 3
             dummyML(3, [
-                dummyAE([5], allocationTeachers.get(3) ?? []),
-                dummyAE([6], allocationTeachers.get(4) ?? [])
+                dummyAU([5], allocationTeachers.get(3) ?? []),
+                dummyAU([6], allocationTeachers.get(4) ?? [])
             ]), // 5
             dummyML(0, [
-                dummyAE([7], allocationTeachers.get(5) ?? []),
+                dummyAU([7], allocationTeachers.get(5) ?? []),
             ], "Q1") // 5
         ].map(ml => [ml.mentorLessonID, ml])),
-        unallocatedAllocationElements: new Set<AllocationElement>(),
+        unallocatedAllocationElements: new Set<AllocationUnit>(),
     }
     const targetStudentsPerLesson: Map<string, number> = new Map<string, number>([["EF", 4], ["Q1", 1]]);
 
@@ -173,7 +172,7 @@ describe('optimise allocations', () => {
     it('should not assign unassignable allocation elements', () => {
         const optimised = optimiseAllocations({
             mentorLessons: originalAP.mentorLessons,
-            unallocatedAllocationElements: new Set<AllocationElement>([dummyAE([8], [])])
+            unallocatedAllocationElements: new Set<AllocationUnit>([dummyAU([8], [])])
         }, targetStudentsPerLesson);
 
         expect(optimised.unallocatedAllocationElements.size).toBe(1);
@@ -182,7 +181,7 @@ describe('optimise allocations', () => {
     it('should add unallocated allocation elements if possible', () => {
         const optimised = optimiseAllocations({
             mentorLessons: originalAP.mentorLessons,
-            unallocatedAllocationElements: new Set<AllocationElement>([dummyAE([8], allocationTeachers.get(6) ?? [])])
+            unallocatedAllocationElements: new Set<AllocationUnit>([dummyAU([8], allocationTeachers.get(6) ?? [])])
         }, targetStudentsPerLesson);
 
         expect(optimised.unallocatedAllocationElements.size).toBe(0);
@@ -191,7 +190,7 @@ describe('optimise allocations', () => {
     it('should not allocate across grades', () => {
         const optimised = optimiseAllocations({
             mentorLessons: originalAP.mentorLessons,
-            unallocatedAllocationElements: new Set<AllocationElement>([dummyAE([8], [0])])
+            unallocatedAllocationElements: new Set<AllocationUnit>([dummyAU([8], [0])])
         }, targetStudentsPerLesson);
 
         expect(optimised.unallocatedAllocationElements.size).toBe(1);

@@ -1,10 +1,9 @@
-import {StudentGroup, StudentID, TeacherID} from "../../../../shared/types";
-import {AllocationElement} from "../shared";
+import {AllocationUnit, StudentGroup, StudentID, TeacherID} from "./types";
 
-export default function (includedStudents: Set<StudentID>, studentGroups: StudentGroup[], studentTeachers: Map<StudentID, TeacherID[]>): AllocationElement[] {
+export default function (includedStudents: Set<StudentID>, studentGroups: StudentGroup[], studentTeachers: Map<StudentID, TeacherID[]>): AllocationUnit[] {
     const unassignedStudents = new Set<StudentID>(includedStudents);
     const assignedStudents = new Set<StudentID>();
-    const elems: AllocationElement[] = [];
+    const elems: AllocationUnit[] = [];
     let n = 0;
 
     for (const group of (studentGroups ?? [])) {
@@ -19,7 +18,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
             continue;
         }
 
-        let elem: AllocationElement = {
+        let elem: AllocationUnit = {
             id: n++,
             studentIDs: [],
             compatibleTeacherIDs: studentTeachers.get(group.studentIDs[0]) ?? [],
