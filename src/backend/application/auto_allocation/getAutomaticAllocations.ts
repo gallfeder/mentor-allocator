@@ -1,25 +1,17 @@
-import {Project, Student, StudentID} from "../../../shared/types";
+import {Project} from "../../../shared/types";
 import {StudentAllocation} from "../../shared/internal_types";
 import {
-    AllocationElement,
     AllocationParameters, getUnallocatedStudentsSize,
 } from "./shared";
 import formatDataForAutomaticAllocation from "./helpers/formatDataForAutomaticAllocation";
 import getAllocationsFromProposedMentorLessons from "./helpers/getAllocationsFromProposedMentorLessons";
-import getAllocationElements from "./helpers/getAllocationElements";
 import getAllocationVariance from "./helpers/getAllocationVariance";
 import optimiseAllocations from "./steps/optimiseAllocations";
 import fillUnallocatedToAllocations from "./steps/fillUnallocatedToAllocations";
 import initialAllocations from "./steps/initialAllocations";
 
-
 export default function (project: Project): StudentAllocation[] {
-    // TODO: move everything to formatDataForAutomaticAllocation and get rid of unused data returns
-    const {studentTeachers, unallocatedStudents, targetStudentsPerLesson, mentorLessons} = formatDataForAutomaticAllocation(project);
-    const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
-
-    const allocationElements = getAllocationElements(unallocatedStudents, project.studentGroups, studentTeachers);
-    const unallocatedAllocationElements: Set<AllocationElement> = new Set<AllocationElement>(allocationElements);
+    const {mentorLessons, unallocatedAllocationElements, students, targetStudentsPerLesson} = formatDataForAutomaticAllocation(project);
 
     const original: AllocationParameters = initialAllocations({mentorLessons, unallocatedAllocationElements}, targetStudentsPerLesson, students);
 
@@ -30,10 +22,10 @@ export default function (project: Project): StudentAllocation[] {
 
     const statText = `(Initial: ${originalVariance} variance & ${getUnallocatedStudentsSize(original.unallocatedAllocationElements)} unallocated; Optimised: ${optimisedVariance} variance & ${getUnallocatedStudentsSize(optimised.unallocatedAllocationElements)} unallocated)`;
 
-    if (unallocatedAllocationElements.size == 0) {
+    if (original.unallocatedAllocationElements.size == 0) {
         if (originalVariance < optimisedVariance) {
             console.info(`Auto alloc done: Taking initially calculated allocation due to its lower variance. ${statText}`);
-            return getAllocationsFromProposedMentorLessons(mentorLessons);
+            return getAllocationsFromProposedMentorLessons(original.mentorLessons);
         } else {
             console.info(`Auto alloc done: Taking optimised allocation due to its lower variance. ${statText}`);
             return getAllocationsFromProposedMentorLessons(optimised.mentorLessons);

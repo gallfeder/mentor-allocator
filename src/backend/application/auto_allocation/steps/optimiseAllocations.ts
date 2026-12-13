@@ -19,7 +19,7 @@ export default function (
             continue;
         }
 
-        for (let i = lessonIndex; i < orderedLessons.length; i++) {
+        for (let i = lessonIndex + 1; i < orderedLessons.length; i++) {
             if (mentorLessonAllocationSize(lesson) >= targetSize) {
                 break;
             }
@@ -28,8 +28,8 @@ export default function (
             }
 
             for (const allocated of orderedLessons[i].allocatedAllocationElements) {
-                if (mentorLessonAllocationSize(lesson) >= targetSize) {
-                    break;
+                if (mentorLessonAllocationSize(lesson) + allocated.studentIDs.length > targetSize) {
+                    continue;
                 }
 
                 if (allocated.compatibleTeacherIDs.findIndex(e => e == lesson.teacherID) == -1) {

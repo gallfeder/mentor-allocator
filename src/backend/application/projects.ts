@@ -287,8 +287,6 @@ export const automaticallyAllocateStudents = async (prID: ProjectID): Promise<St
         return proj.students;
     }
 
-    // TODO: check that these allocations are also possible
-
     for (const r of recommendations) {
         const student = proj.students.find(s => s.id == r.student);
         if (!student) {

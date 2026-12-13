@@ -1,6 +1,11 @@
-import {FormattedData, ProposedMentorLessonAllocation} from "../shared";
-import {MentorLessonID, Project, StudentID} from "../../../../shared/types";
-import getStudentDataFromCourses from "./getStudentDataFromCourses";
+import {AllocationElement, AllocationParameters, ProposedMentorLessonAllocation} from "../shared";
+import {MentorLessonID, Project, Student, StudentID, TeacherID} from "../../../../shared/types";
+import getAllocationElements from "./getAllocationElements";
+
+interface FormattedData extends AllocationParameters {
+    targetStudentsPerLesson: Map<string, number>
+    students: Map<StudentID, Student>
+}
 
 export default function (project: Project): FormattedData {
     const mentorLessons = new Map<MentorLessonID, ProposedMentorLessonAllocation>(project.mentorLessons.map(m => [
@@ -33,8 +38,27 @@ export default function (project: Project): FormattedData {
             Math.ceil(project.students.filter(s => s.grade == grade).length / project.mentorLessons.filter(s => s.grade == grade).length)
         ])
     );
-    const {studentTeachers, teacherStudents} = getStudentDataFromCourses(project.courses, unallocatedStudents);
 
+    const studentTeachers = new Map<StudentID, TeacherID[]>();
+
+    for (const course of project.courses) {
+        if (course.students.length == 0) {
+            continue;
+        }
+
+        for (const sID of course.students) {
+            if (!unallocatedStudents.has(sID)) {
+                continue;
+            }
+
+            const st = studentTeachers.get(sID);
+            if (!st) {
+                studentTeachers.set(sID, [course.teacher]);
+            } else {
+                st.push(course.teacher);
+            }
+        }
+    }
 
     for (const student of unallocatedStudents) {
         const teacherIDs = studentTeachers.get(student);
@@ -43,11 +67,16 @@ export default function (project: Project): FormattedData {
         }
     }
 
+    const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
+
+    const allocationElements = getAllocationElements(unallocatedStudents, project.studentGroups, studentTeachers);
+    const unallocatedAllocationElements: Set<AllocationElement> = new Set<AllocationElement>(allocationElements);
+
+
     return {
-        mentorLessons,
-        unallocatedStudents,
-        targetStudentsPerLesson,
-        studentTeachers,
-        teacherStudents,
+        mentorLessons: mentorLessons,
+        unallocatedAllocationElements: unallocatedAllocationElements,
+        students: students,
+        targetStudentsPerLesson: targetStudentsPerLesson
     };
 }
