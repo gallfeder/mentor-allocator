@@ -1,46 +1,14 @@
-.create-mentor-modal {
+.mentor-lesson-create {
     display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-
-    .general-information-section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-
-        .teacher-selector {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-    }
-
-    .time-information-section {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-
-        .section-field {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-    }
-}
-
-.create-mentor-modal-footer {
-    display: flex;
-    gap: 1rem;
-}
-
-.modal-section-header {
-    width: 100%;
-    display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 12px;
+    height: fit-content !important;
 
-    .section-title {
-        margin: 0;
-        white-space: nowrap;
+    p {
+        font-size: xx-large;
     }
+}
+
+.mentor-lesson-create:hover {
+    background-color: var(--bg-xx-light);
 }

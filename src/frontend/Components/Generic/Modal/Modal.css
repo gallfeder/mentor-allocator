@@ -67,6 +67,11 @@
         height: calc(100vh - 200px);
     }
 
+    .modal-x-medium {
+        width: 850px;
+        height: 650px;
+    }
+
     .modal-medium {
         width: 750px;
         height: 550px;

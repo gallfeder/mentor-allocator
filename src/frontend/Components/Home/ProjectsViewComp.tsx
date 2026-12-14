@@ -1,6 +1,6 @@
 import { useEffect } from "react";
-import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../Contexts/Malloc/States/Hooks";
+import {MallocState, StateProject} from "../../Contexts/Malloc/States/MallocState";
 import {ProjectOverview} from "../../../shared/types";
 import ProjectCardComp from "./ProjectCardComp";
 import "./Home.css";

@@ -1,7 +1,7 @@
 import {ReactNode, useReducer} from "react";
 import MallocReducer from "./MallocReducer";
 import {MallocDefaultState} from "./MallocState";
-import {MallocDispatchContext, MallocStateContext} from "../../Contexts/Malloc/MallocStateContext";
+import {MallocDispatchContext, MallocStateContext} from "../MallocStateContext";
 
 const MallocStateProvider = (props: { children: ReactNode }) => {
 

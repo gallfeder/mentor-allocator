@@ -1,12 +1,12 @@
 import {GetTranslatedSignature} from "../../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../../Contexts/Language/Hooks";
-import {MallocState, StateProject} from "../../../../../Models/States/MallocState";
-import {useMallocDispatch, useMallocState} from "../../../../../Models/States/Hooks";
+import {MallocState, StateProject} from "../../../../../Contexts/Malloc/States/MallocState";
+import {useMallocDispatch, useMallocState} from "../../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {ProjectId, StudentGroup, StudentGroupId, StudentId} from "../../../../../../shared/types";
 import StudentGroupComp from "./StudentGroupComp";
 import {useState} from "react";
-import StudentGroupStudentsSelectorComp from "./StudentGroupStudentsSelectorComp";
+import StudentsSelectorComp from "../../../../Generic/Students/Selector/StudentsSelectorComp";
 
 const StudentGroupsSettingsTabComp = () => {
 
@@ -67,8 +67,9 @@ const StudentGroupsSettingsTabComp = () => {
                 </div>
             </div>
 
-            { isCreating && <StudentGroupStudentsSelectorComp onAllocate={createStudentGroup} selectedStudentIds={[]}
-                                                              onClosed={() => setIsCreating(false)} type="create"/> }
+            { isCreating && <StudentsSelectorComp onAllocate={createStudentGroup} selectedStudentIds={[]}
+                                                  onClosed={() => setIsCreating(false)}
+                                                  allocateText={getTranslated("student_groups.create")} headerText={getTranslated("student_groups.create")}/> }
         </div>
     )
 

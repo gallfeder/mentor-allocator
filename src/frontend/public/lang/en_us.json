@@ -55,7 +55,7 @@
         "type_lesson_grid": "Mentor lesson grid"
     },
     "mentor_lessons": {
-        "header": "Create mentor lesson",
+        "header": "Mentor lesson",
         "create": "Create lesson"
     },
     "student_groups": {
@@ -74,7 +74,12 @@
         "file_path": "File path",
         "no_path_chosen": "No path chosen"
     },
+    "confirmation": {
+        "delete_header": "Confirm deletion",
+        "delete_mentor_lesson": "Upon confirming this action, this mentor lesson will be permanently deleted. Students assigned this lesson will be unallocated. This action is irreversible."
+    },
     "students": {
+        "students": "Students",
         "unallocated_header": "Unallocated students",
         "name": "Students name",
         "illegal_allocate": "The student does not share a course with this teacher. Do you still want to allocate the student?",
@@ -83,8 +88,10 @@
     "actions": {
         "open_file": "Open file",
         "automatically_allocate": "Automatically allocate",
+        "delete": "Delete",
         "cancel": "Cancel",
         "export": "Export",
+        "save_changes": "Save changes",
         "choose_destination": "Choose destination",
         "confirm_action": "Confirm your action",
         "confirm": "Confirm",

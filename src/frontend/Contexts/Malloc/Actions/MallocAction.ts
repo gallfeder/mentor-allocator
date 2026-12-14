@@ -1,11 +1,11 @@
 import {
-    Day,
+    Day, MentorLesson,
     MentorLessonId,
     Project,
     ProjectId,
     ProjectOverview,
     Student, StudentGroupId,
-    StudentId,
+    StudentId, TeacherID,
     TeacherId
 } from "../../../../shared/types";
 
@@ -25,12 +25,13 @@ export interface RenameProjectPayload {
 export interface AllocStudentsPayload {
     projectId: ProjectId,
     mentorLessonId: MentorLessonId,
-    students: StudentId[]
+    studentIds: StudentId[]
 }
 
 export interface CreateMentorLessonOptimisticPayload {
     projectId: ProjectId,
     predictedMentorLessonId: MentorLessonId,
+    studentIds: StudentId[],
     teacherId: TeacherId,
     day: Day,
     lesson: number,
@@ -46,6 +47,20 @@ export interface CreateMentorLessonSucceededPayload {
 export interface SetStudentsPayload {
     projectId: ProjectId,
     students: Student[]
+}
+
+export interface OverrideMentorLessonPayload {
+    projectId: ProjectId,
+    mentorLessonId: MentorLessonId,
+    mentorLesson: MentorLesson
+}
+
+export interface EditMentorLessonPayload {
+    projectId: ProjectId,
+    mentorLessonId: MentorLessonId,
+    day?: Day;
+    lesson?: number;
+    teacherId?: TeacherID;
 }
 
 export interface DeleteMentorLessonPayload {
@@ -84,6 +99,9 @@ export type MallocAction =
     { type: "CREATE_MENTOR_LESSON_OPTIMISTIC", payload: CreateMentorLessonOptimisticPayload } |
     { type: "CREATE_MENTOR_LESSON_SUCCEEDED", payload: CreateMentorLessonSucceededPayload } |
     { type: "CREATE_MENTOR_LESSON_FAILED", payload: DeleteMentorLessonPayload } |
+    { type: "OVERRIDE_MENTOR_LESSON", payload: OverrideMentorLessonPayload } |
+    { type: "EDIT_MENTOR_LESSON", payload: EditMentorLessonPayload } |
+    { type: "DELETE_MENTOR_LESSON", payload: DeleteMentorLessonPayload } |
 
     { type: "SET_STUDENTS", payload: SetStudentsPayload } |
 

@@ -1,5 +1,5 @@
 import {createContext, Dispatch} from "react";
-import {MallocDefaultState, MallocState} from "../../Models/States/MallocState";
+import {MallocDefaultState, MallocState} from "./States/MallocState";
 import {MallocAction} from "./Actions/MallocAction";
 
 export const MallocStateContext = createContext<MallocState>(MallocDefaultState);

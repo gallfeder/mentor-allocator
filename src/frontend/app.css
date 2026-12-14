@@ -105,19 +105,11 @@ p.tag {
     border-radius: 8px;
     padding: 6px;
     color: var(--text-color);
+    text-align: center;
 }
 
 p.tag.small {
     padding: 3px;
-}
-
-select {
-    background-color: var(--bg-xx-light);
-    color: var(--text-color);
-    border-radius: 6px;
-    border: 1px solid var(--border-color);
-    padding: 8px;
-    flex: 1;
 }
 
 .icon {
@@ -149,6 +141,15 @@ hr.line {
     }
 }
 
+select {
+    background-color: var(--bg-xx-light);
+    color: var(--text-color);
+    border-radius: 6px;
+    border: 1px solid var(--border-color);
+    padding: 8px;
+    flex: 1;
+}
+
 @supports (appearance: base-select) {
     select,
     ::picker(select) {
@@ -156,7 +157,7 @@ hr.line {
     }
 
     ::picker(select) {
-        background-color: var(--bg-x-light);
+        background-color: var(--bg-xx-light);
         border: 1px solid var(--border-color);
         border-radius: 8px;
         padding: 4px

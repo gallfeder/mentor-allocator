@@ -55,7 +55,7 @@
         "type_lesson_grid": "Mentorenstundenplan"
     },
     "mentor_lessons": {
-        "header": "Mentorenstunde erstellen",
+        "header": "Mentorenstunde",
         "create": "Stunde erstellen"
     },
     "student_groups": {
@@ -74,7 +74,12 @@
         "file_path": "Dateipfad",
         "no_path_chosen": "Kein Pfad ausgewählt"
     },
+    "confirmation": {
+        "delete_header": "Löschen bestätigen",
+        "delete_mentor_lesson": "Wenn du diese Aktion bestätigt, wird die Mentorenstunde permanent gelöscht. Zugewiesene Schüler sind danach keiner Stunde mehr zugewiesen. Diese Aktion kann nicht rückgängig gemacht werden."
+    },
     "students": {
+        "students": "Schüler",
         "unallocated_header": "Nicht zugewiesene Schüler",
         "name": "Schülername",
         "illegal_allocate": "Der Schüler hat keinen Kurs bei diesem Lehrer. Möchtest du diesen der Mentorenstunde trotzdem zuweisen?",
@@ -83,8 +88,10 @@
     "actions": {
         "open_file": "Datei öffnen",
         "automatically_allocate": "Automatisch zuweisen",
+        "delete": "Löschen",
         "cancel": "Abbrechen",
         "export": "Exportieren",
+        "save_changes": "Änderungen speichern",
         "choose_destination": "Ziel auswählen",
         "confirm_action": "Bestätige deine Aktion",
         "confirm": "Bestätigen",

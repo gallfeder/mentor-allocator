@@ -1,6 +1,6 @@
 import {HashRouter, Route, Routes} from "react-router-dom";
 import ProjectHomepage from "./Pages/Home/ProjectHomepage";
-import MallocStateProvider from "./Models/States/MallocStateProvider";
+import MallocStateProvider from "./Contexts/Malloc/States/MallocStateProvider";
 import "./app.css"
 import ProjectPage from "./Pages/Project/ProjectPage";
 import DragDropProviderComp from "./Contexts/Dnd/DragDropProviderComp";

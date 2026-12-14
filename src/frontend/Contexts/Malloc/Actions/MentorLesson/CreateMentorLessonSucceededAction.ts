@@ -1,4 +1,4 @@
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {MallocState, StateProject} from "../../States/MallocState";
 import {CreateMentorLessonSucceededPayload} from "../MallocAction";
 import {MentorLesson, ProjectId} from "../../../../../shared/types";
 
@@ -17,6 +17,15 @@ const createMentorLessonSucceededAction = (state: MallocState, payload: CreateMe
     mentorLesson.id = payload.newMentorLessonId;
     stateProject.mentorLessons.delete(payload.predictedMentorLessonId);
     stateProject.mentorLessons.set(payload.newMentorLessonId, mentorLesson);
+
+    for (const [studentId, student] of stateProject.students) {
+        if (student.mentorLessonId === payload.predictedMentorLessonId) {
+            stateProject.students.set(studentId, {
+                ...student,
+                mentorLessonId: payload.newMentorLessonId,
+            });
+        }
+    }
 
     const projects: Map<ProjectId, StateProject> = new Map(state.projects);
     projects.set(payload.projectId, stateProject);

@@ -1,4 +1,4 @@
-import {MallocState, StateProject} from "../../../../Models/States/MallocState";
+import {MallocState, StateProject} from "../../States/MallocState";
 import {AllocStudentsPayload} from "../MallocAction";
 import {ProjectId, Student, StudentId} from "../../../../../shared/types";
 
@@ -10,7 +10,7 @@ const AllocStudentsAction = (state: MallocState, payload: AllocStudentsPayload):
     }
 
     const students: Map<StudentId, Student> = new Map(stateProject.students);
-    for (const studentId of payload.students) {
+    for (const studentId of payload.studentIds) {
         const student: Student | undefined = students.get(studentId);
         if (!student) {
             continue;

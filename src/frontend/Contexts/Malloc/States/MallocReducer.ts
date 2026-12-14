@@ -1,19 +1,21 @@
 import {MallocState} from "./MallocState";
-import {MallocAction} from "../../Contexts/Malloc/Actions/MallocAction";
-import initProjectsAction from "../../Contexts/Malloc/Actions/Projects/InitProjectsAction";
-import initProjectAction from "../../Contexts/Malloc/Actions/Projects/InitProjectAction";
-import allocStudentsAction from "../../Contexts/Malloc/Actions/MentorLesson/AllocStudentsAction";
-import createMentorLessonOptimisticAction from "../../Contexts/Malloc/Actions/MentorLesson/CreateMentorLessonOptimisticAction";
+import {MallocAction} from "../Actions/MallocAction";
+import initProjectsAction from "../Actions/Projects/InitProjectsAction";
+import initProjectAction from "../Actions/Projects/InitProjectAction";
+import allocStudentsAction from "../Actions/MentorLesson/AllocStudentsAction";
+import createMentorLessonOptimisticAction from "../Actions/MentorLesson/CreateMentorLessonOptimisticAction";
 import createMentorLessonSucceededAction
-    from "../../Contexts/Malloc/Actions/MentorLesson/CreateMentorLessonSucceededAction";
-import deleteMentorLessonAction from "../../Contexts/Malloc/Actions/MentorLesson/DeleteMentorLessonAction";
-import setStudentsAction from "../../Contexts/Malloc/Actions/Students/SetStudentsAction";
-import renameProjectAction from "../../Contexts/Malloc/Actions/Projects/RenameProjectAction";
-import createStudentsGroupOptimisticAction from "../../Contexts/Malloc/Actions/StudentGroups/CreateStudentsGroupOptimisticAction";
-import deleteStudentsGroupAction from "../../Contexts/Malloc/Actions/StudentGroups/DeleteStudentsGroupAction";
+    from "../Actions/MentorLesson/CreateMentorLessonSucceededAction";
+import deleteMentorLessonAction from "../Actions/MentorLesson/DeleteMentorLessonAction";
+import setStudentsAction from "../Actions/Students/SetStudentsAction";
+import renameProjectAction from "../Actions/Projects/RenameProjectAction";
+import createStudentsGroupOptimisticAction from "../Actions/StudentGroups/CreateStudentsGroupOptimisticAction";
+import deleteStudentsGroupAction from "../Actions/StudentGroups/DeleteStudentsGroupAction";
 import createStudentsGroupSucceededAction
-    from "../../Contexts/Malloc/Actions/StudentGroups/CreateStudentsGroupSucceededAction";
-import setStudentsInStudentsGroup from "../../Contexts/Malloc/Actions/StudentGroups/SetStudentsInStudentsGroup";
+    from "../Actions/StudentGroups/CreateStudentsGroupSucceededAction";
+import setStudentsInStudentsGroup from "../Actions/StudentGroups/SetStudentsInStudentsGroup";
+import overrideMentorLessonAction from "../Actions/MentorLesson/overrideMentorLessonAction";
+import editMentorLessonAction from "../Actions/MentorLesson/editMentorLessonAction";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -29,6 +31,12 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
         case "CREATE_MENTOR_LESSON_SUCCEEDED":
             return createMentorLessonSucceededAction(state, action.payload);
         case "CREATE_MENTOR_LESSON_FAILED":
+            return deleteMentorLessonAction(state, action.payload);
+        case "OVERRIDE_MENTOR_LESSON":
+            return overrideMentorLessonAction(state, action.payload);
+        case "EDIT_MENTOR_LESSON":
+            return editMentorLessonAction(state, action.payload);
+        case "DELETE_MENTOR_LESSON":
             return deleteMentorLessonAction(state, action.payload);
         case "SET_STUDENTS":
             return setStudentsAction(state, action.payload);

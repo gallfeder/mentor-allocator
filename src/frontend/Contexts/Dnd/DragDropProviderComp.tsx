@@ -1,8 +1,8 @@
 import {DragDropProvider} from "@dnd-kit/react";
 import {matchPath, useLocation} from "react-router-dom";
-import {useMallocDispatch, useMallocState} from "../../Models/States/Hooks";
+import {useMallocDispatch, useMallocState} from "../Malloc/States/Hooks";
 import {MentorLessonId, ProjectId, Student, StudentId} from "../../../shared/types";
-import {MallocState, StateProject} from "../../Models/States/MallocState";
+import {MallocState, StateProject} from "../Malloc/States/MallocState";
 import {isValidMentorLessonForStudent} from "../../Helpers/studentsHelpers";
 import {useState} from "react";
 import ConfirmationModal from "../../Components/Generic/Modal/ConfirmationModal";
@@ -48,9 +48,9 @@ const DragDropProviderComp = (props: Props) => {
             const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
 
             if (isValidMentorLessonForStudent(stateProject, student, mentorLessonId)) {
-                allocateStudent(mentorLessonId, oldMentorLessonId, source.id);
+                allocateStudent(mentorLessonId, oldMentorLessonId, Number(source.id));
             } else {
-                setIllegalStudentDropInformation({ studentId: source.id, mentorLessonId: mentorLessonId });
+                setIllegalStudentDropInformation({ studentId: Number(source.id), mentorLessonId: Number(mentorLessonId) });
             }
         }
     }
@@ -60,7 +60,7 @@ const DragDropProviderComp = (props: Props) => {
             type: "ALLOC_STUDENTS", payload: {
                 projectId: projectId,
                 mentorLessonId: mentorLessonId,
-                students: [studentId]
+                studentIds: [studentId]
             }
         });
 
@@ -71,7 +71,7 @@ const DragDropProviderComp = (props: Props) => {
                         type: "ALLOC_STUDENTS", payload: {
                             projectId: projectId,
                             mentorLessonId: oldMentorLessonId,
-                            students: [studentId]
+                            studentIds: [studentId]
                         }
                     })
                 }
