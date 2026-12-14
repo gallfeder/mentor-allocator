@@ -10,20 +10,24 @@ export interface SelectorProps {
     setSelectedStudentIds: Dispatch<SetStateAction<StudentId[]>>;
 }
 
-const MentorLessonStudentComp = ({ student, selectedStudentIds, setSelectedStudentIds }: SelectorProps) => {
+const MentorLessonStudentComp = (props: SelectorProps) => {
 
     const { projectId } = useParams();
     const mallocState: MallocState = useMallocState();
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
-    const mentorLesson: MentorLesson | undefined = stateProject?.mentorLessons.get(student.mentorLessonId);
+    const mentorLesson: MentorLesson | undefined = stateProject?.mentorLessons.get(props.student.mentorLessonId);
     const mentorTeacher: Teacher | undefined = stateProject?.teachers.get(mentorLesson?.teacherId ?? -1);
 
-    const isSelected: boolean = selectedStudentIds.includes(student.id);
+    const mentorLessonStudentsCount: number = Array.from(stateProject?.students.values() ?? []).reduce((count: number, student: Student) => {
+        return count + Number(student.mentorLessonId === props.student.mentorLessonId);
+    }, 0);
+
+    const isSelected: boolean = props.selectedStudentIds.includes(props.student.id);
 
     function toggleSelection() {
-        setSelectedStudentIds((previous: StudentId[]) => {
-            return previous.includes(student.id) ? previous.filter((id: StudentId) => id !== student.id) : [...previous, student.id]
+        props.setSelectedStudentIds((previous: StudentId[]) => {
+            return previous.includes(props.student.id) ? previous.filter((id: StudentId) => id !== props.student.id) : [...previous, props.student.id]
         });
     }
 
@@ -32,8 +36,8 @@ const MentorLessonStudentComp = ({ student, selectedStudentIds, setSelectedStude
             <input type="checkbox" checked={isSelected} onChange={toggleSelection}/>
 
             <div onClick={toggleSelection} className="student-information">
-                { mentorTeacher ? <p className="tag">{mentorTeacher.shorthand}</p> : <p/> }
-                <p>{student.surname}, {student.name}</p>
+                { mentorTeacher ? <p className="tag">{mentorTeacher.shorthand} ⦁ {mentorLessonStudentsCount}</p> : <p/> }
+                <p>{props.student.surname}, {props.student.name}</p>
             </div>
         </div>
     )
