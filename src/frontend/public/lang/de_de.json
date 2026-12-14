@@ -9,10 +9,10 @@
             "header": "Projekteinstellungen",
             "student_groups": {
                 "header": "Pädagogische Gruppen",
-                "description": "Pädagogische Gruppen legen fest, dass dessen Mitglieder stets der selben Mentorenstunde zugewiesen werden. Automatische Zuweisung wird die Gruppe nicht trennen. Bei einer manuellen Zuweisung wider dieser Regel folgt eine Warnung."
+                "description": "Pädagogische Gruppen legen fest, dass deren Mitglieder stets derselben Mentorenstunde zugewiesen werden. Eine automatische Zuweisung zu unterschiedlichen Mentorenstunden ist nicht möglich. Bei einer manuellen Zuweisung entgegen dieser Regel erscheint eine Warnung."
             }
         },
-        "name_override": "Abweichender Projektname",
+        "name_override": "Alternativer Projektname",
         "create": "Projekt erstellen",
         "export": "Projekt exportieren",
         "types": {
@@ -23,29 +23,29 @@
         },
         "import": {
             "header": "Importtyp auswählen",
-            "students_grade": "Jahrgangsstufe",
+            "students_grade": "Zugewiesene Jahrgangsstufe",
             "separators": {
-                "header": "Trennzeichen",
+                "header": "Abweichende Trennzeichen",
                 "courses_separator": "Trennzeichen zwischen Kursen",
-                "student_courses_separator": "Trennzeichen zwischen Schülerkursen"
+                "student_courses_separator": "Trennzeichen zwischen Schülerkurszuweisungen"
             }
         },
         "courses": "Kurse",
-        "student_courses": "Schülerkurse",
+        "student_courses": "Schülerkurszuweisungen",
         "loading": "Projekt wird geladen"
     },
     "export": {
         "type": "Exporttyp",
         "types": {
             "project_file": "Projektdatei",
-            "pdf_list": "PDF Liste",
-            "pdf_checkgrid": "PDF Kontrolltabelle"
+            "pdf_list": "PDF-Liste",
+            "pdf_checkgrid": "PDF-Kontrollraster"
         },
-        "open_file_location_on_complete": "Datei öffnen nach Export",
-        "lean_export": "Schlank exportieren",
+        "open_file_location_on_complete": "Speicherort nach dem Export öffnen",
+        "lean_export": "Unnötige Daten nicht exportieren",
         "grades_filter": "Jahrgangsstufenfilter",
-        "teacher_filters": "Lehrkraftfilter",
-        "include_title_page": "Titelseite einschließen",
+        "teacher_filters": "Lehrkräftefilter",
+        "include_title_page": "Titelseite erstellen",
         "connect_extra_rows": "Zusätzliche Zeilen verbinden",
         "phases_bounds": "Phasengrenzen",
         "phases_name_override": "Phasenbezeichnung",
@@ -56,19 +56,19 @@
     },
     "mentor_lessons": {
         "header": "Mentorenstunde",
-        "create": "Stunde erstellen"
+        "create": "Mentorenstunde erstellen"
     },
     "student_groups": {
         "create": "Pädagogische Gruppe erstellen",
-        "edit_students": "Schüler editieren"
+        "edit_students": "Schüler bearbeiten"
     },
     "general": {
         "general_information": "Allgemeine Informationen",
-        "advanced": "Fortgeschritten",
+        "advanced": "Erweiterte Einstellungen",
         "teacher": "Lehrkraft",
         "time": "Uhrzeit",
         "day": "Wochentag",
-        "unspecified": "Nicht angegeben",
+        "unspecified": "Nicht festgelegt",
         "lesson": "Unterrichtsstunde",
         "destination": "Ziel",
         "file_path": "Dateipfad",
@@ -76,14 +76,14 @@
     },
     "confirmation": {
         "delete_header": "Löschen bestätigen",
-        "delete_mentor_lesson": "Wenn du diese Aktion bestätigt, wird die Mentorenstunde permanent gelöscht. Zugewiesene Schüler sind danach keiner Stunde mehr zugewiesen. Diese Aktion kann nicht rückgängig gemacht werden."
+        "delete_mentor_lesson": "Wenn du diese Aktion bestätigst, wird die Mentorenstunde dauerhaft gelöscht. Zugewiesene Schüler verlieren dadurch ihre Zuweisung. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "students": {
         "students": "Schüler",
         "unallocated_header": "Nicht zugewiesene Schüler",
-        "name": "Schülername",
-        "illegal_allocate": "Der Schüler hat keinen Kurs bei diesem Lehrer. Möchtest du diesen der Mentorenstunde trotzdem zuweisen?",
-        "irregular_allocation": "Irreguläre Zuweisung"
+        "name": "Name des Schülers",
+        "illegal_allocate": "Der Schüler hat keinen Kurs bei dieser Lehrkraft. Möchtest du den Schüler trotzdem der Mentorenstunde zuweisen?",
+        "irregular_allocation": "Ungewöhnliche Zuweisung"
     },
     "actions": {
         "open_file": "Datei öffnen",
@@ -92,8 +92,8 @@
         "cancel": "Abbrechen",
         "export": "Exportieren",
         "save_changes": "Änderungen speichern",
-        "choose_destination": "Ziel auswählen",
-        "confirm_action": "Bestätige deine Aktion",
+        "choose_destination": "Speicherort auswählen",
+        "confirm_action": "Aktion bestätigen",
         "confirm": "Bestätigen",
         "allocate": "Zuweisen"
     },
