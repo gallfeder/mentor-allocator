@@ -14,14 +14,18 @@
     border-radius: 4px;
     border: 1px solid var(--border-color);
 
+    .actions {
+        display: flex;
+        align-items: center;
+    }
+
     .action-icons {
         display: flex;
         gap: 0.2rem;
         align-items: center;
 
         .remove-student {
-            opacity: 0.0;
-            transition: opacity 0.2s;
+            display: none;
         }
     }
 }
@@ -38,7 +42,7 @@
 
 .student-card:hover {
     .remove-student {
-        opacity: 1.0;
+        display: block;
     }
 }
 

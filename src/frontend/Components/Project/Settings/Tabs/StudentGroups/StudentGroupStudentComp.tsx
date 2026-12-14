@@ -1,7 +1,7 @@
 import {Student, StudentId} from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
-import deleteIcon from "../../../../../public/trashcan.svg";
+import removeIcon from "../../../../../public/remove-icon.svg";
 
 interface Props {
     student: Student;
@@ -16,7 +16,7 @@ const StudentGroupStudentComp = (props: Props) => {
                 <p className="tag small">{props.student.grade}</p>
                 <p>{props.student.surname}, {props.student.name}</p>
             </div>
-            <img onClick={() => props.deleteStudent(props.student.id)} src={deleteIcon} alt="Delete" className="icon clickable"/>
+            <img onClick={() => props.deleteStudent(props.student.id)} src={removeIcon} alt="Delete" className="icon clickable"/>
         </div>
     )
 

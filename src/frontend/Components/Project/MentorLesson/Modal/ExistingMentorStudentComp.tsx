@@ -1,7 +1,7 @@
 import {ProjectId, Student, StudentId} from "../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
-import trashcanIcon from "../../../../public/trashcan.svg";
+import removeIcon from "../../../../public/remove-icon.svg";
 import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
 import {isInValidMentorLesson} from "../../../../Helpers/studentsHelpers";
 import {useParams} from "react-router-dom";
@@ -28,7 +28,7 @@ const ExistingMentorStudentComp = (props: Props) => {
             <p>{props.student.surname}, {props.student.name}</p>
             <div className="actions">
                 { !isInValidMentorLessonCached && <img src={warningIcon} alt="!!!" width={20}/> }
-                <img onClick={() => props.onStudentRemove(props.student.id)} src={trashcanIcon} alt="Delete" className="icon clickable"/>
+                <img onClick={() => props.onStudentRemove(props.student.id)} src={removeIcon} alt="Delete" className="icon clickable"/>
             </div>
         </div>
     )
