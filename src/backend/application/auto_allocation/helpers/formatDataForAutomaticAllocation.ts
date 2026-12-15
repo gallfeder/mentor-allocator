@@ -1,6 +1,7 @@
 import {AllocationParameters, ProposedMentorLessonAllocation} from "../shared";
-import {AllocationUnit, MentorLessonID, Project, Student, StudentID, TeacherID} from "../../../../shared/types";
+import {AllocationUnit, MentorLessonID, Project, Student, StudentID} from "../../../../shared/types";
 import getAllocationUnits from "../../../../shared/getAllocationUnits";
+import getStudentTeachers from "../../../../shared/getStudentTeachers";
 
 interface FormattedData extends AllocationParameters {
     targetStudentsPerLesson: Map<string, number>
@@ -39,26 +40,7 @@ export default function (project: Project): FormattedData {
         ])
     );
 
-    const studentTeachers = new Map<StudentID, TeacherID[]>();
-
-    for (const course of project.courses) {
-        if (course.students.length == 0) {
-            continue;
-        }
-
-        for (const sID of course.students) {
-            if (!unallocatedStudents.has(sID)) {
-                continue;
-            }
-
-            const st = studentTeachers.get(sID);
-            if (!st) {
-                studentTeachers.set(sID, [course.teacher]);
-            } else {
-                st.push(course.teacher);
-            }
-        }
-    }
+    const studentTeachers = getStudentTeachers(project.courses, unallocatedStudents);
 
     for (const student of unallocatedStudents) {
         const teacherIDs = studentTeachers.get(student);

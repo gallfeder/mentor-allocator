@@ -7,7 +7,7 @@ import {
     Project,
     ProjectID,
     ProjectOverview,
-    Student, StudentGroup, StudentGroupID,
+    Student, StudentGroup, StudentGroupID, StudentGroupReturnType,
     StudentID,
     Teacher,
     TeacherID
@@ -19,8 +19,8 @@ import {ImportSettings} from "../../shared/import";
 import {getDataFromImport} from "../infrastructure/import/import";
 import {ExportSettings} from "../../shared/export";
 import {exportData} from "../infrastructure/export/export";
-import areStudentsAreUnallocatedOrInMentorLesson from "../shared/areStudentsAreUnallocatedOrInMentorLesson";
-import getSharedMentorLesson from "../shared/getSharedMentorLesson";
+import areStudentsAreUnallocatedOrInMentorLesson from "../../shared/areStudentsAreUnallocatedOrInMentorLesson";
+import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
 import isAllocationViolatingStudentGroups from "../shared/isAllocationViolatingStudentGroups";
 import getAutomaticAllocations from "./auto_allocation/getAutomaticAllocations";
 
@@ -122,7 +122,7 @@ export const createCourseInProject = async (prID: ProjectID, teacherID: TeacherI
     return db.createCourse(prID, teacherID, grade.toUpperCase(), name)
 }
 
-export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
+export const createStudentGroupInProject = async (prID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupReturnType | undefined> => {
     if (prID == "") {
         return undefined;
     }
@@ -181,7 +181,13 @@ export const editCourseInProject = async (project: ProjectID, course: CourseID, 
     return db.editCourse(project, course, teacher, grade?.toUpperCase(), name);
 }
 
-export const editStudentGroupInProject = async (project: ProjectID, studentGroupID: StudentGroupID, addStudentIDs?: StudentID[], removeStudentIDs?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {
+export const editStudentGroupInProject = async (
+    project: ProjectID,
+    studentGroupID: StudentGroupID,
+    addStudentIDs?: StudentID[],
+    removeStudentIDs?: StudentID[],
+    unallocateInsteadOfRejectOnAddConflict?: boolean
+): Promise<StudentGroupReturnType | undefined> => {
     if (project.length == 0 || (!addStudentIDs && ! removeStudentIDs)) {
         console.log("Nothing to edit was provided!");
         return undefined;

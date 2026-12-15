@@ -94,3 +94,9 @@ export interface AllocationUnit {
     studentIDs: StudentID[];
     compatibleTeacherIDs: TeacherID[];
 }
+
+export interface StudentGroupReturnType {
+    studentGroupID: StudentGroupID;
+    studentGroup: StudentGroup;
+    studentGroupMembers: Student[];
+}
