@@ -60,7 +60,8 @@
     },
     "student_groups": {
         "create": "Create student group",
-        "edit_students": "Edit students"
+        "edit_students": "Edit students",
+        "logical_group": "Logical student group"
     },
     "general": {
         "general_information": "General information",

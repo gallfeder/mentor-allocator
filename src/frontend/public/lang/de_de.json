@@ -60,7 +60,8 @@
     },
     "student_groups": {
         "create": "Pädagogische Gruppe erstellen",
-        "edit_students": "Schüler bearbeiten"
+        "edit_students": "Schüler bearbeiten",
+        "logical_group": "Logische Schülergruppen"
     },
     "general": {
         "general_information": "Allgemeine Informationen",

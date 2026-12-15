@@ -4,6 +4,29 @@
     gap: 0.5rem;
 }
 
+.logical-students-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    &:has(> .students-container > :nth-child(2)) {
+        background-color: var(--bg-x-light);
+        padding: 0.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+    }
+
+    .students-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
+
+.logical-students-group:hover {
+    cursor: grab;
+}
+
 .student-card {
     display: flex;
     justify-content: space-between;
@@ -44,8 +67,4 @@
     .remove-student {
         display: block;
     }
-}
-
-.student-card:hover.draggable {
-    cursor: grab;
 }

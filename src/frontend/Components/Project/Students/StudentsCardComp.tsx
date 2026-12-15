@@ -1,5 +1,4 @@
 import {MentorLessonId, ProjectId, Student} from "../../../../shared/types";
-import {useDraggable} from "@dnd-kit/react";
 import "./Students.css";
 import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
 import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
@@ -14,7 +13,6 @@ import {isInValidMentorLesson} from "../../../Helpers/studentsHelpers";
 
 interface Props {
     student: Student;
-    dragDisabled?: boolean;
 }
 
 const StudentsCardComp = (props: Props) => {
@@ -22,12 +20,6 @@ const StudentsCardComp = (props: Props) => {
     const { projectId } = useParams();
     const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
-
-    const { ref: draggableRef } = useDraggable({
-        id: props.student.id,
-        type: "student-card",
-        disabled: props.dragDisabled ?? false
-    });
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
     const isInValidMentorLessonCached: boolean = stateProject ? isInValidMentorLesson(stateProject, props.student) : false;
@@ -56,7 +48,7 @@ const StudentsCardComp = (props: Props) => {
     }
 
     return (
-        <div ref={draggableRef} className={`student-card${isInValidMentorLessonCached ? " valid" : " invalid"}${props.dragDisabled ? "" : " draggable"}`}>
+        <div className={`student-card${isInValidMentorLessonCached ? " valid" : " invalid"}`}>
             <p>{props.student.surname}, {props.student.name}</p>
             <div className="action-icons">
                 { !isInValidMentorLessonCached && <img src={warningIcon} alt="!!!" width={18}/> }

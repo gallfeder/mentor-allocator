@@ -1,4 +1,4 @@
-import {Course, MentorLesson, ProjectId, StudentId} from "../../../../shared/types";
+import {MentorLesson, ProjectId, TeacherId} from "../../../../shared/types";
 import MentorLessonStudentsComp from "./Students/MentorLessonStudentsComp";
 import MentorLessonHeaderComp from "./MentorLessonHeaderComp";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
@@ -32,12 +32,8 @@ const MentorLessonComp = (props: Props) => {
                 return false;
             }
 
-            const studentId: StudentId = operation.source.id as unknown as StudentId;
-
-            const course: Course | undefined = stateProject.courses.values().find((course: Course) => {
-                return course.teacher === props.mentorLesson.teacherId && course.students.includes(studentId)
-            });
-            return course !== undefined;
+            const compatibleTeacherIds: TeacherId[] = operation.source.data.compatibleTeacherIds;
+            return compatibleTeacherIds.includes(props.mentorLesson.teacherId);
         }
 
         return false;

@@ -1,7 +1,6 @@
 import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
-import {ProjectId, Student} from "../../../../shared/types";
-import StudentsCardComp from "../Students/StudentsCardComp";
+import {AllocationUnit, ProjectId, Student} from "../../../../shared/types";
 import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
@@ -11,6 +10,8 @@ import {useTranslation} from "../../../Contexts/Language/Hooks";
 // @ts-expect-error
 import searchIcon from "../../../public/search-icon.svg";
 import {useState} from "react";
+import {useAllocationUnits} from "../../../Contexts/AllocationUnits/AllocationUnitsContext";
+import LogicalStudentsGroupComp from "../Students/LogicalStudentsGroupComp";
 
 const ProjectUnallocatedSidebarComp = () => {
 
@@ -18,6 +19,8 @@ const ProjectUnallocatedSidebarComp = () => {
     const mallocDispatch = useMallocDispatch();
     const mallocState: MallocState = useMallocState();
     const { projectId, grade } = useParams();
+
+    const { allocationUnits } = useAllocationUnits();
 
     const operation = useDragOperation();
     const { ref: droppableRef, isDropTarget } = useDroppable({
@@ -58,12 +61,26 @@ const ProjectUnallocatedSidebarComp = () => {
             </div>
             <hr className="line"/>
             <div className="unallocated-students scroller">
-                {unallocatedStudents.map((student: Student) => {
-                    if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
-                        return null;
-                    }
+                {allocationUnits.map((allocationUnit: AllocationUnit) => {
+                    if (studentNameFilter.trim().length > 0) {
+                        let isRelevantStudent: boolean = false;
+                        for (const studentId of allocationUnit.studentIDs) {
+                            const student: Student | undefined = stateProject?.students.get(studentId);
+                            if (!student) {
+                                continue;
+                            }
 
-                    return <StudentsCardComp key={student.id} student={student}/>
+                            if ((student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
+                                isRelevantStudent = true;
+                                break;
+                            }
+                        }
+
+                        if (!isRelevantStudent) {
+                            return null;
+                        }
+                    }
+                    return <LogicalStudentsGroupComp key={allocationUnit.id} filterMentorLessonId={-1} allocationUnit={allocationUnit}/>
                 })}
             </div>
             <button onClick={autoAllocate} className="auto-allocate button primary">{getTranslated("actions.automatically_allocate")}</button>
