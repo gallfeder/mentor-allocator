@@ -45,11 +45,8 @@ const DragDropProviderComp = (props: Props) => {
 
             const mentorLessonId: MentorLessonId = target.id;
             const mentorLesson: MentorLesson | undefined = stateProject.mentorLessons.get(mentorLessonId);
-            if (!mentorLesson) {
-                return;
-            }
 
-            const isValid: boolean = compatibleTeacherIds.includes(mentorLesson.teacherId);
+            const isValid: boolean = mentorLessonId === -1 || compatibleTeacherIds.includes(mentorLesson!.teacherId);
             if (isValid) {
                 allocateStudent(mentorLessonId, oldMentorLessonId, studentIds);
             } else {

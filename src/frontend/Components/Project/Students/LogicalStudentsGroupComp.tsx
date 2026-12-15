@@ -6,10 +6,12 @@ import {useTranslation} from "../../../Contexts/Language/Hooks";
 import {useParams} from "react-router-dom";
 import StudentsCardComp from "./StudentsCardComp";
 import {useDraggable} from "@dnd-kit/react";
+import {useMemo} from "react";
 
 interface Props {
     allocationUnit: AllocationUnit;
     filterMentorLessonId?: MentorLessonId;
+    gradeFilter?: string;
 }
 
 const LogicalStudentsGroupComp = (props: Props) => {
@@ -20,25 +22,27 @@ const LogicalStudentsGroupComp = (props: Props) => {
     const mallocState: MallocState = useMallocState();
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
 
-    let filteredStudents: Student[] = [];
-    if (stateProject) {
-        filteredStudents = props.allocationUnit.studentIDs.filter((studentId: StudentId) => {
-            const student: Student | undefined = stateProject.students.get(studentId);
-            if (!student) {
-                return false;
-            }
+    const filteredStudents: Student[] = useMemo((): Student[] => {
+        if (stateProject) {
+            return props.allocationUnit.studentIDs.filter((studentId: StudentId) => {
+                const student: Student | undefined = stateProject.students.get(studentId);
+                if (!student) {
+                    return false;
+                }
 
-            if (props.filterMentorLessonId === undefined) {
-                return true;
-            }
-            return student.mentorLessonId === props.filterMentorLessonId;
-        }).map((studentId: StudentId) => {
-            return stateProject.students.get(studentId)!;
-        });
-    }
+                const fulfillsMentorLessonFilter: boolean = props.filterMentorLessonId === undefined || student.mentorLessonId === props.filterMentorLessonId;
+                const fulfillsGradeFilter: boolean = props.gradeFilter === undefined || student.grade === props.gradeFilter;
+                return fulfillsMentorLessonFilter && fulfillsGradeFilter;
+            }).map((studentId: StudentId) => {
+                return stateProject.students.get(studentId)!;
+            });
+        } else {
+            return [];
+        }
+    }, [props.allocationUnit.studentIDs, props.filterMentorLessonId, props.gradeFilter, stateProject]);
 
     const { ref: draggableRef } = useDraggable({
-        id: props.allocationUnit.id,
+        id: `${props.allocationUnit.id}+${props.filterMentorLessonId}+${props.gradeFilter}`,
         type: "student-card",
         data: {
             studentIds: filteredStudents.map((student: Student) => student.id),
