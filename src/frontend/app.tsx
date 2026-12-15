@@ -5,6 +5,7 @@ import "./app.css"
 import ProjectPage from "./Pages/Project/ProjectPage";
 import DragDropProviderComp from "./Contexts/Dnd/DragDropProviderComp";
 import LanguageProviderComp from "./Contexts/Language/LanguageProviderComp";
+import AllocationUnitsProvider from "./Contexts/AllocationUnits/AllocationUnitsProvider";
 
 const AppContent = () => {
 
@@ -26,9 +27,11 @@ const App = () => {
         <HashRouter>
             <LanguageProviderComp>
                 <MallocStateProvider>
-                    <DragDropProviderComp>
-                        <AppContent/>
-                    </DragDropProviderComp>
+                    <AllocationUnitsProvider>
+                        <DragDropProviderComp>
+                            <AppContent/>
+                        </DragDropProviderComp>
+                    </AllocationUnitsProvider>
                 </MallocStateProvider>
             </LanguageProviderComp>
         </HashRouter>
