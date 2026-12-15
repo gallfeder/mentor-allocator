@@ -19,8 +19,8 @@ import {ImportSettings} from "../../shared/import";
 import {getDataFromImport} from "../infrastructure/import/import";
 import {ExportSettings} from "../../shared/export";
 import {exportData} from "../infrastructure/export/export";
-import areStudentsAreUnallocatedOrInMentorLesson from "../shared/areStudentsAreUnallocatedOrInMentorLesson";
-import getSharedMentorLesson from "../shared/getSharedMentorLesson";
+import areStudentsAreUnallocatedOrInMentorLesson from "../../shared/areStudentsAreUnallocatedOrInMentorLesson";
+import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
 import isAllocationViolatingStudentGroups from "../shared/isAllocationViolatingStudentGroups";
 import getAutomaticAllocations from "./auto_allocation/getAutomaticAllocations";
 

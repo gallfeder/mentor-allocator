@@ -20,7 +20,7 @@ import Mutex from "../files/Mutex";
 import {app} from "electron";
 import {StoredProject} from "../../shared/internal_types";
 import parseJSON from "../../shared/parseJSON";
-import getSharedMentorLesson from "../../shared/getSharedMentorLesson";
+import getSharedMentorLesson from "../../../shared/getSharedMentorLesson";
 import getHighestID from "../../shared/getHighestID";
 
 export default class JSONDatabase implements Database {
