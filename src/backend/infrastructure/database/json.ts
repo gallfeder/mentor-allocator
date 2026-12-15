@@ -9,7 +9,7 @@ import {
     ProjectOverview,
     Student,
     StudentGroup,
-    StudentGroupID,
+    StudentGroupID, StudentGroupReturnType,
     StudentID,
     Teacher,
     TeacherID
@@ -244,7 +244,7 @@ export default class JSONDatabase implements Database {
         return highestID + 1;
     }
 
-    async createStudentGroup(project: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupID | undefined> {
+    async createStudentGroup(project: ProjectID, studentIDs?: StudentID[]): Promise<StudentGroupReturnType | undefined> {
         const close = await this.mutex.blockFile(this.getPath(project));
         if (!await this.hasSavedProject(project)) {
             close();
@@ -265,25 +265,38 @@ export default class JSONDatabase implements Database {
 
         const sharedMentorLessonID = getSharedMentorLesson(proj.students.filter(s => studentIDs.findIndex(sID => sID == s.id) != -1));
 
-        if (!sharedMentorLessonID) {
-            for (const sID of studentIDs) {
-                const student = proj.students.find(s => s.id == sID);
-                if (student) {
-                    student.mentorLessonId = -1;
-                }
+        const members: Student[] = [];
+
+        for (const sID of studentIDs) {
+            const student = proj.students.find(s => s.id == sID);
+            if (!student) {
+                console.info("Aborted creation of student group as one of the initially added students is invalid!");
+                close();
+                return undefined;
             }
+            if (!sharedMentorLessonID) {
+                student.mentorLessonId = -1;
+            }
+            members.push(student);
         }
+
 
         const highestID = getHighestID(proj.studentGroups, (e) => e.id);
 
-        proj.studentGroups.push({
+        const group = {
             id: highestID + 1,
             studentIDs: studentIDs ?? [],
-        });
+        }
+
+        proj.studentGroups.push(group);
         await this.writeProject(project, proj);
 
         close()
-        return highestID + 1;
+        return {
+            studentGroup: group,
+            studentGroupID: highestID + 1,
+            studentGroupMembers: members
+        };
     }
 
     async allocateStudent(project: ProjectID, lesson: MentorLessonID, student: StudentID): Promise<boolean> {
@@ -651,7 +664,7 @@ export default class JSONDatabase implements Database {
         return c;
     }
 
-    async editStudentGroup(project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]): Promise<StudentGroup | undefined> {
+    async editStudentGroup(project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]): Promise<StudentGroupReturnType | undefined> {
         const close = await this.mutex.blockFile(this.getPath(project));
         if (!await this.hasSavedProject(project)) {
             console.log("The provided project does not exist!");
@@ -682,21 +695,13 @@ export default class JSONDatabase implements Database {
             return undefined;
         }
 
-        if (addStudents) {
-            for (const sID of addStudents) {
-                const student = proj.students.find(s => s.id == sID);
-                if (student) {
-                    student.mentorLessonId = -1;
-                }
-            }
-        }
-
         for (const s of addStudents ?? []) {
             members.add(s);
 
             const student = mappedStudents.get(s);
             if (!student) {
                 console.info(`Tried to add student ${s} to student group ${group} while the former does not exist!`);
+                close();
                 return undefined;
             }
             if (student.mentorLessonId != -1 && student.mentorLessonId != sharedMentorLessonID) {
@@ -707,11 +712,28 @@ export default class JSONDatabase implements Database {
             members.delete(s);
         }
 
-        proj.studentGroups[i].studentIDs = Array.from(members);
+        const studentMembers: Student[] = [];
+        const invalidMembers: Set<StudentID> = new Set<StudentID>();
+
+        for (const sID of proj.studentGroups[i].studentIDs) {
+            const student = mappedStudents.get(sID);
+            if (student) {
+                studentMembers.push(student);
+            } else {
+                invalidMembers.add(sID);
+            }
+        }
+
+        proj.studentGroups[i].studentIDs = Array.from(members).filter(s => !invalidMembers.has(s));
 
         await this.writeProject(project, proj);
         close();
-        return proj.studentGroups[i];
+
+        return {
+            studentGroup: proj.studentGroups[i],
+            studentGroupID: group,
+            studentGroupMembers: studentMembers
+        };
     }
 
     async deleteProject(project: ProjectID): Promise<boolean> {
