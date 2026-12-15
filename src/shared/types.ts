@@ -38,6 +38,7 @@ export type ProjectOverview = {
     mentorLessonsCount: number;
     studentGroupsCount: number;
     lastEditDate: Date;
+    archived: boolean;
 }
 
 export interface Project {
@@ -50,6 +51,7 @@ export interface Project {
     mentorLessons: MentorLesson[];
     studentGroups: StudentGroup[];
     lastEdit: Date;
+    archived: boolean;
 }
 
 export interface Student {

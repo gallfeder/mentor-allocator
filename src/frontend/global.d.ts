@@ -55,6 +55,7 @@ declare global {
             deleteStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID) => Promise<boolean>,
 
             exportProject: (projectID: ProjectID, settings: ExportSettings) => Promise<boolean>,
+            changeProjectArchiveStatus: (projectID: ProjectID, shouldBeArchived: boolean) => Promise<boolean>,
         },
 
         theme: {

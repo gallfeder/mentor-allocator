@@ -145,6 +145,10 @@ export const editProjectName = async (project: ProjectID, name: string): Promise
     return db.editProjectName(project, name);
 }
 
+export const changeProjectArchiveStatus = (project: ProjectID, result: boolean): Promise<boolean> => {
+    return db.changeProjectArchiveStatus(project, result);
+}
+
 export const editStudentInProject = async (project: ProjectID, student: StudentID, name?: string, surname?: string, grade?: string): Promise<Student | undefined> => {
     if (!name && !surname && !grade) {
         console.log("Nothing to edit was provided!");

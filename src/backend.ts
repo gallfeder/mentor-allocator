@@ -2,10 +2,11 @@ import {app, BrowserWindow, ipcMain, Menu, nativeTheme} from 'electron';
 import path from 'node:path';
 import started from 'electron-squirrel-startup';
 import {
-  createProjectHandler, deleteProjectHandler,
-  editProjectNameHandler, exportProjectHandler,
-  getProjectHandler,
-  getProjectsHandler
+    changeProjectArchiveStatusHandler,
+    createProjectHandler, deleteProjectHandler,
+    editProjectNameHandler, exportProjectHandler,
+    getProjectHandler,
+    getProjectsHandler
 } from "./backend/handlers/projects";
 import {
   allocateStudentsHandler, automaticallyAllocateStudentsHandler,
@@ -134,6 +135,7 @@ app.whenReady().then(() => {
     ipcMain.handle("dialog:deleteStudentGroup", deleteStudentGroupHandler);
 
     ipcMain.handle("dialog:exportProject", exportProjectHandler);
+    ipcMain.handle("dialog:changeProjectArchiveStatus", changeProjectArchiveStatusHandler);
 
     ipcMain.handle("theme:toggleTheme", (): boolean => {
         if (nativeTheme.shouldUseDarkColors) {
