@@ -42,7 +42,6 @@ const StudentsSelectorComp = (props: Props) => {
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
     if (!stateProject) {
         props.onClosed();
-        return null;
     }
 
     function onAllocate() {
@@ -71,7 +70,7 @@ const StudentsSelectorComp = (props: Props) => {
                 <hr className="line"/>
 
                 <div className="selectable-students scroller">
-                    {Array.from(stateProject.students.values())
+                    {Array.from(stateProject?.students.values() ?? [])
                         .sort((a: Student, b: Student) => a.surname.localeCompare(b.surname))
                         .map((student: Student, i)=> {
                             if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {

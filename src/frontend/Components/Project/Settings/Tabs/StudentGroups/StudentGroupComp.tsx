@@ -1,7 +1,17 @@
-import {ProjectId, Student, StudentGroup, StudentGroupReturnType, StudentId} from "../../../../../../shared/types";
+import {
+    AllocationUnit,
+    ProjectId,
+    Student,
+    StudentGroup,
+    StudentGroupReturnType,
+    StudentId
+} from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import deleteIcon from "../../../../../public/trashcan.svg";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import warningIcon from "../../../../../public/warning-icon.svg";
 import {useMallocDispatch, useMallocState} from "../../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {useState} from "react";
@@ -11,6 +21,7 @@ import {useTranslation} from "../../../../../Contexts/Language/Hooks";
 import {StateProject} from "../../../../../Contexts/Malloc/States/MallocState";
 import StudentGroupStudentComp from "./StudentGroupStudentComp";
 import "./StudentGroups.css";
+import {useAllocationUnits} from "../../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 
 interface Props {
     studentGroup: StudentGroup;
@@ -19,6 +30,7 @@ interface Props {
 const StudentGroupComp = (props: Props) => {
 
     const { projectId } = useParams();
+    const { allocationUnits } = useAllocationUnits();
     const getTranslated: GetTranslatedSignature = useTranslation();
 
     const mallocState = useMallocState();
@@ -108,11 +120,39 @@ const StudentGroupComp = (props: Props) => {
             })
     }
 
+    function isValidStudentGroup(): boolean {
+
+        let matchingAllocationUnit: AllocationUnit | undefined = undefined;
+        for (const allocationUnit of Array.from(allocationUnits.values())) {
+
+            let isMatchingAllocationUnit = true;
+            for (const studentId of props.studentGroup.studentIDs) {
+                if (!allocationUnit.studentIDs.includes(studentId)) {
+                    isMatchingAllocationUnit = false;
+                    break;
+                }
+            }
+
+            if (isMatchingAllocationUnit) {
+                matchingAllocationUnit = allocationUnit;
+            }
+        }
+
+        console.log(matchingAllocationUnit);
+        return matchingAllocationUnit !== undefined && matchingAllocationUnit.compatibleTeacherIDs.length > 0;
+
+    }
+
+    const isValidStudentGroupCached: boolean = isValidStudentGroup();
+
     return (
-        <div className={`settings-student-group${isDeleting ? "blocked " : ""}`}>
+        <div className={`settings-student-group${isDeleting ? " blocked " : ""}${isValidStudentGroupCached ? " valid" : " invalid"}`}>
             <div className="student-group-header">
                 <h3>Student group {props.studentGroup.id}</h3>
-                <img src={deleteIcon} alt="Delete" onClick={deleteStudentGroups} className="icon clickable"/>
+                <div className="student-group-header-actions">
+                    <img src={deleteIcon} alt="Delete" onClick={deleteStudentGroups} className="icon clickable"/>
+                    { !isValidStudentGroupCached && <img src={warningIcon} alt="!!!"/> }
+                </div>
             </div>
 
             <div className="student-group-students">

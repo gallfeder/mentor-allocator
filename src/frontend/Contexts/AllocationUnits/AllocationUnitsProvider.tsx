@@ -3,7 +3,7 @@ import {ReactNode, useEffect, useState} from "react";
 import {
     AllocationUnit,
     AllocationUnitId,
-    Course,
+    Course, MentorLesson,
     ProjectId,
     Student,
     StudentId,
@@ -32,17 +32,26 @@ const AllocationUnitsProvider = (props: Props) => {
 
     useEffect(() => {
 
-        const students: Student[] = Array.from(stateProject?.students.values() ?? []);
+        if (!stateProject) {
+            return;
+        }
+
+        const students: Student[] = Array.from(stateProject.students.values());
         const studentIds: Set<StudentId> = new Set<StudentId>(students.map((student: Student) => student.id));
 
         const studentTeachers: Map<StudentId, TeacherId[]> = new Map();
         for (const studentId of studentIds) {
-            const courses: Course[] = Array.from(stateProject?.courses.values() ?? []).filter((course: Course) => course.students.includes(studentId));
-            const teacherIds: TeacherId[] = Array.from(new Set<TeacherId>(courses.map((course: Course) => course.teacher)));
+            const courses: Course[] = Array.from(stateProject.courses.values()).filter((course: Course) => course.students.includes(studentId));
+            const teacherIds: TeacherId[] = Array.from(new Set<TeacherId>(
+                courses.map((course: Course) => course.teacher)
+                    .filter((teacherId: TeacherId) => Array.from(stateProject.mentorLessons.values())
+                        .some((mentorLesson: MentorLesson) => mentorLesson.teacherId === teacherId))
+            ));
+
             studentTeachers.set(studentId, teacherIds);
         }
 
-        const allocationUnits: AllocationUnit[] = getAllocationUnits(studentIds, Array.from(stateProject?.studentGroups.values() ?? []), studentTeachers);
+        const allocationUnits: AllocationUnit[] = getAllocationUnits(studentIds, Array.from(stateProject.studentGroups.values() ?? []), studentTeachers);
 
         const allocationUnitsMap: Map<AllocationUnitId, AllocationUnit> = new Map();
         for (const allocationUnit of allocationUnits) {
@@ -52,7 +61,7 @@ const AllocationUnitsProvider = (props: Props) => {
         // eslint-disable-next-line react-hooks/set-state-in-effect
         setAllocationUnits(allocationUnitsMap);
 
-    }, [mallocState, stateProject?.courses, stateProject?.studentGroups, stateProject?.students]);
+    }, [mallocState, stateProject, stateProject?.studentGroups, stateProject?.students]);
 
     return (
         <ProjectAllocationContext.Provider value={ { allocationUnits: allocationUnits } }>
