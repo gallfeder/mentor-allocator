@@ -1,6 +1,14 @@
 import {ProjectAllocationContext} from "./AllocationUnitsContext";
 import {ReactNode, useEffect, useState} from "react";
-import {AllocationUnit, Course, ProjectId, Student, StudentId, TeacherId} from "../../../shared/types";
+import {
+    AllocationUnit,
+    AllocationUnitId,
+    Course,
+    ProjectId,
+    Student,
+    StudentId,
+    TeacherId
+} from "../../../shared/types";
 import {useMallocState} from "../Malloc/States/Hooks";
 import {MallocState, StateProject} from "../Malloc/States/MallocState";
 import {matchPath, useLocation} from "react-router-dom";
@@ -20,7 +28,7 @@ const AllocationUnitsProvider = (props: Props) => {
 
     const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
 
-    const [allocationUnits, setAllocationUnits] = useState<AllocationUnit[]>([]);
+    const [allocationUnits, setAllocationUnits] = useState<Map<AllocationUnitId, AllocationUnit>>(new Map());
 
     useEffect(() => {
 
@@ -35,8 +43,14 @@ const AllocationUnitsProvider = (props: Props) => {
         }
 
         const allocationUnits: AllocationUnit[] = getAllocationUnits(studentIds, Array.from(stateProject?.studentGroups.values() ?? []), studentTeachers);
+
+        const allocationUnitsMap: Map<AllocationUnitId, AllocationUnit> = new Map();
+        for (const allocationUnit of allocationUnits) {
+            allocationUnitsMap.set(allocationUnit.id, allocationUnit);
+        }
+
         // eslint-disable-next-line react-hooks/set-state-in-effect
-        setAllocationUnits(allocationUnits);
+        setAllocationUnits(allocationUnitsMap);
 
     }, [mallocState, stateProject?.courses, stateProject?.studentGroups, stateProject?.students]);
 

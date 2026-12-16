@@ -17,6 +17,8 @@ export type CourseId = CourseID;
 export type StudentGroupID = number;
 export type StudentGroupId = StudentGroupID;
 
+export type AllocationUnitId = number;
+
 export enum Day {
     Unspecified = -1,
     Monday = 0,
@@ -90,7 +92,7 @@ export interface StudentGroup {
 }
 
 export interface AllocationUnit {
-    id: number;
+    id: AllocationUnitId;
     studentIDs: StudentID[];
     compatibleTeacherIDs: TeacherID[];
 }

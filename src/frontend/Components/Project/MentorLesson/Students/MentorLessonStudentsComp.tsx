@@ -1,9 +1,10 @@
 import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/MallocState";
 import {useParams} from "react-router-dom";
 import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
-import {AllocationUnit, MentorLesson, ProjectId} from "../../../../../shared/types";
+import {AllocationUnit, MentorLesson, ProjectId, Student} from "../../../../../shared/types";
 import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import LogicalStudentsGroupComp from "../../Students/LogicalStudentsGroupComp";
+import {getFilteredStudentsFromAllocationUnit} from "../../../../Helpers/allocationUnits";
 
 interface Props {
     mentorLesson: MentorLesson;
@@ -23,9 +24,14 @@ const MentorLessonStudentsComp = (props: Props) => {
 
     return (
         <div className="mentor-lesson-students">
-            {allocationUnits.map((allocationUnit: AllocationUnit) => {
+            {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
+                const filteredStudents: Student[] = getFilteredStudentsFromAllocationUnit(stateProject, allocationUnit, props.mentorLesson.id, grade);
+                if (filteredStudents.length <= 0) {
+                    return null;
+                }
+
                 return <LogicalStudentsGroupComp key={allocationUnit.id} allocationUnit={allocationUnit}
-                                                 filterMentorLessonId={props.mentorLesson.id} gradeFilter={grade}/>
+                                                 filteredStudents={filteredStudents} displayingMentorLessonId={props.mentorLesson.id}/>
             })}
         </div>
     )
