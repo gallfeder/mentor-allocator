@@ -13,9 +13,11 @@ import createStudentsGroupOptimisticAction from "../Actions/StudentGroups/Create
 import deleteStudentsGroupAction from "../Actions/StudentGroups/DeleteStudentsGroupAction";
 import createStudentsGroupSucceededAction
     from "../Actions/StudentGroups/CreateStudentsGroupSucceededAction";
-import setStudentsInStudentsGroup from "../Actions/StudentGroups/SetStudentsInStudentsGroup";
+import editStudentsGroupAction from "../Actions/StudentGroups/EditStudentsGroupAction";
 import overrideMentorLessonAction from "../Actions/MentorLesson/overrideMentorLessonAction";
 import editMentorLessonAction from "../Actions/MentorLesson/editMentorLessonAction";
+import createStudentsGroupFailedAction from "../Actions/StudentGroups/CreateStudentsGroupFailedAction";
+import updateStudentsGroupBasedOnReturnType from "../Actions/StudentGroups/UpdateStudentsGroupBasedOnReturnType";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -47,11 +49,13 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
         case "CREATE_STUDENTS_GROUP_SUCCEEDED":
             return createStudentsGroupSucceededAction(state, action.payload);
         case "CREATE_STUDENTS_GROUP_FAILED":
-            return deleteStudentsGroupAction(state, action.payload);
+            return createStudentsGroupFailedAction(state, action.payload);
+        case "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE":
+            return updateStudentsGroupBasedOnReturnType(state, action.payload);
         case "DELETE_STUDENTS_GROUP":
             return deleteStudentsGroupAction(state, action.payload);
-        case "SET_STUDENTS_IN_STUDENTS_GROUP":
-            return setStudentsInStudentsGroup(state, action.payload);
+        case "EDIT_STUDENTS_GROUP":
+            return editStudentsGroupAction(state, action.payload);
     }
 
 }

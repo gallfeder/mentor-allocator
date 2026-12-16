@@ -3,7 +3,14 @@ import {useTranslation} from "../../../../../Contexts/Language/Hooks";
 import {MallocState, StateProject} from "../../../../../Contexts/Malloc/States/MallocState";
 import {useMallocDispatch, useMallocState} from "../../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
-import {ProjectId, StudentGroup, StudentGroupId, StudentId} from "../../../../../../shared/types";
+import {
+    MentorLessonId,
+    ProjectId, Student,
+    StudentGroup,
+    StudentGroupId,
+    StudentGroupReturnType,
+    StudentId
+} from "../../../../../../shared/types";
 import StudentGroupComp from "./StudentGroupComp";
 import {useState} from "react";
 import StudentsSelectorComp from "../../../../Generic/Students/Selector/StudentsSelectorComp";
@@ -24,7 +31,23 @@ const StudentGroupsSettingsTabComp = () => {
     }
 
     async function createStudentGroup(studentIds: StudentId[]) {
+        if (!stateProject) {
+            return;
+        }
+
+        // eslint-disable-next-line react-hooks/purity
         const predictedStudentGroupsId: StudentGroupId = Date.now() * -1;
+
+        const previousStudentIds: Map<MentorLessonId, StudentId[]> = new Map();
+        for (const studentId of studentIds) {
+            const student: Student | undefined = stateProject.students.get(studentId);
+            if (!student) {
+                return;
+            }
+
+            const existingStudentIds: StudentId[] = previousStudentIds.get(student.mentorLessonId) ?? [];
+            previousStudentIds.set(student.mentorLessonId, [...existingStudentIds, studentId]);
+        }
 
         mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_OPTIMISTIC", payload: {
             projectId: projectId as ProjectId,
@@ -32,19 +55,21 @@ const StudentGroupsSettingsTabComp = () => {
             studentIds: studentIds
         }});
 
-        const studentGroupId: StudentGroupId | undefined = await window.electronAPI.createStudentGroup(projectId as ProjectId, studentIds, true);
-        if (studentGroupId) {
+        const createStudentGroupResult: StudentGroupReturnType | undefined = await window.electronAPI.createStudentGroup(projectId as ProjectId, studentIds, true);
+
+        if (createStudentGroupResult) {
             mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_SUCCEEDED", payload: {
                 projectId: projectId as ProjectId,
                 predictedStudentGroupsId: predictedStudentGroupsId,
-                newMentorLessonGroupId: studentGroupId
+                createStudentsGroupResult: createStudentGroupResult
             } });
 
             setIsCreating(false);
         } else {
             mallocDispatch!({ type: "CREATE_STUDENTS_GROUP_FAILED", payload: {
                 projectId: projectId as ProjectId,
-                studentGroupId: predictedStudentGroupsId
+                studentGroupId: predictedStudentGroupsId,
+                previousMentorStudentRelation: previousStudentIds
             } });
         }
     }

@@ -1,4 +1,4 @@
-import {ProjectId, Student, StudentGroup, StudentId} from "../../../../../../shared/types";
+import {ProjectId, Student, StudentGroup, StudentGroupReturnType, StudentId} from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import deleteIcon from "../../../../../public/trashcan.svg";
@@ -36,24 +36,30 @@ const StudentGroupComp = (props: Props) => {
         const addStudentIds: StudentId[] = studentIds.filter((studentId: StudentId) => !props.studentGroup.studentIDs.includes(studentId));
         const removeStudentIds: StudentId[] = props.studentGroup.studentIDs.filter((studentId: StudentId) => !studentIds.includes(studentId));
 
-        const oldStudentIds: StudentId[] = props.studentGroup.studentIDs;
-
-        mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
             projectId: projectId as ProjectId,
             studentGroupId: props.studentGroup.id,
-            studentIds: studentIds
+            addStudentIds: addStudentIds,
+            removeStudentIds: removeStudentIds,
         } });
 
-        window.electronAPI.editStudentGroup(projectId as ProjectId,
-            props.studentGroup.id, addStudentIds, removeStudentIds, true)
-            .then((studentGroup: StudentGroup | undefined) => {
-                if (studentGroup) {
-                    setIsAddingStudents(false);
-                } else {
-                    mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        window.electronAPI.editStudentGroup(projectId as ProjectId, props.studentGroup.id, addStudentIds, removeStudentIds, true)
+            .then((studentGroupEditResult: StudentGroupReturnType | undefined) => {
+                if (studentGroupEditResult) {
+                    mallocDispatch!({ type: "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE", payload: {
                         projectId: projectId as ProjectId,
                         studentGroupId: props.studentGroup.id,
-                        studentIds: oldStudentIds
+                        studentGroupReturnType: studentGroupEditResult
+                    } })
+
+                    setIsAddingStudents(false);
+                } else {
+                    // rollback to previous state
+                    mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
+                        projectId: projectId as ProjectId,
+                        studentGroupId: props.studentGroup.id,
+                        addStudentIds: removeStudentIds,
+                        removeStudentIds: addStudentIds
                     } });
                 }
             })
@@ -76,19 +82,27 @@ const StudentGroupComp = (props: Props) => {
     }
 
     function deleteStudentFromStudentGroup(toRemoveStudentId: StudentId) {
-        mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
             projectId: projectId as ProjectId,
             studentGroupId: props.studentGroup.id,
-            studentIds:  props.studentGroup.studentIDs.filter((studentId: StudentId) => studentId !== toRemoveStudentId)
+            addStudentIds: [],
+            removeStudentIds: [toRemoveStudentId]
         } });
 
         window.electronAPI.editStudentGroup(projectId as ProjectId, props.studentGroup.id, [], [toRemoveStudentId], true)
-            .then((studentGroup: StudentGroup | undefined) => {
-                if (!studentGroup) {
-                    mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+            .then((studentGroupEditResult: StudentGroupReturnType | undefined) => {
+                if (studentGroupEditResult) {
+                    mallocDispatch!({ type: "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE", payload: {
                         projectId: projectId as ProjectId,
                         studentGroupId: props.studentGroup.id,
-                        studentIds: [...props.studentGroup.studentIDs, toRemoveStudentId]
+                        studentGroupReturnType: studentGroupEditResult
+                    } })
+                } else {
+                    mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
+                        projectId: projectId as ProjectId,
+                        studentGroupId: props.studentGroup.id,
+                        addStudentIds: [toRemoveStudentId],
+                        removeStudentIds: []
                     } });
                 }
             })

@@ -4,7 +4,7 @@ import {
     Project,
     ProjectId,
     ProjectOverview,
-    Student, StudentGroupId,
+    Student, StudentGroupId, StudentGroupReturnType,
     StudentId, TeacherID,
     TeacherId
 } from "../../../../shared/types";
@@ -77,7 +77,19 @@ export interface CreateStudentsGroupOptimisticPayload {
 export interface CreateStudentsGroupSucceededPayload {
     projectId: ProjectId,
     predictedStudentGroupsId: StudentGroupId,
-    newMentorLessonGroupId: MentorLessonId
+    createStudentsGroupResult: StudentGroupReturnType
+}
+
+export interface CreateStudentsGroupFailedPayload {
+    projectId: ProjectId,
+    studentGroupId: StudentGroupId,
+    previousMentorStudentRelation: Map<MentorLessonId, StudentId[]>
+}
+
+export interface UpdateStudentsGroupBasedOnReturnType {
+    projectId: ProjectId,
+    studentGroupId: StudentGroupId,
+    studentGroupReturnType: StudentGroupReturnType
 }
 
 export interface DeleteStudentsGroupPayload {
@@ -85,10 +97,11 @@ export interface DeleteStudentsGroupPayload {
     studentGroupId: StudentGroupId
 }
 
-export interface SetStudentsInStudentsGroupPayload {
+export interface EditStudentsGroupPayload {
     projectId: ProjectId,
-    studentGroupId: StudentGroupId
-    studentIds: StudentId[]
+    studentGroupId: StudentGroupId,
+    addStudentIds: StudentId[],
+    removeStudentIds: StudentId[]
 }
 
 export type MallocAction =
@@ -109,6 +122,7 @@ export type MallocAction =
 
     { type: "CREATE_STUDENTS_GROUP_OPTIMISTIC", payload: CreateStudentsGroupOptimisticPayload } |
     { type: "CREATE_STUDENTS_GROUP_SUCCEEDED", payload: CreateStudentsGroupSucceededPayload } |
-    { type: "CREATE_STUDENTS_GROUP_FAILED", payload: DeleteStudentsGroupPayload } |
+    { type: "CREATE_STUDENTS_GROUP_FAILED", payload: CreateStudentsGroupFailedPayload } |
+    { type: "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE", payload: UpdateStudentsGroupBasedOnReturnType } |
     { type: "DELETE_STUDENTS_GROUP", payload: DeleteStudentsGroupPayload } |
-    { type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: SetStudentsInStudentsGroupPayload }
+    { type: "EDIT_STUDENTS_GROUP", payload: EditStudentsGroupPayload }

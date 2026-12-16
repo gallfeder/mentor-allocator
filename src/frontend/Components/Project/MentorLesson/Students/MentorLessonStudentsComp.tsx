@@ -26,7 +26,7 @@ const MentorLessonStudentsComp = (props: Props) => {
             return new Map();
         }
 
-        const entries: [AllocationUnitId, Student[]][] = Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit): [number, Student[]] => {
+        const entries: [AllocationUnitId, Student[]][] = Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit): [AllocationUnitId, Student[]] => {
             const unitStudents: Student[] = getFilteredStudentsFromAllocationUnit(stateProject, allocationUnit, props.mentorLesson.id, grade);
             return [allocationUnit.id, unitStudents];
         });
@@ -39,7 +39,7 @@ const MentorLessonStudentsComp = (props: Props) => {
         <div className="mentor-lesson-students">
             {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
                 const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
-                if (!filteredStudents || filteredStudents.length === 0) {
+                if (!filteredStudents || filteredStudents.length <= 0) {
                     return null;
                 }
 

@@ -1,4 +1,4 @@
-import {AllocationUnit, MentorLessonId, ProjectId, Student, StudentId} from "../../../../shared/types";
+import {AllocationUnit, MentorLesson, MentorLessonId, ProjectId, Student, StudentId} from "../../../../shared/types";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
 import StudentsCardComp from "./StudentsCardComp";
@@ -10,8 +10,10 @@ import removeIcon from "../../../public/remove-icon.svg";
 // @ts-expect-error
 import warningIcon from "../../../public/warning-icon.svg";
 import {ReactNode} from "react";
-import {useMallocDispatch} from "../../../Contexts/Malloc/States/Hooks";
+import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
+import getSharedMentorLesson from "../../../../shared/getSharedMentorLesson";
+import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
 
 interface Props {
     allocationUnit: AllocationUnit;
@@ -22,16 +24,46 @@ interface Props {
 const LogicalStudentsGroupComp = (props: Props) => {
 
     const { projectId } = useParams();
+    const mallocState: MallocState = useMallocState();
     const mallocDispatch = useMallocDispatch();
+
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
+    const studentIds: StudentId[] = props.filteredStudents.map((student: Student) => student.id);
+
+    let sharedMentorLesson: MentorLesson | undefined = undefined;
+    if (stateProject) {
+        const allocationUnitStudents: Student[] = props.allocationUnit.studentIDs
+            .filter((studentId: StudentId) => stateProject?.students.has(studentId))
+            .map((studentId: StudentId) => stateProject.students.get(studentId)!);
+        const sharedMentorLessonId: MentorLessonId | undefined = getSharedMentorLesson(allocationUnitStudents);
+        sharedMentorLesson = sharedMentorLessonId === undefined ? undefined : stateProject?.mentorLessons.get(sharedMentorLessonId)
+    }
+
+    function allocationUnitStudentsOverlapWithFiltered() {
+        const counts = new Map();
+        for (const item of studentIds) {
+            counts.set(item, (counts.get(item) ?? 0) + 1);
+        }
+        for (const item of props.allocationUnit.studentIDs) {
+            const current: number = counts.get(item);
+            if (!current) {
+                return false;
+            }
+            counts.set(item, current - 1);
+        }
+        return true;
+    }
+
     const { ref: draggableRef } = useDraggable({
-        id: `${props.allocationUnit.id}`,
+        id: `${props.allocationUnit.id}+${props.displayingMentorLessonId ?? 0}}`,
         type: "student-card",
         data: {
-            studentIds: props.filteredStudents.map((student: Student) => student.id),
-            compatibleTeacherIds: props.allocationUnit.compatibleTeacherIDs,
+            studentIds: studentIds,
+            // when allocation unit students do not overlap with filtered ones, the allocation unit must be split. Therefore, you can only allocate to the shared mentor lesson
+            compatibleTeacherIds: sharedMentorLesson && !allocationUnitStudentsOverlapWithFiltered() ? [sharedMentorLesson.teacherId] : props.allocationUnit.compatibleTeacherIDs,
             fromMentorLessonId: props.displayingMentorLessonId!
         },
         disabled: props.filteredStudents.length <= 0
