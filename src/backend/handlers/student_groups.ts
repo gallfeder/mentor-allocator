@@ -1,4 +1,4 @@
-import {ProjectID, StudentGroup, StudentGroupID, StudentID} from "../../shared/types";
+import {ProjectID, StudentGroup, StudentGroupID, StudentGroupReturnType, StudentID} from "../../shared/types";
 import {
     createStudentGroupInProject,
     deleteStudentGroup,
@@ -14,11 +14,11 @@ export const getStudentGroupsHandler = async (_event: IpcMainInvokeEvent, projec
     return getStudentGroupsOfProject(project);
 }
 
-export const createStudentGroupHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupID | undefined> => {
+export const createStudentGroupHandler = async (_event: IpcMainInvokeEvent, projectID: ProjectID, studentIDs?: StudentID[], unallocateAllInsteadOfRejectOnConflict?: boolean): Promise<StudentGroupReturnType | undefined> => {
     return createStudentGroupInProject(projectID, studentIDs, unallocateAllInsteadOfRejectOnConflict);
 }
 
-export const editStudentGroupHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroup | undefined> => {
+export const editStudentGroupHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[], unallocateInsteadOfRejectOnAddConflict?: boolean): Promise<StudentGroupReturnType | undefined> => {
     return editStudentGroupInProject(project, group, addStudents, removeStudents, unallocateInsteadOfRejectOnAddConflict);
 }
 

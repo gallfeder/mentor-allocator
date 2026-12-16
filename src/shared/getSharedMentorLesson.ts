@@ -1,4 +1,4 @@
-import {MentorLessonID, Student} from "../../shared/types";
+import {MentorLessonID, Student} from "./types";
 
 
 /**

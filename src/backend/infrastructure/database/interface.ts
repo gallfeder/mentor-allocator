@@ -7,7 +7,7 @@ import {
     Project,
     ProjectID,
     ProjectOverview,
-    Student, StudentGroup, StudentGroupID,
+    Student, StudentGroup, StudentGroupID, StudentGroupReturnType,
     StudentID,
     Teacher,
     TeacherID
@@ -19,7 +19,7 @@ export default interface Database {
     createTeacher: (project: ProjectID, surname: string, name?: string, shorthand?: string) => Promise<TeacherID | undefined>;
     createMentorLesson: (project: ProjectID, day: Day, lesson: number, teacher: TeacherID, grade: string, initiallyAllocatedStudentIDs: StudentID[]) => Promise<MentorLessonID | undefined>;
     createCourse: (project: ProjectID, teacher: TeacherID, grade: string, name: string) => Promise<CourseID | undefined>;
-    createStudentGroup: (project: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupID | undefined>;
+    createStudentGroup: (project: ProjectID, studentIDs?: StudentID[]) => Promise<StudentGroupReturnType | undefined>;
 
     allocateStudent: (project: ProjectID, lesson: MentorLessonID, student: StudentID) => Promise<boolean>;
     allocateStudents: (project: ProjectID, lesson: MentorLessonID, students: StudentID[]) => Promise<boolean>;
@@ -38,7 +38,7 @@ export default interface Database {
     editTeacher: (project: ProjectID, teacher: TeacherID, surname?: string, name?: string, shorthand?: string) => Promise<Teacher | undefined>;
     editMentorLesson: (project: ProjectID, mentorLesson: MentorLessonID, day?: Day, lesson?: number, teacher?: TeacherID, grade?: string) => Promise<MentorLesson | undefined>;
     editCourse: (project: ProjectID, course: CourseID, teacher?: TeacherID, grade?: string, name?: string) => Promise<Course | undefined>;
-    editStudentGroup: (project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]) => Promise<StudentGroup | undefined>;
+    editStudentGroup: (project: ProjectID, group: StudentGroupID, addStudents?: StudentID[], removeStudents?: StudentID[]) => Promise<StudentGroupReturnType | undefined>;
 
     setStudents: (project: ProjectID, students: Student[]) => Promise<boolean>;
     setTeachers: (project: ProjectID, teachers: Teacher[]) => Promise<boolean>;

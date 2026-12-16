@@ -1,6 +1,6 @@
 import {expect, describe, it} from "vitest";
 import getSharedMentorLesson from "./getSharedMentorLesson";
-import {MentorLessonID, Student, StudentID} from "../../shared/types";
+import {MentorLessonID, Student, StudentID} from "./types";
 
 const dummyStudent = (id: StudentID, ml?: MentorLessonID): Student => {
     return {
