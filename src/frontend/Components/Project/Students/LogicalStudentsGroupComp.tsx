@@ -1,16 +1,28 @@
-import {AllocationUnit, MentorLessonId, Student} from "../../../../shared/types";
+import {AllocationUnit, MentorLessonId, ProjectId, Student, StudentId} from "../../../../shared/types";
 import {GetTranslatedSignature} from "../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../Contexts/Language/Hooks";
 import StudentsCardComp from "./StudentsCardComp";
 import {useDraggable} from "@dnd-kit/react";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import removeIcon from "../../../public/remove-icon.svg";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import warningIcon from "../../../public/warning-icon.svg";
+import {ReactNode} from "react";
+import {useMallocDispatch} from "../../../Contexts/Malloc/States/Hooks";
+import {useParams} from "react-router-dom";
 
 interface Props {
     allocationUnit: AllocationUnit;
     filteredStudents: Student[];
-    displayingMentorLessonId: MentorLessonId | undefined;
+    displayingMentorLessonId?: MentorLessonId;
 }
 
 const LogicalStudentsGroupComp = (props: Props) => {
+
+    const { projectId } = useParams();
+    const mallocDispatch = useMallocDispatch();
 
     const getTranslated: GetTranslatedSignature = useTranslation();
 
@@ -25,13 +37,65 @@ const LogicalStudentsGroupComp = (props: Props) => {
         disabled: props.filteredStudents.length <= 0
     });
 
+    function removeLogicalStudentGroup() {
+
+        const previousMentorLessonIds: Map<MentorLessonId, StudentId[]> = new Map();
+        for (const student of props.filteredStudents) {
+            const existingStudentIds: StudentId[] = previousMentorLessonIds.get(student.mentorLessonId) ?? [];
+            previousMentorLessonIds.set(student.mentorLessonId, [...existingStudentIds, student.id]);
+        }
+
+        const studentIds: StudentId[] = props.filteredStudents.map((student: Student): StudentId => student.id);
+
+        mallocDispatch!({ type: "ALLOC_STUDENTS", payload: {
+                projectId: projectId as ProjectId,
+                mentorLessonId: -1,
+                studentIds: studentIds
+            } });
+
+        for (const [previousMentorLessonId, studentIds] of previousMentorLessonIds) {
+            window.electronAPI.allocateStudents(projectId as ProjectId, -1, studentIds)
+                .then((r: boolean) => {
+                    if (!r) {
+                        mallocDispatch!({ type: "ALLOC_STUDENTS", payload: {
+                                projectId: projectId as ProjectId,
+                                mentorLessonId: previousMentorLessonId,
+                                studentIds: studentIds
+                            } })
+                    }
+                })
+        }
+
+    }
+
+    function getActionItems(): ReactNode | undefined {
+        const isInInvalidDaltonLesson: boolean = props.filteredStudents.some((student: Student) =>
+            student.mentorLessonId !== props.displayingMentorLessonId);
+
+        return (
+            <>
+                { isInInvalidDaltonLesson && <img src={warningIcon} alt="!!!" width={18}/> }
+                { props.displayingMentorLessonId !== -1 && <img onClick={removeLogicalStudentGroup} src={removeIcon} alt="-"
+                                                                className="remove-student icon clickable" width={18}/> }
+
+            </>
+        )
+    }
+
     return (
         <div ref={draggableRef} className="logical-students-group">
-            { props.filteredStudents.length > 1 && <p>{getTranslated("student_groups.logical_group")}</p> }
+            { props.filteredStudents.length > 1 && (
+                <div className="logical-students-group-header">
+                    <p>{getTranslated("student_groups.logical_group")}</p>
+                    <div className="logical-students-group-actions">
+                        {getActionItems()}
+                    </div>
+                </div>
+            ) }
 
             <div className="students-container">
                 {props.filteredStudents.map((student: Student) => {
-                    return <StudentsCardComp key={student.id} student={student}/>
+                    return <StudentsCardComp key={student.id} student={student} actionIcons={props.filteredStudents.length > 1 ? undefined : getActionItems()}/>
                 })}
             </div>
         </div>
