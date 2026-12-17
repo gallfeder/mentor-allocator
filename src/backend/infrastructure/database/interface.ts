@@ -52,4 +52,6 @@ export default interface Database {
     deleteCourse: (project: ProjectID, course: CourseID) => Promise<boolean>;
     deleteMentorLesson: (project: ProjectID, mentorLesson: MentorLessonID) => Promise<boolean>;
     deleteStudentGroup: (project: ProjectID, studentGroup: StudentGroupID) => Promise<boolean>;
+
+    changeProjectArchiveStatus: (project: ProjectID, result: boolean) => Promise<boolean>;
 }

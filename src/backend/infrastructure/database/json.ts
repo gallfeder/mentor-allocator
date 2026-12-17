@@ -99,6 +99,7 @@ export default class JSONDatabase implements Database {
                 teachers: [],
                 studentGroups: [],
                 lastEdit: Date.now(),
+                archived: false
             });
             close();
             return true;
@@ -121,6 +122,12 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
+        if (proj.archived) {
+            console.info(`Did not create student in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const highestID = getHighestID(proj.students, (s) => s.id);
 
         proj.students.push({
@@ -147,6 +154,12 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
+        if (proj.archived) {
+            console.info(`Did not create teacher in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const highestID = getHighestID(proj.teachers, (e) => e.id);
 
         proj.teachers.push({
@@ -172,6 +185,12 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
+        if (proj.archived) {
+            console.info(`Did not create mentor lesson in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const highestID = getHighestID(proj.mentorLessons, (e) => e.id);
 
         proj.mentorLessons.push({
@@ -228,6 +247,12 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
+        if (proj.archived) {
+            console.info(`Did not create course in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const highestID = getHighestID(proj.courses, (e) => e.id);
 
         proj.courses.push({
@@ -255,6 +280,12 @@ export default class JSONDatabase implements Database {
             close();
             return undefined;
         }
+        if (proj.archived) {
+            console.info(`Did not create student group in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         if (!proj.studentGroups) {
             proj.studentGroups = [];
         }
@@ -310,6 +341,11 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not allocate student in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         const studentIndex = proj.students.findIndex(i => i.id == student);
         proj.students[studentIndex].mentorLessonId = lesson;
@@ -331,6 +367,12 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not allocate students in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
+
         const shouldBeChanged = (sID: StudentID): boolean => {
             for (const s of students) {
                 if (sID == s) {
@@ -388,7 +430,8 @@ export default class JSONDatabase implements Database {
                         }
                     }
                     return unalloc;
-                })()
+                })(),
+                archived: p.archived ?? false,
             }
         }
 
@@ -417,6 +460,7 @@ export default class JSONDatabase implements Database {
         return {
             ...proj,
             studentGroups: proj.studentGroups ?? [],
+            archived: proj.archived ?? false,
             id: id,
             lastEdit: new Date(proj.lastEdit),
         }
@@ -510,8 +554,36 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not edit project name of project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         proj.name = name;
+
+        await this.writeProject(project, proj);
+        close();
+        return true;
+    }
+
+
+    async changeProjectArchiveStatus(project: ProjectID, result: boolean): Promise<boolean> {
+        const close = await this.mutex.blockFile(this.getPath(project));
+        if (!await this.hasSavedProject(project)) {
+            console.log("The provided project does not exist!");
+            close();
+            return false;
+        }
+
+        const proj = await this.readProject(project);
+        if (!proj) {
+            console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+
+        proj.archived = result;
 
         await this.writeProject(project, proj);
         close();
@@ -528,6 +600,12 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return undefined;
+        }
+
+        if (proj.archived) {
+            console.info(`Did not edit student in project ${project} as it is archived!`);
             close();
             return undefined;
         }
@@ -568,6 +646,12 @@ export default class JSONDatabase implements Database {
             return undefined;
         }
 
+        if (proj.archived) {
+            console.info(`Did not edit teacher in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const i = proj.teachers.findIndex(i => i.id == teacher);
         if (i < 0) {
             console.log(`Did not find teacher with ID ${teacher} to edit!`);
@@ -600,6 +684,12 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return undefined;
+        }
+
+        if (proj.archived) {
+            console.info(`Did not edit mentor lesson in project ${project} as it is archived!`);
             close();
             return undefined;
         }
@@ -642,6 +732,12 @@ export default class JSONDatabase implements Database {
             return undefined;
         }
 
+        if (proj.archived) {
+            console.info(`Did not edit courses in project ${project} as it is archived!`);
+            close();
+            return undefined;
+        }
+
         const i = proj.courses.findIndex(i => i.id == course);
         if (i < 0) {
             console.log(`Did not find course with ID ${course} to edit!`);
@@ -674,6 +770,12 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return undefined;
+        }
+
+        if (proj.archived) {
+            console.info(`Did not edit student group in project ${project} as it is archived!`);
             close();
             return undefined;
         }
@@ -772,6 +874,12 @@ export default class JSONDatabase implements Database {
             return false;
         }
 
+        if (proj.archived) {
+            console.info(`Did not delete student in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
+
         proj.students = proj.students.filter(i => i.id != student);
 
         for (const course of proj.courses) {
@@ -793,6 +901,12 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+
+        if (proj.archived) {
+            console.info(`Did not delete teacher in project ${project} as it is archived!`);
             close();
             return false;
         }
@@ -828,6 +942,11 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not delete course in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         proj.courses = proj.courses.filter(i => i.id != course);
         await this.writeProject(project, proj);
@@ -845,6 +964,11 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+        if (proj.archived) {
+            console.info(`Did not delete mentor lesson in project ${project} as it is archived!`);
             close();
             return false;
         }
@@ -873,6 +997,11 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not delete student group in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         proj.studentGroups = (proj.studentGroups ?? []).filter(i => i.id != studentGroup);
 
@@ -891,6 +1020,11 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+        if (proj.archived) {
+            console.info(`Did not set students in project ${project} as it is archived!`);
             close();
             return false;
         }
@@ -915,6 +1049,11 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not set teachers in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         proj.teachers = teachers;
 
@@ -933,6 +1072,11 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+        if (proj.archived) {
+            console.info(`Did not set courses in project ${project} as it is archived!`);
             close();
             return false;
         }
@@ -957,6 +1101,11 @@ export default class JSONDatabase implements Database {
             close();
             return false;
         }
+        if (proj.archived) {
+            console.info(`Did not set mentor lessons in project ${project} as it is archived!`);
+            close();
+            return false;
+        }
 
         proj.mentorLessons = mentorLessons;
 
@@ -975,6 +1124,11 @@ export default class JSONDatabase implements Database {
         const proj = await this.readProject(project);
         if (!proj) {
             console.warn(`There was an issue with reading project ${project}!`);
+            close();
+            return false;
+        }
+        if (proj.archived) {
+            console.info(`Did not set student groups in project ${project} as it is archived!`);
             close();
             return false;
         }

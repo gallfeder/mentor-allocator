@@ -22,4 +22,5 @@ export interface StoredProject {
     mentorLessons: MentorLesson[];
     studentGroups: StudentGroup[];
     lastEdit: number;
+    archived: boolean;
 }

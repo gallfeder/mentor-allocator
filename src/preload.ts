@@ -55,6 +55,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
     deleteStudentGroup: (projectID: ProjectID, studentGroupID: StudentGroupID): Promise<boolean> => ipcRenderer.invoke("dialog:deleteStudentGroup", projectID, studentGroupID),
 
     exportProject: (projectID: ProjectID, settings: ExportSettings): Promise<boolean> => ipcRenderer.invoke("dialog:exportProject", projectID, settings),
+    changeProjectArchiveStatus: (projectID: ProjectID, shouldBeArchived: boolean): Promise<boolean> => ipcRenderer.invoke("dialog:changeProjectArchiveStatus", projectID, shouldBeArchived)
 });
 
 contextBridge.exposeInMainWorld("theme", {

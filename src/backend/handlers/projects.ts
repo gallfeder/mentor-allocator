@@ -1,5 +1,6 @@
 import {Project, ProjectID, ProjectOverview} from "../../shared/types";
 import {
+    changeProjectArchiveStatus,
     createProject,
     deleteProject,
     editProjectName, exportProject,
@@ -27,6 +28,10 @@ export const createProjectHandler = async (_event: IpcMainInvokeEvent, name: str
 
 export const editProjectNameHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, name: string): Promise<boolean> => {
     return editProjectName(project, name);
+}
+
+export const changeProjectArchiveStatusHandler = async (_event: IpcMainInvokeEvent, project: ProjectID, shouldBeArchived: boolean): Promise<boolean> => {
+    return changeProjectArchiveStatus(project, shouldBeArchived);
 }
 
 export const deleteProjectHandler = (_event: IpcMainInvokeEvent, project: ProjectID): Promise<boolean> => {
