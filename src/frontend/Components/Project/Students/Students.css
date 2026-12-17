@@ -44,7 +44,7 @@
     }
 }
 
-.logical-students-group:hover {
+.logical-students-group.draggable:hover {
     cursor: grab;
 }
 

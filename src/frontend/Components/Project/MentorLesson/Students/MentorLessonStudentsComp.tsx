@@ -43,7 +43,7 @@ const MentorLessonStudentsComp = (props: Props) => {
                     return null;
                 }
 
-                return <LogicalStudentsGroupComp key={allocationUnit.id} allocationUnit={allocationUnit}
+                return <LogicalStudentsGroupComp key={allocationUnit.id} allocationUnit={allocationUnit} isDraggable dndMetaTag="mentor-lesson-students"
                                                  filteredStudents={filteredStudents} displayingMentorLessonId={props.mentorLesson.id}/>
             })}
         </div>

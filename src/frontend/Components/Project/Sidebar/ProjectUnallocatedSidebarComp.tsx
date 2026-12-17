@@ -12,7 +12,7 @@ import searchIcon from "../../../public/search-icon.svg";
 import {useMemo, useState} from "react";
 import {useAllocationUnits} from "../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import LogicalStudentsGroupComp from "../Students/LogicalStudentsGroupComp";
-import {getFilteredStudentsFromAllocationUnit} from "../../../Helpers/allocationUnits";
+import {getFilteredStudentsPerAllocationUnit} from "../../../Helpers/allocationUnits";
 
 const ProjectUnallocatedSidebarComp = () => {
 
@@ -45,9 +45,7 @@ const ProjectUnallocatedSidebarComp = () => {
 
         const normalizedFilter: string = studentNameFilter.replace(/\s+/g, "").toLowerCase();
 
-        const entries: [AllocationUnitId, Student[]][] = Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit): [number, Student[]] => {
-            const unitStudents: Student[] = getFilteredStudentsFromAllocationUnit(stateProject, allocationUnit, -1, grade);
-
+        return getFilteredStudentsPerAllocationUnit(stateProject, Array.from(allocationUnits.values()), -1, grade, (unitStudents: Student[]) => {
             if (normalizedFilter.length > 0) {
                 const isRelevantStudent: boolean = unitStudents.some((student: Student): boolean => {
                     const fullName: string = `${student.name}${student.surname}`.replace(/\s+/g, "").toLowerCase();
@@ -55,14 +53,12 @@ const ProjectUnallocatedSidebarComp = () => {
                 });
 
                 if (!isRelevantStudent) {
-                    return [allocationUnit.id, []];
+                    return false;
                 }
             }
 
-            return [allocationUnit.id, unitStudents];
+            return true;
         });
-
-        return new Map<AllocationUnitId, Student[]>(entries);
 
     }, [allocationUnits, grade, stateProject, studentNameFilter])
 
@@ -97,7 +93,8 @@ const ProjectUnallocatedSidebarComp = () => {
                         return null;
                     }
 
-                    return <LogicalStudentsGroupComp key={allocationUnit.id} filteredStudents={filteredStudents} displayingMentorLessonId={-1} allocationUnit={allocationUnit}/>
+                    return <LogicalStudentsGroupComp key={allocationUnit.id} filteredStudents={filteredStudents} isDraggable
+                                                     displayingMentorLessonId={-1} allocationUnit={allocationUnit} dndMetaTag="unallocated-sidebar"/>
                 })}
             </div>
             <button onClick={autoAllocate} className="auto-allocate button primary">{getTranslated("actions.automatically_allocate")}</button>

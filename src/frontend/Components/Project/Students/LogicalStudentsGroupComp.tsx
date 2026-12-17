@@ -18,7 +18,10 @@ import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocS
 interface Props {
     allocationUnit: AllocationUnit;
     filteredStudents: Student[];
+    dndMetaTag: string;
+    onRemovedLogicalStudentsGroupCallback?: (allocationUnit: AllocationUnit, students: Student[]) => void;
     displayingMentorLessonId?: MentorLessonId;
+    isDraggable?: boolean;
 }
 
 const LogicalStudentsGroupComp = (props: Props) => {
@@ -58,7 +61,7 @@ const LogicalStudentsGroupComp = (props: Props) => {
     }
 
     const { ref: draggableRef } = useDraggable({
-        id: `${props.allocationUnit.id}+${props.displayingMentorLessonId ?? 0}}`,
+        id: `${props.allocationUnit.id}+${props.displayingMentorLessonId ?? 0}+${props.dndMetaTag}`,
         type: "student-card",
         data: {
             studentIds: studentIds,
@@ -66,7 +69,7 @@ const LogicalStudentsGroupComp = (props: Props) => {
             compatibleTeacherIds: sharedMentorLesson && !allocationUnitStudentsOverlapWithFiltered() ? [sharedMentorLesson.teacherId] : props.allocationUnit.compatibleTeacherIDs,
             fromMentorLessonId: props.displayingMentorLessonId!
         },
-        disabled: props.filteredStudents.length <= 0
+        disabled: props.filteredStudents.length <= 0 || !props.isDraggable
     });
 
     function removeLogicalStudentGroup() {
@@ -88,7 +91,11 @@ const LogicalStudentsGroupComp = (props: Props) => {
         for (const [previousMentorLessonId, studentIds] of previousMentorLessonIds) {
             window.electronAPI.allocateStudents(projectId as ProjectId, -1, studentIds)
                 .then((r: boolean) => {
-                    if (!r) {
+                    if (r) {
+                        if (props.onRemovedLogicalStudentsGroupCallback) {
+                            props.onRemovedLogicalStudentsGroupCallback(props.allocationUnit, props.filteredStudents);
+                        }
+                    } else {
                         mallocDispatch!({ type: "ALLOC_STUDENTS", payload: {
                                 projectId: projectId as ProjectId,
                                 mentorLessonId: previousMentorLessonId,
@@ -115,7 +122,7 @@ const LogicalStudentsGroupComp = (props: Props) => {
     }
 
     return (
-        <div ref={draggableRef} className="logical-students-group">
+        <div ref={draggableRef} className={`logical-students-group${props.isDraggable ? " draggable" : ""}`}>
             { props.filteredStudents.length > 1 && (
                 <div className="logical-students-group-header">
                     <p>{getTranslated("student_groups.logical_group")}</p>

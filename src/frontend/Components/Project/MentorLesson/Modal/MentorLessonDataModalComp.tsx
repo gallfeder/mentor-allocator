@@ -3,6 +3,7 @@ import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/Mall
 import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {
+    AllocationUnit, AllocationUnitId,
     Course,
     Day,
     MentorLesson, MentorLessonId,
@@ -12,14 +13,16 @@ import {
     Teacher,
     TeacherId
 } from "../../../../../shared/types";
-import {RefObject, useRef, useState} from "react";
+import {RefObject, useMemo, useRef, useState} from "react";
 import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageContext";
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import StudentsSelectorComp from "../../../Generic/Students/Selector/StudentsSelectorComp";
 import {isValidTeacherForStudent} from "../../../../Helpers/studentsHelpers";
 import MentorLessonStudentComp from "./MentorLessonStudentComp";
-import ExistingMentorStudentComp from "./ExistingMentorStudentComp";
 import "./MentorLessonDataModal.css"
+import {getFilteredStudentsPerAllocationUnit} from "../../../../Helpers/allocationUnits";
+import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
+import LogicalStudentsGroupComp from "../../Students/LogicalStudentsGroupComp";
 
 export interface ApplyMentorLessonChangesPayload {
     teacherId: TeacherId,
@@ -38,6 +41,7 @@ interface Props {
 const MentorLessonDataModalComp = (props: Props) => {
 
     const getTranslated: GetTranslatedSignature = useTranslation();
+    const { allocationUnits } = useAllocationUnits();
     const { projectId, grade } = useParams();
 
     const mallocState: MallocState = useMallocState();
@@ -51,6 +55,17 @@ const MentorLessonDataModalComp = (props: Props) => {
     const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.mentorLessonId ? Array.from(stateProject?.students.values() ?? [])
         .filter((student: Student) => student.mentorLessonId === props.mentorLessonId)
         .map((student: Student) => student.id) : []);
+
+    const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = useMemo(() => {
+
+        if (!stateProject) {
+            return new Map();
+        }
+
+        return getFilteredStudentsPerAllocationUnit(stateProject, Array.from(allocationUnits.values()),
+            props.mentorLessonId, grade);
+
+    }, [allocationUnits, grade, props.mentorLessonId, stateProject]);
 
     function onApplyChanges() {
         if (!teacherSelect.current || !daySelect.current) {
@@ -87,9 +102,11 @@ const MentorLessonDataModalComp = (props: Props) => {
             .filter((teacher: Teacher | undefined) => teacher !== undefined).sort(((a: Teacher, b: Teacher) => a.shorthand.localeCompare(b.shorthand)));
     }
 
-    function onRemoveStudent(studentId: StudentId) {
+    function onRemovedLogicalStudentsGroup(_: AllocationUnit, students: Student[]) {
+        const filteredStudentIds: StudentId[] = students.map((student: Student) => student.id);
+
         setSelectedStudentIds((previous: StudentId[]) => {
-            return previous.filter((existingStudentId: StudentId) => existingStudentId !== studentId);
+            return previous.filter((existingStudentId: StudentId) => !filteredStudentIds.includes(existingStudentId));
         })
     }
 
@@ -161,12 +178,14 @@ const MentorLessonDataModalComp = (props: Props) => {
                 </div>
 
                 <div className="students-selector">
-                    {selectedStudentIds.map((studentId: StudentId) => {
-                        const student: Student | undefined = stateProject?.students.get(studentId);
-                        if (!student) {
+                    {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
+                        const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
+                        if (!filteredStudents || filteredStudents.length === 0) {
                             return null;
                         }
-                        return <ExistingMentorStudentComp key={student.id} student={student} onStudentRemove={onRemoveStudent}/>
+
+                        return <LogicalStudentsGroupComp key={allocationUnit.id} filteredStudents={filteredStudents} onRemovedLogicalStudentsGroupCallback={onRemovedLogicalStudentsGroup}
+                                                         displayingMentorLessonId={props.mentorLessonId} allocationUnit={allocationUnit} dndMetaTag="mentor-lesson-data-modal"/>
                     })}
 
                     <div onClick={() => setIsSelectingStudents(true)} className="button normal">+</div>
