@@ -23,6 +23,7 @@ const initProjectAction = (state: MallocState, { project }: InitProjectPayload):
         courses: new Map(project.courses.map((course: Course) => [course.id, course])),
         teachers: new Map(project.teachers.map((teacher: Teacher) => [teacher.id, teacher])),
         mentorLessons: new Map(project.mentorLessons.map((mentorLesson: MentorLesson) => [mentorLesson.id, mentorLesson])),
+        isArchived: project.archived
     });
 
     return {

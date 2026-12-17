@@ -15,7 +15,8 @@ const initProjectsAction = (state: MallocState, payload: InitProjectsPayload[]):
             students: new Map(),
             courses: new Map(),
             teachers: new Map(),
-            mentorLessons: new Map()
+            mentorLessons: new Map(),
+            isArchived: initProjectPayload.projectOverview.archived
         })
     }
 
