@@ -1,19 +1,18 @@
 import {DragDropProvider} from "@dnd-kit/react";
 import {matchPath, useLocation} from "react-router-dom";
 import {useMallocDispatch, useMallocState} from "../Malloc/States/Hooks";
-import {MentorLessonId, ProjectId, Student, StudentId} from "../../../shared/types";
+import {MentorLesson, MentorLessonId, ProjectId, StudentId, TeacherId} from "../../../shared/types";
 import {MallocState, StateProject} from "../Malloc/States/MallocState";
-import {isValidMentorLessonForStudent} from "../../Helpers/studentsHelpers";
-import {useState} from "react";
+import {ReactNode, useState} from "react";
 import ConfirmationModal from "../../Components/Generic/Modal/ConfirmationModal";
 import {GetTranslatedSignature} from "../Language/LanguageContext";
 import {useTranslation} from "../Language/Hooks";
 
 interface Props {
-    children: React.ReactNode;
+    children: ReactNode;
 }
 
-type IllegalStudentDropInformation = { studentId: StudentId, mentorLessonId: MentorLessonId };
+type IllegalStudentDropInformation = { studentIds: StudentId[], oldMentorLessonId: MentorLessonId, mentorLessonId: MentorLessonId };
 
 const DragDropProviderComp = (props: Props) => {
 
@@ -39,39 +38,41 @@ const DragDropProviderComp = (props: Props) => {
         const { source, target } = event.operation;
 
         if (source?.type === "student-card" && target?.type === "mentor-lesson") {
-            const student: Student | undefined = stateProject.students.get(source.id);
-            if (!student) {
-                return;
-            }
+
+            const studentIds: StudentId[] = source.data.studentIds;
+            const compatibleTeacherIds: TeacherId[] = source.data.compatibleTeacherIds;
+            const oldMentorLessonId: MentorLessonId = source.data.fromMentorLessonId;
 
             const mentorLessonId: MentorLessonId = target.id;
-            const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
+            const mentorLesson: MentorLesson | undefined = stateProject.mentorLessons.get(mentorLessonId);
 
-            if (isValidMentorLessonForStudent(stateProject, student, mentorLessonId)) {
-                allocateStudent(mentorLessonId, oldMentorLessonId, Number(source.id));
+            const isValid: boolean = mentorLessonId === -1 || compatibleTeacherIds.includes(mentorLesson!.teacherId);
+            if (isValid) {
+                allocateStudent(mentorLessonId, oldMentorLessonId, studentIds);
             } else {
-                setIllegalStudentDropInformation({ studentId: Number(source.id), mentorLessonId: Number(mentorLessonId) });
+                setIllegalStudentDropInformation({ studentIds: studentIds, oldMentorLessonId: oldMentorLessonId, mentorLessonId: Number(mentorLessonId) });
             }
+
         }
     }
 
-    function allocateStudent(mentorLessonId: MentorLessonId, oldMentorLessonId: MentorLessonId, studentId: StudentId) {
+    function allocateStudent(mentorLessonId: MentorLessonId, oldMentorLessonId: MentorLessonId, studentIds: StudentId[]) {
         mallocDispatch!({
             type: "ALLOC_STUDENTS", payload: {
                 projectId: projectId,
                 mentorLessonId: mentorLessonId,
-                studentIds: [studentId]
+                studentIds: studentIds
             }
         });
 
-        window.electronAPI.allocateStudents(projectId, mentorLessonId, studentId)
+        window.electronAPI.allocateStudents(projectId, mentorLessonId, studentIds)
             .then((r: boolean) => {
                 if (!r) {
                     mallocDispatch!({
                         type: "ALLOC_STUDENTS", payload: {
                             projectId: projectId,
                             mentorLessonId: oldMentorLessonId,
-                            studentIds: [studentId]
+                            studentIds: studentIds
                         }
                     })
                 }
@@ -83,14 +84,7 @@ const DragDropProviderComp = (props: Props) => {
             return;
         }
 
-        const student: Student | undefined = stateProject.students.get(illegalStudentDropInformation.studentId);
-        if (!student) {
-            return;
-        }
-
-        const oldMentorLessonId: MentorLessonId = student.mentorLessonId;
-
-        allocateStudent(illegalStudentDropInformation.mentorLessonId, oldMentorLessonId, illegalStudentDropInformation.studentId);
+        allocateStudent(illegalStudentDropInformation.mentorLessonId, illegalStudentDropInformation.oldMentorLessonId, illegalStudentDropInformation.studentIds);
         setIllegalStudentDropInformation(undefined);
     }
 

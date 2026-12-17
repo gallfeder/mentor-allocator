@@ -45,4 +45,14 @@
     .settings-student-group.blocked {
         opacity: 0.25;
     }
+
+    .settings-student-group.invalid {
+        background-color: var(--warning);
+        border: 1px solid var(--warning-border);
+
+        img, .icon {
+            color: var(--text-color) !important;
+            filter: none !important;
+        }
+    }
 }

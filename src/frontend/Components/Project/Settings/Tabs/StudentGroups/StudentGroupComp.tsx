@@ -1,7 +1,17 @@
-import {ProjectId, Student, StudentGroup, StudentId} from "../../../../../../shared/types";
+import {
+    AllocationUnit,
+    ProjectId,
+    Student,
+    StudentGroup,
+    StudentGroupReturnType,
+    StudentId
+} from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
 import deleteIcon from "../../../../../public/trashcan.svg";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-expect-error
+import warningIcon from "../../../../../public/warning-icon.svg";
 import {useMallocDispatch, useMallocState} from "../../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {useState} from "react";
@@ -11,6 +21,7 @@ import {useTranslation} from "../../../../../Contexts/Language/Hooks";
 import {StateProject} from "../../../../../Contexts/Malloc/States/MallocState";
 import StudentGroupStudentComp from "./StudentGroupStudentComp";
 import "./StudentGroups.css";
+import {useAllocationUnits} from "../../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 
 interface Props {
     studentGroup: StudentGroup;
@@ -19,6 +30,7 @@ interface Props {
 const StudentGroupComp = (props: Props) => {
 
     const { projectId } = useParams();
+    const { allocationUnits } = useAllocationUnits();
     const getTranslated: GetTranslatedSignature = useTranslation();
 
     const mallocState = useMallocState();
@@ -36,24 +48,30 @@ const StudentGroupComp = (props: Props) => {
         const addStudentIds: StudentId[] = studentIds.filter((studentId: StudentId) => !props.studentGroup.studentIDs.includes(studentId));
         const removeStudentIds: StudentId[] = props.studentGroup.studentIDs.filter((studentId: StudentId) => !studentIds.includes(studentId));
 
-        const oldStudentIds: StudentId[] = props.studentGroup.studentIDs;
-
-        mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
             projectId: projectId as ProjectId,
             studentGroupId: props.studentGroup.id,
-            studentIds: studentIds
+            addStudentIds: addStudentIds,
+            removeStudentIds: removeStudentIds,
         } });
 
-        window.electronAPI.editStudentGroup(projectId as ProjectId,
-            props.studentGroup.id, addStudentIds, removeStudentIds, true)
-            .then((studentGroup: StudentGroup | undefined) => {
-                if (studentGroup) {
-                    setIsAddingStudents(false);
-                } else {
-                    mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        window.electronAPI.editStudentGroup(projectId as ProjectId, props.studentGroup.id, addStudentIds, removeStudentIds, true)
+            .then((studentGroupEditResult: StudentGroupReturnType | undefined) => {
+                if (studentGroupEditResult) {
+                    mallocDispatch!({ type: "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE", payload: {
                         projectId: projectId as ProjectId,
                         studentGroupId: props.studentGroup.id,
-                        studentIds: oldStudentIds
+                        studentGroupReturnType: studentGroupEditResult
+                    } })
+
+                    setIsAddingStudents(false);
+                } else {
+                    // rollback to previous state
+                    mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
+                        projectId: projectId as ProjectId,
+                        studentGroupId: props.studentGroup.id,
+                        addStudentIds: removeStudentIds,
+                        removeStudentIds: addStudentIds
                     } });
                 }
             })
@@ -76,29 +94,65 @@ const StudentGroupComp = (props: Props) => {
     }
 
     function deleteStudentFromStudentGroup(toRemoveStudentId: StudentId) {
-        mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+        mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
             projectId: projectId as ProjectId,
             studentGroupId: props.studentGroup.id,
-            studentIds:  props.studentGroup.studentIDs.filter((studentId: StudentId) => studentId !== toRemoveStudentId)
+            addStudentIds: [],
+            removeStudentIds: [toRemoveStudentId]
         } });
 
         window.electronAPI.editStudentGroup(projectId as ProjectId, props.studentGroup.id, [], [toRemoveStudentId], true)
-            .then((studentGroup: StudentGroup | undefined) => {
-                if (!studentGroup) {
-                    mallocDispatch!({ type: "SET_STUDENTS_IN_STUDENTS_GROUP", payload: {
+            .then((studentGroupEditResult: StudentGroupReturnType | undefined) => {
+                if (studentGroupEditResult) {
+                    mallocDispatch!({ type: "UPDATE_STUDENTS_GROUP_BASED_ON_RETURN_TYPE", payload: {
                         projectId: projectId as ProjectId,
                         studentGroupId: props.studentGroup.id,
-                        studentIds: [...props.studentGroup.studentIDs, toRemoveStudentId]
+                        studentGroupReturnType: studentGroupEditResult
+                    } })
+                } else {
+                    mallocDispatch!({ type: "EDIT_STUDENTS_GROUP", payload: {
+                        projectId: projectId as ProjectId,
+                        studentGroupId: props.studentGroup.id,
+                        addStudentIds: [toRemoveStudentId],
+                        removeStudentIds: []
                     } });
                 }
             })
     }
 
+    function isValidStudentGroup(): boolean {
+
+        let matchingAllocationUnit: AllocationUnit | undefined = undefined;
+        for (const allocationUnit of Array.from(allocationUnits.values())) {
+
+            let isMatchingAllocationUnit = true;
+            for (const studentId of props.studentGroup.studentIDs) {
+                if (!allocationUnit.studentIDs.includes(studentId)) {
+                    isMatchingAllocationUnit = false;
+                    break;
+                }
+            }
+
+            if (isMatchingAllocationUnit) {
+                matchingAllocationUnit = allocationUnit;
+            }
+        }
+
+        console.log(matchingAllocationUnit);
+        return matchingAllocationUnit !== undefined && matchingAllocationUnit.compatibleTeacherIDs.length > 0;
+
+    }
+
+    const isValidStudentGroupCached: boolean = isValidStudentGroup();
+
     return (
-        <div className={`settings-student-group${isDeleting ? "blocked " : ""}`}>
+        <div className={`settings-student-group${isDeleting ? " blocked " : ""}${isValidStudentGroupCached ? " valid" : " invalid"}`}>
             <div className="student-group-header">
                 <h3>Student group {props.studentGroup.id}</h3>
-                <img src={deleteIcon} alt="Delete" onClick={deleteStudentGroups} className="icon clickable"/>
+                <div className="student-group-header-actions">
+                    <img src={deleteIcon} alt="Delete" onClick={deleteStudentGroups} className="icon clickable"/>
+                    { !isValidStudentGroupCached && <img src={warningIcon} alt="!!!"/> }
+                </div>
             </div>
 
             <div className="student-group-students">
@@ -115,7 +169,7 @@ const StudentGroupComp = (props: Props) => {
             <button onClick={() => setIsAddingStudents(true)} className="button normal">{getTranslated("student_groups.edit_students")}</button>
 
             { isAddingStudents && <StudentsSelectorComp onAllocate={onAllocate} onClosed={() => setIsAddingStudents(false)}
-                                                        selectedStudentIds={props.studentGroup.studentIDs}
+                                                        selectedStudentIds={props.studentGroup.studentIDs} displayAsNormalStudents
                                                         allocateText={getTranslated("student_groups.edit_students")} headerText={getTranslated("student_groups.edit_students")}/> }
         </div>
     )

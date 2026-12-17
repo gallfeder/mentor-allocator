@@ -1,0 +1,43 @@
+.logical-students-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    .logical-students-group-header {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .logical-students-group-actions {
+        display: flex;
+        gap: 0.2rem;
+        align-items: center;
+
+        .remove-student {
+            display: none;
+        }
+    }
+
+    &:has(> .students-container > :nth-child(2)) {
+        background-color: var(--bg-x-light);
+        padding: 0.5rem;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+    }
+
+    .students-container {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+}
+
+.logical-students-group:hover {
+    .remove-student {
+        display: block;
+    }
+}
+
+.logical-students-group.draggable:hover {
+    cursor: grab;
+}

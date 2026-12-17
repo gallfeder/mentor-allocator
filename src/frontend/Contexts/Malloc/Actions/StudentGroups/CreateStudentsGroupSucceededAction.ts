@@ -15,8 +15,8 @@ const createStudentsGroupSucceededAction = (state: MallocState, payload: CreateS
         return { ...state };
     }
 
-    studentsGroup.id = payload.newMentorLessonGroupId;
-    stateProject.studentGroups.set(payload.newMentorLessonGroupId, studentsGroup);
+    studentsGroup.id = payload.createStudentsGroupResult.studentGroupID;
+    stateProject.studentGroups.set(payload.createStudentsGroupResult.studentGroupID, studentsGroup);
     stateProject.studentGroups.delete(payload.predictedStudentGroupsId);
     newProjects.set(payload.projectId, stateProject);
 

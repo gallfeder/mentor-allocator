@@ -45,7 +45,3 @@
         display: block;
     }
 }
-
-.student-card:hover.draggable {
-    cursor: grab;
-}

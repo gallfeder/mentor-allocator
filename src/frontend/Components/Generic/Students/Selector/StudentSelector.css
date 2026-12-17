@@ -8,34 +8,14 @@
     box-sizing: border-box;
 
     .selectable-students {
-        display: grid;
-        grid-template-columns: auto auto 1fr;
+        display: flex;
+        flex-direction: column;
         gap: 0.35rem;
         min-height: 0;
         overflow-y: auto;
+    }
 
-        .selectable-student {
-            display: grid;
-            grid-template-columns: subgrid;
-            grid-column: 1 / -1;
-            gap: 0.5rem;
-            align-items: center;
-            background-color: var(--bg-xx-light);
-            padding: 0.5rem;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-
-            .student-information {
-                display: grid;
-                grid-template-columns: subgrid;
-                grid-column: 2 / -1;
-                gap: 0.5rem;
-                align-items: center;
-            }
-
-            .student-information:hover {
-                cursor: pointer;
-            }
-        }
+    .logical-students-group:hover {
+        cursor: pointer;
     }
 }

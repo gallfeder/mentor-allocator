@@ -8,15 +8,21 @@ import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import searchIcon from "../../../../public/search-icon.svg";
 import "../../../Project/Settings/Tabs/StudentGroups/StudentGroups.css"
 import {useParams} from "react-router-dom";
-import {ProjectId, Student, StudentId} from "../../../../../shared/types";
+import {AllocationUnit, AllocationUnitId, ProjectId, Student, StudentId} from "../../../../../shared/types";
 import StudentSelectorComp from "./StudentSelectorComp";
-import {Dispatch, FunctionComponent, SetStateAction, useState} from "react";
+import {Dispatch, SetStateAction, useMemo, useState} from "react";
 import "./StudentSelector.css"
+import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
+import {
+    getFilteredStudentsPerAllocationUnit
+} from "../../../../Helpers/allocationUnits";
 
 export interface SelectorProps {
-    student: Student;
+    filteredStudents: Student[];
     selectedStudentIds: StudentId[];
     setSelectedStudentIds: Dispatch<SetStateAction<StudentId[]>>;
+    getAdditionalStudentTags?: (students: Student[]) => string[];
+    displayWhetherInIllegalMentorLesson?: boolean;
 }
 
 interface Props {
@@ -25,25 +31,55 @@ interface Props {
     selectedStudentIds: StudentId[];
     headerText: string;
     allocateText: string;
+    displayAsNormalStudents?: boolean;
     shouldDisplayStudentCallback?: (student: Student) => boolean;
-    studentSelectorComp?: FunctionComponent<SelectorProps>
+    displayWhetherInIllegalMentorLesson?: boolean;
+    getAdditionalStudentTags?: (students: Student[]) => string[];
 }
 
 const StudentsSelectorComp = (props: Props) => {
 
-    const { projectId } = useParams();
+    const { projectId, grade } = useParams();
+    const { allocationUnits } = useAllocationUnits();
     const getTranslated: GetTranslatedSignature = useTranslation();
 
     const mallocState: MallocState = useMallocState();
+    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
 
     const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.selectedStudentIds);
     const [studentNameFilter, setStudentNameFilter] = useState<string>("");
 
-    const stateProject: StateProject | undefined = mallocState.projects.get(projectId as ProjectId);
-    if (!stateProject) {
-        props.onClosed();
-        return null;
-    }
+    const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = useMemo(() => {
+
+        if (!stateProject) {
+            return new Map();
+        }
+
+        const normalizedFilter: string = studentNameFilter.replace(/\s+/g, "").toLowerCase();
+
+        return getFilteredStudentsPerAllocationUnit(stateProject, Array.from(allocationUnits.values()), undefined, grade,
+            (unitStudents: Student[]): boolean => {
+                if (normalizedFilter.length > 0) {
+                    const isRelevantStudent: boolean = unitStudents.some((student: Student): boolean => {
+                        const fullName: string = `${student.name}${student.surname}`.replace(/\s+/g, "").toLowerCase();
+                        return fullName.includes(normalizedFilter);
+                    });
+
+                    if (!isRelevantStudent) {
+                        return false;
+                    }
+                }
+
+                if (!props.shouldDisplayStudentCallback) {
+                    return true;
+                }
+
+                return unitStudents.every((student: Student) => props.shouldDisplayStudentCallback!(student));
+            }
+        );
+
+    }, [allocationUnits, grade, props.shouldDisplayStudentCallback, stateProject, studentNameFilter])
+
 
     function onAllocate() {
         props.onAllocate(selectedStudentIds);
@@ -71,25 +107,30 @@ const StudentsSelectorComp = (props: Props) => {
                 <hr className="line"/>
 
                 <div className="selectable-students scroller">
-                    {Array.from(stateProject.students.values())
-                        .sort((a: Student, b: Student) => a.surname.localeCompare(b.surname))
-                        .map((student: Student, i)=> {
-                            if (!(student.name + student.surname).toLowerCase().includes(studentNameFilter.replace(" ", "").toLowerCase())) {
-                                return null;
-                            }
+                    { props.displayAsNormalStudents ? (
+                        <>
+                            {Array.from(filteredStudentsPerAllocationUnit.values())
+                                .map((filteredStudents: Student[])=> filteredStudents.map((student: Student) => {
 
-                            if (props.shouldDisplayStudentCallback && !props.shouldDisplayStudentCallback(student)) {
-                                return null;
-                            }
+                                return <StudentSelectorComp key={student.id} filteredStudents={[student]} getAdditionalStudentTags={props.getAdditionalStudentTags}
+                                                            displayWhetherInIllegalMentorLesson={props.displayWhetherInIllegalMentorLesson}
+                                                            setSelectedStudentIds={setSelectedStudentIds} selectedStudentIds={selectedStudentIds}/>
+                            }))}
+                        </>
+                    ) : (
+                        <>
+                            {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
+                                    const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
+                                    if (!filteredStudents || filteredStudents.length <= 0) {
+                                        return null;
+                                    }
 
-                            if (props.studentSelectorComp) {
-                                return <props.studentSelectorComp key={i} selectedStudentIds={selectedStudentIds}
-                                                                  setSelectedStudentIds={setSelectedStudentIds} student={student}/>
-                            }
-
-                            return <StudentSelectorComp key={i} selectedStudentIds={selectedStudentIds}
-                                                        setSelectedStudentIds={setSelectedStudentIds} student={student}/>
-                    })}
+                                    return <StudentSelectorComp key={allocationUnit.id} filteredStudents={filteredStudents} getAdditionalStudentTags={props.getAdditionalStudentTags}
+                                                                displayWhetherInIllegalMentorLesson={props.displayWhetherInIllegalMentorLesson}
+                                                                selectedStudentIds={selectedStudentIds} setSelectedStudentIds={setSelectedStudentIds}/>
+                                })}
+                        </>
+                    ) }
                 </div>
             </div>
         </Modal>
