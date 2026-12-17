@@ -51,7 +51,12 @@ export default function (project: Project): FormattedData {
 
     const students = new Map<StudentID, Student>(project.students.map(s => [s.id, s]));
 
-    const allocationElements = getAllocationUnits(unallocatedStudents, project.studentGroups, studentTeachers);
+    const allocationElements = getAllocationUnits(
+        unallocatedStudents,
+        project.studentGroups,
+        studentTeachers,
+        new Map<StudentID, string>(project.students.map(s => [s.id, s.grade]))
+    );
     const unallocatedAllocationElements: Set<AllocationUnit> = new Set<AllocationUnit>(allocationElements);
 
 
