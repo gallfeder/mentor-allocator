@@ -14,6 +14,7 @@ import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States
 import {useParams} from "react-router-dom";
 import getSharedMentorLesson from "../../../../shared/getSharedMentorLesson";
 import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
+import "./LogicalStudentGroups.css";
 
 interface Props {
     allocationUnit: AllocationUnit;

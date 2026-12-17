@@ -169,7 +169,7 @@ const StudentGroupComp = (props: Props) => {
             <button onClick={() => setIsAddingStudents(true)} className="button normal">{getTranslated("student_groups.edit_students")}</button>
 
             { isAddingStudents && <StudentsSelectorComp onAllocate={onAllocate} onClosed={() => setIsAddingStudents(false)}
-                                                        selectedStudentIds={props.studentGroup.studentIDs}
+                                                        selectedStudentIds={props.studentGroup.studentIDs} displayAsNormalStudents
                                                         allocateText={getTranslated("student_groups.edit_students")} headerText={getTranslated("student_groups.edit_students")}/> }
         </div>
     )

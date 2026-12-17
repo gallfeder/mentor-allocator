@@ -93,7 +93,7 @@ const StudentGroupsSettingsTabComp = () => {
             </div>
 
             { isCreating && <StudentsSelectorComp onAllocate={createStudentGroup} selectedStudentIds={[]}
-                                                  onClosed={() => setIsCreating(false)}
+                                                  onClosed={() => setIsCreating(false)} displayAsNormalStudents
                                                   allocateText={getTranslated("student_groups.create")} headerText={getTranslated("student_groups.create")}/> }
         </div>
     )

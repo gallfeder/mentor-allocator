@@ -18,7 +18,6 @@ import {GetTranslatedSignature} from "../../../../Contexts/Language/LanguageCont
 import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import StudentsSelectorComp from "../../../Generic/Students/Selector/StudentsSelectorComp";
 import {isValidTeacherForStudent} from "../../../../Helpers/studentsHelpers";
-import MentorLessonStudentComp from "./MentorLessonStudentComp";
 import "./MentorLessonDataModal.css"
 import {getFilteredStudentsPerAllocationUnit} from "../../../../Helpers/allocationUnits";
 import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
@@ -62,10 +61,16 @@ const MentorLessonDataModalComp = (props: Props) => {
             return new Map();
         }
 
-        return getFilteredStudentsPerAllocationUnit(stateProject, Array.from(allocationUnits.values()),
-            props.mentorLessonId, grade);
+        const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = getFilteredStudentsPerAllocationUnit(
+            stateProject, Array.from(allocationUnits.values()), props.mentorLessonId, grade);
 
-    }, [allocationUnits, grade, props.mentorLessonId, stateProject]);
+        for (const [allocationUnitId, filteredStudents] of filteredStudentsPerAllocationUnit) {
+            filteredStudentsPerAllocationUnit.set(allocationUnitId, filteredStudents.filter((student: Student) => selectedStudentIds.includes(student.id)));
+        }
+
+        return filteredStudentsPerAllocationUnit;
+
+    }, [allocationUnits, grade, props.mentorLessonId, selectedStudentIds, stateProject]);
 
     function onApplyChanges() {
         if (!teacherSelect.current || !daySelect.current) {
@@ -113,6 +118,36 @@ const MentorLessonDataModalComp = (props: Props) => {
     function allocateStudents(studentIds: StudentId[]) {
         setSelectedStudentIds(studentIds);
         setIsSelectingStudents(false);
+    }
+
+    function getTagsForStudents(students: Student[]): string[] {
+
+        if (!stateProject) {
+            return [];
+        }
+
+        const tags: Set<string> = new Set();
+        for (const student of students) {
+            const studentMentorLesson: MentorLesson | undefined = stateProject.mentorLessons.get(student.mentorLessonId);
+            if (!studentMentorLesson) {
+                return [];
+            }
+
+            const teacher: Teacher | undefined = stateProject.teachers.get(studentMentorLesson.teacherId);
+            if (!teacher) {
+                return [];
+            }
+
+            const mentorLessonAmount: number = Array.from(stateProject.students.values()).reduce((count: number, student: Student) => {
+                if (student.mentorLessonId === studentMentorLesson.id) {
+                    return count + 1;
+                }
+                return count;
+            }, 0)
+            tags.add(`${teacher.shorthand} ⦁ ${mentorLessonAmount}`);
+        }
+
+        return Array.from(tags);
     }
 
     return (
@@ -188,13 +223,13 @@ const MentorLessonDataModalComp = (props: Props) => {
                                                          displayingMentorLessonId={props.mentorLessonId} allocationUnit={allocationUnit} dndMetaTag="mentor-lesson-data-modal"/>
                     })}
 
-                    <div onClick={() => setIsSelectingStudents(true)} className="button normal">+</div>
+                    <div onClick={() => setIsSelectingStudents(true)} className="button normal">{getTranslated("student_groups.edit_students")}</div>
                     { isSelectingStudents && stateProject &&
                         <StudentsSelectorComp onAllocate={allocateStudents} selectedStudentIds={selectedStudentIds}
                             allocateText={getTranslated("student_groups.edit_students")}
                             headerText={getTranslated("student_groups.edit_students")}
                             onClosed={() => setIsSelectingStudents(false)}
-                            studentSelectorComp={MentorLessonStudentComp}
+                            displayWhetherInIllegalMentorLesson getAdditionalStudentTags={getTagsForStudents}
                             shouldDisplayStudentCallback={(student: Student) => isValidTeacherForStudent(stateProject, student, Number(teacherSelect.current?.value))}/>
                     }
                 </div>

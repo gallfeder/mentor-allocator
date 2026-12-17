@@ -18,7 +18,7 @@ const CreateMentorLessonComp = () => {
     const mallocDispatch = useMallocDispatch();
     const [isCreating, setIsCreating] = useState<boolean>(false);
 
-    async function createMentorLesson(payload: ApplyMentorLessonChangesPayload): Promise<void> {
+    function createMentorLesson(payload: ApplyMentorLessonChangesPayload) {
         if (!grade) {
             return;
         }
@@ -51,32 +51,33 @@ const CreateMentorLessonComp = () => {
             }
         });
 
-        const mentorLessonId: MentorLessonId | undefined = await window.electronAPI.createMentorLesson(
-            projectId as ProjectId, Number(payload.day), payload.lesson, payload.teacherId, grade, payload.studentIds
-        );
-        if (mentorLessonId) {
-            mallocDispatch!({ type: "CREATE_MENTOR_LESSON_SUCCEEDED", payload: {
-                    projectId: projectId as ProjectId,
-                    predictedMentorLessonId: predictedMentorLessonId,
-                    newMentorLessonId: mentorLessonId
-                }
-            });
-            setIsCreating(false);
-        } else {
-            mallocDispatch!({ type: "CREATE_MENTOR_LESSON_FAILED", payload: {
-                    projectId: projectId as ProjectId,
-                    mentorLessonId: predictedMentorLessonId
-                }
-            });
+        window.electronAPI.createMentorLesson(projectId as ProjectId, Number(payload.day), payload.lesson, payload.teacherId, grade, payload.studentIds)
+            .then((mentorLessonId: MentorLessonId | undefined) => {
+                console.log(mentorLessonId);
+                if (mentorLessonId) {
+                    mallocDispatch!({ type: "CREATE_MENTOR_LESSON_SUCCEEDED", payload: {
+                            projectId: projectId as ProjectId,
+                            predictedMentorLessonId: predictedMentorLessonId,
+                            newMentorLessonId: mentorLessonId
+                        }
+                    });
+                    setIsCreating(false);
+                } else {
+                    mallocDispatch!({ type: "CREATE_MENTOR_LESSON_FAILED", payload: {
+                            projectId: projectId as ProjectId,
+                            mentorLessonId: predictedMentorLessonId
+                        }
+                    });
 
-            for (const [mentorLessonId, studentIds] of oldStudentMentorLessons) {
-                mallocDispatch!({ type: "ALLOC_STUDENTS", payload: {
-                    projectId: projectId as ProjectId,
-                    mentorLessonId: mentorLessonId,
-                    studentIds: studentIds
-                } });
-            }
-        }
+                    for (const [mentorLessonId, studentIds] of oldStudentMentorLessons) {
+                        mallocDispatch!({ type: "ALLOC_STUDENTS", payload: {
+                                projectId: projectId as ProjectId,
+                                mentorLessonId: mentorLessonId,
+                                studentIds: studentIds
+                            } });
+                    }
+                }
+            })
     }
 
     return (

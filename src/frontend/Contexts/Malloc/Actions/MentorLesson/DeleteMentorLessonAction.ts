@@ -20,7 +20,6 @@ const deleteMentorLessonAction = (state: MallocState, payload: DeleteMentorLesso
             student.mentorLessonId = -1;
         }
     });
-    console.log(stateProject.students);
     stateProject.mentorLessons.delete(payload.mentorLessonId);
 
     return {
