@@ -25,6 +25,9 @@ export default function(
                 if (mentorLessonAllocationSize(mentorLesson) >= maxSize) {
                     break;
                 }
+                if (elem.grade != mentorLesson.grade) {
+                    continue;
+                }
                 if (elem.compatibleTeacherIDs.findIndex(t => t == mentorLesson.teacherID) == -1) {
                     continue;
                 }

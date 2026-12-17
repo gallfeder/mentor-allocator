@@ -1,4 +1,4 @@
-import {AllocationUnit, Student, StudentID, TeacherID} from "../../../../shared/types";
+import {AllocationUnit, TeacherID} from "../../../../shared/types";
 import {
     AllocationParameters,
     getUnallocatedStudentsSize,
@@ -11,7 +11,6 @@ import getAllocatableAllocationElementsForMentorLesson
 export default function (
     params: AllocationParameters,
     targetStudents: Map<string, number>,
-    students: Map<StudentID, Student>,
 ): AllocationParameters {
     const {mentorLessons, unallocatedAllocationElements} = structuredClone(params);
 
@@ -25,7 +24,7 @@ export default function (
                 continue;
             }
 
-            const grade = students.get(elem.studentIDs[0])?.grade;
+            const grade = elem.grade;
             if (!grade) {
                 continue;
             }
