@@ -1,6 +1,6 @@
 import {useMallocDispatch, useMallocState} from "../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
-import {AllocationUnit, AllocationUnitId, ProjectId, Student} from "../../../../shared/types";
+import {AllocationUnit, ProjectId, Student} from "../../../../shared/types";
 import {MallocState, StateProject} from "../../../Contexts/Malloc/States/MallocState";
 import {useDragOperation, useDroppable} from "@dnd-kit/react";
 import {CollisionPriority} from "@dnd-kit/abstract";
@@ -12,7 +12,10 @@ import searchIcon from "../../../public/search-icon.svg";
 import {useMemo, useState} from "react";
 import {useAllocationUnits} from "../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import LogicalStudentsGroupComp from "../Students/LogicalStudentsGroupComp";
-import {getFilteredStudentsPerAllocationUnit} from "../../../Helpers/allocationUnits";
+import {
+    getFilteredStudentsPerAllocationUnit,
+    getFilteredStudentsPerAllocationUnitSortNumber
+} from "../../../Helpers/allocationUnits";
 
 const ProjectUnallocatedSidebarComp = () => {
 
@@ -37,10 +40,10 @@ const ProjectUnallocatedSidebarComp = () => {
     const students: Student[] = Array.from(stateProject?.students.values() ?? []).filter((student: Student) => student.grade === grade);
     const unallocatedStudents: Student[] = students.filter((student: Student)=> student.mentorLessonId === -1);
 
-    const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = useMemo(() => {
+    const filteredStudentsPerAllocationUnit: Map<AllocationUnit, Student[]> = useMemo(() => {
 
         if (!stateProject) {
-            return new Map<number, Student[]>();
+            return new Map<AllocationUnit, Student[]>();
         }
 
         const normalizedFilter: string = studentNameFilter.replace(/\s+/g, "").toLowerCase();
@@ -87,9 +90,10 @@ const ProjectUnallocatedSidebarComp = () => {
             </div>
             <hr className="line"/>
             <div className="unallocated-students scroller">
-                {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
-                    const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
-                    if (!filteredStudents || filteredStudents.length === 0) {
+                {Array.from(filteredStudentsPerAllocationUnit.entries())
+                    .sort(getFilteredStudentsPerAllocationUnitSortNumber)
+                    .map(([allocationUnit, filteredStudents]) => {
+                    if (filteredStudents.length <= 0) {
                         return null;
                     }
 

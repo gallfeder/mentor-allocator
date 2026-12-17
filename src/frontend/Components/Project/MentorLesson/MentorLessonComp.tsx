@@ -39,7 +39,6 @@ const MentorLessonComp = (props: Props) => {
         return false;
     }
 
-
     function getDropCssClasses(): string {
         if (operation.source === null || operation.source === undefined) {
             return "";
