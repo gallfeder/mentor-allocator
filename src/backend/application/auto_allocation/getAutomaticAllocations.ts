@@ -11,9 +11,9 @@ import fillUnallocatedToAllocations from "./steps/fillUnallocatedToAllocations";
 import initialAllocations from "./steps/initialAllocations";
 
 export default function (project: Project): StudentAllocation[] {
-    const {mentorLessons, unallocatedAllocationElements, students, targetStudentsPerLesson} = formatDataForAutomaticAllocation(project);
+    const {mentorLessons, unallocatedAllocationElements, targetStudentsPerLesson} = formatDataForAutomaticAllocation(project);
 
-    const original: AllocationParameters = initialAllocations({mentorLessons, unallocatedAllocationElements}, targetStudentsPerLesson, students);
+    const original: AllocationParameters = initialAllocations({mentorLessons, unallocatedAllocationElements}, targetStudentsPerLesson);
 
     const optimised = optimiseAllocations(original, targetStudentsPerLesson);
 

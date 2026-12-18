@@ -97,6 +97,7 @@ export interface AllocationUnit {
     id: AllocationUnitId;
     studentIDs: StudentID[];
     compatibleTeacherIDs: TeacherID[];
+    grade?: string;
 }
 
 export interface StudentGroupReturnType {

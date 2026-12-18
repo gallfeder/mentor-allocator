@@ -1,7 +1,12 @@
 import {AllocationUnit, StudentGroup, StudentID, TeacherID} from "./types";
 
-export default function (includedStudents: Set<StudentID>, studentGroups: StudentGroup[], studentTeachers: Map<StudentID, TeacherID[]>): AllocationUnit[] {
-    const unassignedStudents = new Set<StudentID>(includedStudents);
+export default function (
+    includedStudentIDs: Set<StudentID>,
+    studentGroups: StudentGroup[],
+    studentIDTeachers: Map<StudentID, TeacherID[]>,
+    studentIDGrade?: Map<StudentID, string>,
+): AllocationUnit[] {
+    const unassignedStudents = new Set<StudentID>(includedStudentIDs);
     const assignedStudents = new Set<StudentID>();
     const elems: AllocationUnit[] = [];
     let n = 0;
@@ -9,7 +14,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
     for (const group of (studentGroups ?? [])) {
         let effectiveSize = 0;
         for (const sID of group.studentIDs) {
-            if (includedStudents.has(sID)) {
+            if (includedStudentIDs.has(sID)) {
                 effectiveSize++;
             }
         }
@@ -21,12 +26,16 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
         let elem: AllocationUnit = {
             id: n++,
             studentIDs: [],
-            compatibleTeacherIDs: studentTeachers.get(group.studentIDs[0]) ?? [],
+            compatibleTeacherIDs: studentIDTeachers.get(group.studentIDs[0]) ?? [],
+            grade: undefined,
         };
         let alreadyPresent = false;
         for (const sID of group.studentIDs) {
-            if (!includedStudents.has(sID)) {
+            if (!includedStudentIDs.has(sID)) {
                 continue;
+            }
+            if (studentIDGrade && !elem.grade) {
+                elem.grade = studentIDGrade.get(sID);
             }
 
             if (assignedStudents.has(sID)) {
@@ -47,7 +56,7 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
             elem.studentIDs.push(sID);
             elem.compatibleTeacherIDs = Array.from(
                 new Set<TeacherID>(elem.compatibleTeacherIDs)
-                    .intersection(new Set<TeacherID>(studentTeachers.get(sID)))
+                    .intersection(new Set<TeacherID>(studentIDTeachers.get(sID)))
             );
 
             assignedStudents.add(sID);
@@ -66,7 +75,8 @@ export default function (includedStudents: Set<StudentID>, studentGroups: Studen
         elems.push({
             id: n++,
             studentIDs: [sID],
-            compatibleTeacherIDs: studentTeachers.get(sID) ?? [],
+            compatibleTeacherIDs: studentIDTeachers.get(sID) ?? [],
+            grade: studentIDGrade?.get(sID),
         });
     }
 
