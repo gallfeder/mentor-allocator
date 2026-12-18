@@ -117,6 +117,7 @@ export const isDirectory = async (path: string): Promise<boolean> => {
         stat(path, (err, stats) => {
             if (err != null) {
                 console.log(`Check whether a path is a directory failed while getting stats of path! ${err}`);
+                resolve(false);
                 return;
             }
             resolve(stats.isDirectory());
