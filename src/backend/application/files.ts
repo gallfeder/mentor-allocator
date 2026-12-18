@@ -1,5 +1,5 @@
 import {app, BrowserWindow, dialog} from "electron"
-import {accessSync, existsSync, readFileSync, stat, writeFile} from "node:fs";
+import {accessSync, existsSync, readFileSync, stat, unlink, writeFile} from "node:fs";
 import constants from "node:constants";
 import path from "node:path";
 
@@ -39,7 +39,11 @@ const setLastPath = (p: string) => {
     writeFile(storedPath, filePathDirCache, err => {
         if (err != null) {
             console.error(`Encountered error while saving last path to fs: ${err}`);
-            filePathDirCache = undefined;
+            unlink(storedPath, rmErr => {
+                if (rmErr) {
+                    console.error(`Failed to remove invalidly written cache: ${rmErr}!`);
+                }
+            });
         }
     });
 }
