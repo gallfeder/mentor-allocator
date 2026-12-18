@@ -1,5 +1,5 @@
 import {app, BrowserWindow, dialog} from "electron"
-import {accessSync, existsSync, stat} from "node:fs";
+import {accessSync, existsSync, readFileSync, stat, writeFile} from "node:fs";
 import constants from "node:constants";
 import path from "node:path";
 
@@ -9,19 +9,38 @@ export const setMainWindow = (w: BrowserWindow) => {
     mainWindow = w;
 }
 
+const storedPath = path.join(app.getPath("userData"), "last_selected_dir_path.txt");
+
 let filePathDirCache: string | undefined = undefined;
 const getLastPath = async (): Promise<string> => {
     if (!filePathDirCache) {
-        return app.getPath("home");
+        try {
+            const buff= readFileSync(storedPath);
+            filePathDirCache = buff.toString('utf8');
+        } catch (e) {
+            console.info(`Could not retrieve stored last path: ${e}`);
+            return app.getPath("downloads");
+        }
     }
     if (!existsSync(filePathDirCache)) {
-        return app.getPath("home");
+        filePathDirCache = undefined;
+        return app.getPath("downloads");
     }
     if (!await isDirectory(filePathDirCache)) {
-        return app.getPath("home");
+        filePathDirCache = undefined;
+        return app.getPath("downloads");
     }
 
     return filePathDirCache;
+}
+const setLastPath = (p: string) => {
+    filePathDirCache = p;
+
+    writeFile(storedPath, filePathDirCache, err => {
+        if (err != null) {
+            console.error(`Encountered error while saving last path to fs: ${err}`);
+        }
+    });
 }
 
 export const queryUserForFilePath = async (title = "Please select a file!"): Promise<string | undefined> => {
@@ -38,7 +57,7 @@ export const queryUserForFilePath = async (title = "Please select a file!"): Pro
     if (!checkFilePermissions(filePath)) {
         return undefined;
     }
-    filePathDirCache = path.dirname(filePath);
+    setLastPath(path.dirname(filePath))
     return filePath;
 }
 
@@ -62,7 +81,7 @@ export const queryUserForDirectoryPath = async (title = "Please select a directo
         console.info("User did not select directory.")
         return undefined;
     }
-    filePathDirCache = filePath;
+    setLastPath(path.dirname(filePath))
     return filePath;
 }
 
