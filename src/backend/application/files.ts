@@ -39,6 +39,7 @@ const setLastPath = (p: string) => {
     writeFile(storedPath, filePathDirCache, err => {
         if (err != null) {
             console.error(`Encountered error while saving last path to fs: ${err}`);
+            filePathDirCache = undefined;
         }
     });
 }
