@@ -85,7 +85,7 @@ const ProjectCardComp = (props: Props) => {
                 <h3>{stateProject?.name}</h3>
                 <div className="project-footer">
                     <div className="project-meta-data">
-                        <p>{stateProject?.lastEdit.toLocaleString()}</p>
+                        <p>{stateProject?.lastEdit.toLocaleString("de")}</p>
                     </div>
                     { !stateProject?.isArchived && (
                         <div className="project-actions">
