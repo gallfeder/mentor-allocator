@@ -1,7 +1,8 @@
 {
     "name": "Mentor Allocator",
     "headers": {
-        "projects": "Projekte"
+        "projects": "Projekte",
+        "archived_projects": "Archivierte Projekte"
     },
     "projects": {
         "name": "Projektname",
@@ -30,9 +31,19 @@
                 "student_courses_separator": "Trennzeichen zwischen Schülerkurszuweisungen"
             }
         },
+        "archiving": {
+            "unarchiving": {
+                "header": "Project entarchivieren",
+                "action": "Entarchivieren",
+                "description": "Möchtest du dieses Projekt aus dem Archiv nehmen? Die bisherige Prävention der Bearbeitungen des Projekts wird hierdurch beendet."
+            }
+        },
         "courses": "Kurse",
         "student_courses": "Schülerkurszuweisungen",
-        "loading": "Projekt wird geladen"
+        "loading": "Projekt wird geladen",
+        "last_edit": "Letzte Änderung",
+        "delete_header": "Projekt löschen",
+        "delete_confirm_description": "Wenn du diese Aktion bestätigst, wird dieses Projekt dauerhaft gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
     },
     "export": {
         "type": "Exporttyp",

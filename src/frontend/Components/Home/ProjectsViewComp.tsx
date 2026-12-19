@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import {useEffect, useMemo} from "react";
 import {useMallocDispatch, useMallocState} from "../../Contexts/Malloc/States/Hooks";
 import {MallocState, StateProject} from "../../Contexts/Malloc/States/MallocState";
 import {ProjectOverview} from "../../../shared/types";
@@ -26,17 +26,42 @@ const ProjectsViewComp = () => {
                 }
             })
             .catch(console.error);
-    }, [mallocDispatch])
+    }, [mallocDispatch]);
+
+    const activeProjects: StateProject[] = useMemo(() => {
+        return Array.from(mallocState.projects.values())
+            .filter((stateProject: StateProject) => !stateProject.isArchived)
+            .sort((a: StateProject, b: StateProject) => b.lastEdit.valueOf() - a.lastEdit.valueOf());
+    }, [mallocState.projects])
+
+    const archivedProjects: StateProject[] = useMemo(() => {
+        return Array.from(mallocState.projects.values())
+            .filter((stateProject: StateProject) => stateProject.isArchived)
+            .sort((a: StateProject, b: StateProject) => b.lastEdit.valueOf() - a.lastEdit.valueOf());
+    }, [mallocState.projects])
 
     return (
-        <div className="project-view panel">
-            <h2>{getTranslated("headers.projects")}</h2>
-            <div className="projects">
-                { Array.from(mallocState.projects.values()).map((project: StateProject) => {
-                    return <ProjectCardComp key={project.id} projectId={project.id}/>
-                }) }
+        <div className="project-view">
+            <div className="activated-projects panel">
+                <h2>{getTranslated("headers.projects")}</h2>
+                <div className="projects">
+                    {activeProjects.map((project: StateProject) => {
+                            return <ProjectCardComp key={project.id} projectId={project.id}/>
+                        }) }
+                </div>
+                <CreateProjectComp/>
             </div>
-            <CreateProjectComp/>
+
+            { archivedProjects.length > 0 && (
+                <div className="archived-projects">
+                    <h2>{getTranslated("headers.archived_projects")} ⦁ {archivedProjects.length}</h2>
+                    <div className="projects">
+                        {archivedProjects.map((project: StateProject) => {
+                                return <ProjectCardComp key={project.id} projectId={project.id}/>
+                            }) }
+                    </div>
+                </div>
+            ) }
         </div>
     )
 

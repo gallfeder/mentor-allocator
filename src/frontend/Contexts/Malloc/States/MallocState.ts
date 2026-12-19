@@ -27,4 +27,5 @@ export interface StateProject {
     courses: Map<CourseId, Course>;
     teachers: Map<TeacherId, Teacher>;
     mentorLessons: Map<MentorLessonId, MentorLesson>;
+    isArchived: boolean;
 }

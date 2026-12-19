@@ -8,13 +8,14 @@ import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import searchIcon from "../../../../public/search-icon.svg";
 import "../../../Project/Settings/Tabs/StudentGroups/StudentGroups.css"
 import {useParams} from "react-router-dom";
-import {AllocationUnit, AllocationUnitId, ProjectId, Student, StudentId} from "../../../../../shared/types";
+import {AllocationUnit, ProjectId, Student, StudentId} from "../../../../../shared/types";
 import StudentSelectorComp from "./StudentSelectorComp";
 import {Dispatch, SetStateAction, useMemo, useState} from "react";
 import "./StudentSelector.css"
 import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import {
-    getFilteredStudentsPerAllocationUnit
+    getFilteredStudentsPerAllocationUnit,
+    getFilteredStudentsPerAllocationUnitSortNumberByName
 } from "../../../../Helpers/allocationUnits";
 
 export interface SelectorProps {
@@ -49,7 +50,7 @@ const StudentsSelectorComp = (props: Props) => {
     const [selectedStudentIds, setSelectedStudentIds] = useState<StudentId[]>(props.selectedStudentIds);
     const [studentNameFilter, setStudentNameFilter] = useState<string>("");
 
-    const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = useMemo(() => {
+    const filteredStudentsPerAllocationUnit: Map<AllocationUnit, Student[]> = useMemo(() => {
 
         if (!stateProject) {
             return new Map();
@@ -85,6 +86,17 @@ const StudentsSelectorComp = (props: Props) => {
         props.onAllocate(selectedStudentIds);
     }
 
+    function getSortNumber([_, aStudents]: [AllocationUnit, Student[]], [__, bStudents]: [AllocationUnit, Student[]]): number {
+        const aSelected: boolean = aStudents.length > 0 && aStudents.every((s: Student) => selectedStudentIds.includes(s.id));
+        const bSelected: boolean = bStudents.length > 0 && bStudents.every((s: Student) => selectedStudentIds.includes(s.id));
+
+        if (aSelected !== bSelected) {
+            return aSelected ? -1 : 1;
+        }
+
+        return getFilteredStudentsPerAllocationUnitSortNumberByName([_, aStudents], [__, bStudents]);
+    }
+
     return (
         <Modal onClosed={props.onClosed} modalSize="modal-medium"
                header={
@@ -109,26 +121,33 @@ const StudentsSelectorComp = (props: Props) => {
                 <div className="selectable-students scroller">
                     { props.displayAsNormalStudents ? (
                         <>
-                            {Array.from(filteredStudentsPerAllocationUnit.values())
-                                .map((filteredStudents: Student[])=> filteredStudents.map((student: Student) => {
+                            {Array.from(filteredStudentsPerAllocationUnit.entries())
+                                .sort(getSortNumber)
+                                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                                .map(([_, filteredStudents])=> filteredStudents.map((student: Student) => {
+                                    if (filteredStudents.length <= 0) {
+                                        return null;
+                                    }
 
-                                return <StudentSelectorComp key={student.id} filteredStudents={[student]} getAdditionalStudentTags={props.getAdditionalStudentTags}
-                                                            displayWhetherInIllegalMentorLesson={props.displayWhetherInIllegalMentorLesson}
-                                                            setSelectedStudentIds={setSelectedStudentIds} selectedStudentIds={selectedStudentIds}/>
+                                    return <StudentSelectorComp key={student.id} filteredStudents={[student]} getAdditionalStudentTags={props.getAdditionalStudentTags}
+                                                                displayWhetherInIllegalMentorLesson={props.displayWhetherInIllegalMentorLesson}
+                                                                setSelectedStudentIds={setSelectedStudentIds} selectedStudentIds={selectedStudentIds}/>
                             }))}
                         </>
                     ) : (
                         <>
-                            {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
-                                    const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
-                                    if (!filteredStudents || filteredStudents.length <= 0) {
+                            {Array.from(filteredStudentsPerAllocationUnit.entries())
+                                .sort(getSortNumber)
+                                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                                .map(([_, filteredStudents], idx: number) => {
+                                    if (filteredStudents.length <= 0) {
                                         return null;
                                     }
 
-                                    return <StudentSelectorComp key={allocationUnit.id} filteredStudents={filteredStudents} getAdditionalStudentTags={props.getAdditionalStudentTags}
+                                    return <StudentSelectorComp key={idx} filteredStudents={filteredStudents} getAdditionalStudentTags={props.getAdditionalStudentTags}
                                                                 displayWhetherInIllegalMentorLesson={props.displayWhetherInIllegalMentorLesson}
-                                                                selectedStudentIds={selectedStudentIds} setSelectedStudentIds={setSelectedStudentIds}/>
-                                })}
+                                                                selectedStudentIds={selectedStudentIds} setSelectedStudentIds={setSelectedStudentIds}/>}
+                            )}
                         </>
                     ) }
                 </div>

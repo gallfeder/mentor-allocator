@@ -1,7 +1,8 @@
 {
     "name": "Mentor Allocator",
     "headers": {
-        "projects": "Projects"
+        "projects": "Projects",
+        "archived_projects": "Archived projects"
     },
     "projects": {
         "name": "Project name",
@@ -30,9 +31,19 @@
                 "student_courses_separator": "Separators between student course assignments"
             }
         },
+        "archiving": {
+            "unarchiving": {
+                "header": "Unarchive project",
+                "action": "Unarchive",
+                "description": "Do you want to unarchive this project? This will loosen all protections from editing this project."
+            }
+        },
         "courses": "Courses",
         "student_courses": "Student course assignments",
-        "loading": "Loading project"
+        "loading": "Loading project",
+        "last_edit": "Last edit",
+        "delete_header": "Delete project",
+        "delete_confirm_description": "Upon confirming this action, this project will be permanently deleted. This action is irreversible."
     },
     "export": {
         "type": "Export type",
