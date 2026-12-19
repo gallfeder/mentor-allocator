@@ -34,7 +34,6 @@ export function getFilteredStudentsPerAllocationUnit(stateProject: StateProject,
 
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function getFilteredStudentsPerAllocationUnitSortNumber([_, aStudents]: [AllocationUnit, Student[]], [__, bStudents]: [AllocationUnit, Student[]]): number {
     const aIsGroup: boolean = aStudents.length > 1;
     const bIsGroup: boolean = bStudents.length > 1;
@@ -47,6 +46,11 @@ export function getFilteredStudentsPerAllocationUnitSortNumber([_, aStudents]: [
         return bStudents.length - aStudents.length;
     }
 
+    return getFilteredStudentsPerAllocationUnitSortNumberByName([_, aStudents], [__, bStudents]);
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function getFilteredStudentsPerAllocationUnitSortNumberByName([_, aStudents]: [AllocationUnit, Student[]], [__, bStudents]: [AllocationUnit, Student[]]): number {
     const aSurname: string = aStudents[0]?.surname ?? "";
     const bSurname: string = bStudents[0]?.surname ?? "";
 

@@ -14,7 +14,8 @@ import {Dispatch, SetStateAction, useMemo, useState} from "react";
 import "./StudentSelector.css"
 import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import {
-    getFilteredStudentsPerAllocationUnit, getFilteredStudentsPerAllocationUnitSortNumber
+    getFilteredStudentsPerAllocationUnit,
+    getFilteredStudentsPerAllocationUnitSortNumberByName
 } from "../../../../Helpers/allocationUnits";
 
 export interface SelectorProps {
@@ -93,7 +94,7 @@ const StudentsSelectorComp = (props: Props) => {
             return aSelected ? -1 : 1;
         }
 
-        return getFilteredStudentsPerAllocationUnitSortNumber([_, aStudents], [__, bStudents]);
+        return getFilteredStudentsPerAllocationUnitSortNumberByName([_, aStudents], [__, bStudents]);
     }
 
     return (
