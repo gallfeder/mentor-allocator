@@ -202,25 +202,6 @@ export default class JSONDatabase implements Database {
         });
 
         for (const sID of initiallyAllocatedStudentIDs) {
-            const groupMemberships = (proj.studentGroups ?? []).filter(sg => sg.studentIDs.findIndex(s => s == sID) != -1);
-            
-            if (groupMemberships.length != 0) {
-                for (const groupMembership of groupMemberships) {
-                    const members = groupMembership.studentIDs.map(stID => proj.students.find(s => s.id == stID));
-                    if (members.findIndex(m => m == undefined) != -1) {
-                        console.warn(`Failed to get all students for student group ${groupMembership.id} in the database and thus aborted creating mentor lesson.`);
-                        close();
-                        return undefined;
-                    }
-                    const mlID = getSharedMentorLesson(members as Student[]);
-                    if (mlID != -1 && mlID != highestID + 1) {
-                        console.info("Aborted creation of mentor lesson as one of the initially allocated students is in a student group with a conflicting mentor lesson.");
-                        close();
-                        return undefined;
-                    }
-                }
-            }
-            
             const student = proj.students.find(s => s.id == sID);
             if (!student) {
                 close();
@@ -228,6 +209,28 @@ export default class JSONDatabase implements Database {
                 return undefined;
             }
             student.mentorLessonId = highestID + 1;
+        }
+
+        for (const sID of initiallyAllocatedStudentIDs) {
+            const groupMemberships = (proj.studentGroups ?? []).filter(sg => sg.studentIDs.findIndex(s => s == sID) != -1);
+            if (groupMemberships.length == 0) {
+                continue;
+            }
+
+            for (const group of groupMemberships) {
+                const members = group.studentIDs.map(stID => proj.students.find(s => s.id == stID));
+                if (members.findIndex(m => m == undefined) != -1) {
+                    console.warn(`Failed to get all students for student group ${group.id} in the database and thus aborted creating mentor lesson.`);
+                    close();
+                    return undefined;
+                }
+                const mlID = getSharedMentorLesson(members as Student[]);
+                if (mlID != highestID + 1) {
+                    console.info("Aborted mentor lesson creation because one of the initially allocated students belongs to a student group that would not be fully allocated to this mentor lesson, resulting in the group being split.");
+                    close();
+                    return undefined;
+                }
+            }
         }
 
         await this.writeProject(project, proj);
