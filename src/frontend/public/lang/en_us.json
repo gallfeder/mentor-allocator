@@ -35,7 +35,7 @@
             "unarchiving": {
                 "header": "Unarchive project",
                 "action": "Unarchive",
-                "description": "Do you want to unarchive this project? This will loosen all protections from editing this project."
+                "description": "Do you want to unarchive this project? This will loosen all protections from viewing this project."
             }
         },
         "courses": "Courses",

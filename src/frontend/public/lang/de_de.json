@@ -35,7 +35,7 @@
             "unarchiving": {
                 "header": "Project entarchivieren",
                 "action": "Entarchivieren",
-                "description": "Möchtest du dieses Projekt aus dem Archiv nehmen? Die bisherige Prävention der Bearbeitungen des Projekts wird hierdurch beendet."
+                "description": "Möchtest du dieses Projekt aus dem Archiv nehmen? Die bisherige Prävention der Besichtigung des Projekts wird hierdurch beendet."
             }
         },
         "courses": "Kurse",
