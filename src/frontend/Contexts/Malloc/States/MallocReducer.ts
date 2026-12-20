@@ -18,6 +18,8 @@ import overrideMentorLessonAction from "../Actions/MentorLesson/overrideMentorLe
 import editMentorLessonAction from "../Actions/MentorLesson/editMentorLessonAction";
 import createStudentsGroupFailedAction from "../Actions/StudentGroups/CreateStudentsGroupFailedAction";
 import updateStudentsGroupBasedOnReturnType from "../Actions/StudentGroups/UpdateStudentsGroupBasedOnReturnType";
+import deleteProjectAction from "../Actions/Projects/DeleteProjectAction";
+import setProjectArchivedAction from "../Actions/Projects/SetProjectArchivedAction";
 
 function mallocReducer(state: MallocState, action: MallocAction): MallocState {
 
@@ -28,6 +30,10 @@ function mallocReducer(state: MallocState, action: MallocAction): MallocState {
             return initProjectAction(state, action.payload);
         case "RENAME_PROJECT":
             return renameProjectAction(state, action.payload);
+        case "SET_ARCHIVED_STATUS":
+            return setProjectArchivedAction(state, action.payload);
+        case "DELETE_PROJECT":
+            return deleteProjectAction(state, action.payload);
         case "CREATE_MENTOR_LESSON_OPTIMISTIC":
             return createMentorLessonOptimisticAction(state, action.payload);
         case "CREATE_MENTOR_LESSON_SUCCEEDED":

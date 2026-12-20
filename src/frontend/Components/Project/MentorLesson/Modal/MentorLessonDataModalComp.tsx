@@ -3,7 +3,7 @@ import {MallocState, StateProject} from "../../../../Contexts/Malloc/States/Mall
 import {useMallocState} from "../../../../Contexts/Malloc/States/Hooks";
 import {useParams} from "react-router-dom";
 import {
-    AllocationUnit, AllocationUnitId,
+    AllocationUnit,
     Course,
     Day,
     MentorLesson, MentorLessonId,
@@ -19,7 +19,10 @@ import {useTranslation} from "../../../../Contexts/Language/Hooks";
 import StudentsSelectorComp from "../../../Generic/Students/Selector/StudentsSelectorComp";
 import {isValidTeacherForStudent} from "../../../../Helpers/studentsHelpers";
 import "./MentorLessonDataModal.css"
-import {getFilteredStudentsPerAllocationUnit} from "../../../../Helpers/allocationUnits";
+import {
+    getFilteredStudentsPerAllocationUnit,
+    getFilteredStudentsPerAllocationUnitSortNumber
+} from "../../../../Helpers/allocationUnits";
 import {useAllocationUnits} from "../../../../Contexts/AllocationUnits/AllocationUnitsContext";
 import LogicalStudentsGroupComp from "../../Students/LogicalStudentsGroupComp";
 
@@ -55,17 +58,17 @@ const MentorLessonDataModalComp = (props: Props) => {
         .filter((student: Student) => student.mentorLessonId === props.mentorLessonId)
         .map((student: Student) => student.id) : []);
 
-    const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = useMemo(() => {
+    const filteredStudentsPerAllocationUnit: Map<AllocationUnit, Student[]> = useMemo(() => {
 
         if (!stateProject) {
             return new Map();
         }
 
-        const filteredStudentsPerAllocationUnit: Map<AllocationUnitId, Student[]> = getFilteredStudentsPerAllocationUnit(
+        const filteredStudentsPerAllocationUnit: Map<AllocationUnit, Student[]> = getFilteredStudentsPerAllocationUnit(
             stateProject, Array.from(allocationUnits.values()), props.mentorLessonId, grade);
 
-        for (const [allocationUnitId, filteredStudents] of filteredStudentsPerAllocationUnit) {
-            filteredStudentsPerAllocationUnit.set(allocationUnitId, filteredStudents.filter((student: Student) => selectedStudentIds.includes(student.id)));
+        for (const [allocationUnit, filteredStudents] of filteredStudentsPerAllocationUnit) {
+            filteredStudentsPerAllocationUnit.set(allocationUnit, filteredStudents.filter((student: Student) => selectedStudentIds.includes(student.id)));
         }
 
         return filteredStudentsPerAllocationUnit;
@@ -78,7 +81,7 @@ const MentorLessonDataModalComp = (props: Props) => {
         }
 
         const teacherId: TeacherId = Number(teacherSelect.current.value) as TeacherId;
-        const day: Day = daySelect.current.value as unknown as Day;
+        const day: Day = Number(daySelect.current.value) as Day;
         // eslint-disable-next-line no-constant-binary-expression
         const lesson: number = Number(lessonSelect.current?.value) ?? 0;
 
@@ -213,9 +216,10 @@ const MentorLessonDataModalComp = (props: Props) => {
                 </div>
 
                 <div className="students-selector">
-                    {Array.from(allocationUnits.values()).map((allocationUnit: AllocationUnit) => {
-                        const filteredStudents: Student[] | undefined = filteredStudentsPerAllocationUnit.get(allocationUnit.id);
-                        if (!filteredStudents || filteredStudents.length === 0) {
+                    {Array.from(filteredStudentsPerAllocationUnit.entries())
+                        .sort(getFilteredStudentsPerAllocationUnitSortNumber)
+                        .map(([allocationUnit, filteredStudents]) => {
+                        if (filteredStudents.length <= 0) {
                             return null;
                         }
 

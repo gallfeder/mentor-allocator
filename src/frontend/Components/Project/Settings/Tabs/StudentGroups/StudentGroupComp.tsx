@@ -1,10 +1,10 @@
 import {
-    AllocationUnit,
+    AllocationUnit, MentorLesson,
     ProjectId,
     Student,
     StudentGroup,
     StudentGroupReturnType,
-    StudentId
+    StudentId, TeacherId
 } from "../../../../../../shared/types";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-expect-error
@@ -122,8 +122,16 @@ const StudentGroupComp = (props: Props) => {
 
     function isValidStudentGroup(): boolean {
 
+        if (!stateProject) {
+            return false;
+        }
+
+        const studentGrades: Set<string> = new Set();
+
         let matchingAllocationUnit: AllocationUnit | undefined = undefined;
         for (const allocationUnit of Array.from(allocationUnits.values())) {
+
+            studentGrades.clear();
 
             let isMatchingAllocationUnit = true;
             for (const studentId of props.studentGroup.studentIDs) {
@@ -131,15 +139,32 @@ const StudentGroupComp = (props: Props) => {
                     isMatchingAllocationUnit = false;
                     break;
                 }
+
+                const student: Student | undefined = stateProject.students.get(studentId);
+                if (!student) {
+                    return false;
+                }
+                studentGrades.add(student.grade);
             }
 
             if (isMatchingAllocationUnit) {
                 matchingAllocationUnit = allocationUnit;
+                break;
             }
         }
 
-        console.log(matchingAllocationUnit);
-        return matchingAllocationUnit !== undefined && matchingAllocationUnit.compatibleTeacherIDs.length > 0;
+        if (!matchingAllocationUnit) {
+            return false;
+        }
+
+        if (studentGrades.size > 1) {
+            return false;
+        }
+
+        return matchingAllocationUnit.compatibleTeacherIDs.every((teacherId: TeacherId) => {
+            return Array.from(stateProject.mentorLessons.values()).some((mentorLesson: MentorLesson) =>
+                studentGrades.has(mentorLesson.grade) && mentorLesson.teacherId === teacherId);
+        })
 
     }
 

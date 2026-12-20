@@ -22,6 +22,15 @@ export interface RenameProjectPayload {
     name: string;
 }
 
+export interface ProjectArchiveStatusPayload {
+    projectId: ProjectId;
+    archived: boolean;
+}
+
+export interface DeleteProjectPayload {
+    projectId: ProjectId;
+}
+
 export interface AllocStudentsPayload {
     projectId: ProjectId,
     mentorLessonId: MentorLessonId,
@@ -108,6 +117,8 @@ export type MallocAction =
     { type: "INIT_PROJECTS", payload: InitProjectsPayload[] } |
     { type: "INIT_PROJECT", payload: InitProjectPayload } |
     { type: "RENAME_PROJECT", payload: RenameProjectPayload } |
+    { type: "SET_ARCHIVED_STATUS", payload: ProjectArchiveStatusPayload } |
+    { type: "DELETE_PROJECT", payload: DeleteProjectPayload } |
 
     { type: "CREATE_MENTOR_LESSON_OPTIMISTIC", payload: CreateMentorLessonOptimisticPayload } |
     { type: "CREATE_MENTOR_LESSON_SUCCEEDED", payload: CreateMentorLessonSucceededPayload } |

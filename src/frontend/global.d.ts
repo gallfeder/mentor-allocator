@@ -48,6 +48,7 @@ declare global {
             getDirectoryPathFromUser: (title?: string) => Promise<string | undefined>,
             isUsablePath: (path: string) => Promise<boolean>,
 
+            deleteProject: (projectID: ProjectID) => Promise<boolean>,
             deleteStudent: (projectID: ProjectID, studentID: StudentID) => Promise<boolean>,
             deleteTeacher: (projectID: ProjectID, teacherID: TeacherID) => Promise<boolean>,
             deleteCourse: (projectID: ProjectID, courseID: CourseID) => Promise<boolean>,

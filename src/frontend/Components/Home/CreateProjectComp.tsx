@@ -14,7 +14,7 @@ const CreateProjectComp = () => {
     }
 
     return (
-        <div onClick={onCreatePressed} className="project-card button primary">
+        <div onClick={onCreatePressed} className="create-project button primary">
             <h3>{getTranslated("projects.create")}</h3>
             { isCreatingProject && createPortal(<CreateProjectModalComp onClosed={() => setIsCreatingProject(false)}/>, document.body) }
         </div>
