@@ -81,7 +81,7 @@ const MentorLessonDataModalComp = (props: Props) => {
         }
 
         const teacherId: TeacherId = Number(teacherSelect.current.value) as TeacherId;
-        const day: Day = daySelect.current.value as unknown as Day;
+        const day: Day = Number(daySelect.current.value) as Day;
         // eslint-disable-next-line no-constant-binary-expression
         const lesson: number = Number(lessonSelect.current?.value) ?? 0;
 
